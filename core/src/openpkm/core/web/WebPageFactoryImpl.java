@@ -2,9 +2,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.domain;
+package openpkm.core.web;
 
-import com.rometools.rome.feed.synd.SyndEntry;
 import java.awt.BorderLayout;
 import java.awt.Image;
 import java.beans.PropertyChangeListener;
@@ -26,29 +25,29 @@ import openpkm.base.Article;
 import openpkm.base.DescriptionProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.IconProvider;
+import openpkm.base.IconsProvider;
 import openpkm.base.Link;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.TitleProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
+import openpkm.base.WebPage;
+import openpkm.base.WebPageFactory;
 import openpkm.base.WorkflowProvider;
 import openpkm.domain.WebPage;
 import openpkm.domain.WebPageFactory;
 import openpkm.jcef.CefClientProvider;
-import openpkm.utils.DateTimeUtils;
 import openpkm.utils.DisplayNameProviderImpl;
 import org.cef.browser.CefBrowser;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.netbeans.api.annotations.common.StaticResource;
 import org.netbeans.core.spi.multiview.CloseOperationState;
 import org.netbeans.core.spi.multiview.MultiViewDescription;
 import org.netbeans.core.spi.multiview.MultiViewElement;
 import org.netbeans.core.spi.multiview.MultiViewElementCallback;
 import org.openide.awt.UndoRedo;
 import org.openide.util.HelpCtx;
-import org.openide.util.ImageUtilities;
 import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
@@ -80,32 +79,28 @@ public class WebPageFactoryImpl implements WebPageFactory
                 {
                     return new RssImpl(props);
                 }                 
-                else if(type.get() == Type.ARTICLE)
+                else if(type.get() == Type.HOME_PAGE)
                 {
-                    return new ArticleImpl(props);
-                }                                 
+                    return new HomePage(props);
+                }    
+                else if(type.get() == Type.FACEBOOK)
+                {
+                    return new Facebook(props);
+                }   
+                else if(type.get() == Type.TWITTER)
+                {
+                    return new Twitter(props);
+                }  
+                else if(type.get() == Type.GIT_HUB)
+                {
+                    return new GitHub(props);
+                }                
             }
         }
         return null;
     } 
 
-    @Override
-    public WebPage getWebPage(String fileName, SyndEntry syndEntry) 
-    {
-        LocalDateTime now = LocalDateTime.now();
-        Properties props = new Properties();
-        props.setProperty(WebPageFactory.PROP_FILE_NAME, fileName); 
-        props.setProperty(WebPageFactory.PROP_TYPE, WebPageFactory.Type.RSS.getName());                            
-        props.setProperty(WebPage.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
-        props.setProperty(WebPageFactory.PROP_URI, syndEntry.getUri());                            
-        props.setProperty(WebPageFactory.PROP_LINK_URL, syndEntry.getLink());                                     
-        props.setProperty(TitleProvider.PROP_TITLE, syndEntry.getTitle());     
-        props.setProperty(DescriptionProvider.PROP_DESCRIPTION, syndEntry.getDescription().getValue());                                                      
-        props.setProperty(WebPageFactory.PROP_PUBLISHED_DATE, DateTimeUtils.convertToLocalDateTime(syndEntry.getPublishedDate()).format(DateTimeFormatter.ISO_DATE_TIME)); 
-        props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.PRIVATE.toString()); 
-        props.setProperty(WorkflowProvider.PROP_WORKFLOW, WorkflowProvider.Workflow.READ_LATER.toString()); 
-        return getWebPage(props);
-    } 
+
     
     @Override
     public void save(WebPage page, OutputStream os, String comments) throws IOException
@@ -115,10 +110,7 @@ public class WebPageFactoryImpl implements WebPageFactory
     }      
     
     private static abstract class AbstractWebPage implements WebPage, TitleProvider, IconProvider, TagsProvider, DomainsProvider, TopicsProvider, MultiViewDescription
-    {  
-        @StaticResource()
-        public static final String ICON = "openpkm/core/resources/www_page.png";           
-        
+    {                   
         protected static final Logger LOG = Logger.getLogger(AbstractWebPage.class.getName());     
 
         protected final Properties props; 
@@ -291,15 +283,10 @@ public class WebPageFactoryImpl implements WebPageFactory
         
         @Override
         public Image getIcon(int type) 
-        {  
-            return ImageUtilities.loadImage(ICON);             
-        }          
-        
-        @Override
-        public Image getIcon() 
-        {  
-            return ImageUtilities.loadImage(ICON);             
-        }   
+        {
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.WEB_PAGE);             
+        }            
         
         @Override
         public String preferredID() 
@@ -332,33 +319,7 @@ public class WebPageFactoryImpl implements WebPageFactory
         }         
     }  
     
-    private static final class LinkImpl extends AbstractWebPage implements Link
-    {            
-        public LinkImpl(Properties props)
-        {
-            super(props);
-        }         
-        
-        @Override
-        public String getLink() 
-        {
-            return props.getProperty(PROP_LINK);
-        }         
-        
-        @Override
-        public Document getDocument(String userAgent) throws IOException
-        {
-            return Jsoup.connect(getLink()).ignoreContentType(true).userAgent(userAgent).get();   
-        }                 
-        
-        @Override
-        public Image getIcon(int type) 
-        {  
-            return ImageUtilities.loadImage(ICON);             
-        }       
-    }
-    
-    private static final class RssImpl extends AbstractWebPage implements DescriptionProvider, Link, WorkflowProvider, VisibilityProvider
+    private static final class RssImpl extends AbstractWebPage implements DescriptionProvider, Article, WorkflowProvider, VisibilityProvider
     {             
         public RssImpl(Properties props)
         {
@@ -376,7 +337,6 @@ public class WebPageFactoryImpl implements WebPageFactory
             return props.getProperty(PROP_URI);
         }         
         
-        @Override
         public String getLink() 
         {
             return props.getProperty(PROP_LINK);
@@ -485,15 +445,19 @@ public class WebPageFactoryImpl implements WebPageFactory
             {
                 props.setProperty(WorkflowProvider.PROP_WORKFLOW, workflow.toString());  
             }            
-        }                        
+        }  
+        
+        @Override
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.WEB_PAGE);             
+        }          
     }    
     
-    private static final class ArticleImpl extends AbstractWebPage implements Article, Link
-    { 
-        @StaticResource()
-        public static final String ICON = "openpkm/core/resources/www_page.png";        
-        
-        public ArticleImpl(Properties props)
+    private static final class HomePage extends AbstractWebPage implements Link
+    {               
+        public HomePage(Properties props)
         {
             super(props);
         }         
@@ -511,163 +475,120 @@ public class WebPageFactoryImpl implements WebPageFactory
         }                
 
         @Override
-        public String getPublisher() 
-        {
-            return props.getProperty(PROP_PUBLISHER);
-        }
-
-        @Override
-        public void setPublisher(String publisher) 
-        {
-            if(publisher == null)
-            {
-                props.remove(PROP_PUBLISHER);
-            }
-            else
-            {
-                props.setProperty(PROP_PUBLISHER, publisher);
-            }
-        }
-
-        @Override
-        public String getLanguage() 
-        {
-            return props.getProperty(PROP_LANGUAGE);
-        }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        } 
-
-        @Override
-        public Image getIcon(int type) 
+        public Image getIcon() 
         {  
-            return ImageUtilities.loadImage(ICON);             
-        } 
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.HOME_PAGE);             
+        }  
     } 
     
-    private static final class MultiViewElementImpl extends JPanel implements MultiViewElement
-    {
-        private CefBrowser browser; 
-        private JToolBar toolbar;
-        
-        private transient MultiViewElementCallback callback;  
-        
-        private final WebPage page;
-
-        public MultiViewElementImpl(WebPage page) 
+    private static final class Blog extends AbstractWebPage implements Link
+    {               
+        public Blog(Properties props)
         {
-            this.page = page;
-            setLayout(new BorderLayout());
+            super(props);
+        }         
+
+        @Override
+        public String getLink() 
+        {
+            return props.getProperty(PROP_LINK);
+        }         
+        
+        @Override
+        public Document getDocument(String userAgent) throws IOException
+        {
+            return Jsoup.connect(getLink()).ignoreContentType(true).userAgent(userAgent).get();   
         }                
+
+        @Override
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.BLOG);             
+        }  
+    } 
+
+    private static final class Facebook extends AbstractWebPage implements Link
+    {               
+        public Facebook(Properties props)
+        {
+            super(props);
+        }         
+
+        @Override
+        public String getLink() 
+        {
+            return props.getProperty(PROP_LINK);
+        }         
         
         @Override
-        public UndoRedo getUndoRedo() 
+        public Document getDocument(String userAgent) throws IOException
         {
-            return UndoRedo.NONE;
-        }
+            return Jsoup.connect(getLink()).ignoreContentType(true).userAgent(userAgent).get();   
+        }                
 
         @Override
-        public void setMultiViewCallback(MultiViewElementCallback callback) 
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.FACEBOOK);             
+        }  
+    }  
+    
+    private static final class Twitter extends AbstractWebPage implements Link
+    {               
+        public Twitter(Properties props)
         {
-            this.callback = callback;
-        }
+            super(props);
+        }         
 
         @Override
-        public CloseOperationState canCloseElement() 
+        public String getLink() 
         {
-            return CloseOperationState.STATE_OK;
-        } 
+            return props.getProperty(PROP_LINK);
+        }         
         
         @Override
-        public JComponent getVisualRepresentation() 
+        public Document getDocument(String userAgent) throws IOException
         {
-            return this;
-        }
+            return Jsoup.connect(getLink()).ignoreContentType(true).userAgent(userAgent).get();   
+        }                
 
         @Override
-        public JComponent getToolbarRepresentation() 
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.TWITTER);             
+        }  
+    }  
+    
+    private static final class GitHub extends AbstractWebPage implements Link
+    {               
+        public GitHub(Properties props)
         {
-            if(toolbar == null)
-            {
-                toolbar = new JToolBar();
-            }
-            return toolbar;
-        }
+            super(props);
+        }         
 
         @Override
-        public Action[] getActions() 
+        public String getLink() 
         {
-            return new Action[0];
-        }
+            return props.getProperty(PROP_LINK);
+        }         
+        
+        @Override
+        public Document getDocument(String userAgent) throws IOException
+        {
+            return Jsoup.connect(getLink()).ignoreContentType(true).userAgent(userAgent).get();   
+        }                
 
         @Override
-        public Lookup getLookup() 
-        {
-            return Lookup.EMPTY;
-        }        
-
-        @Override
-        public void componentOpened() 
-        {
-            if(browser == null)
-            {
-                CefClientProvider provider = Lookup.getDefault().lookup(CefClientProvider.class);
-                if(provider != null)
-                {
-                    try
-                    {
-                        browser = provider.getCefClient().createBrowser(page.getLinkUrl(), false, false); 
-                        add(browser.getUIComponent(), BorderLayout.CENTER);
-                    }
-                    catch(Exception e)
-                    {
-                        LOG.warning(e.getMessage());
-                    }
-                }
-            }            
-        }
-
-        @Override
-        public void componentClosed() 
-        {
-            if(browser != null)
-            {
-                browser.close(true);
-            }
-        }
-
-        @Override
-        public void componentShowing() 
-        {
-            
-        }
-
-        @Override
-        public void componentHidden() 
-        {
-            
-        }
-
-        @Override
-        public void componentActivated() 
-        {
-            browser.setFocus(true); 
-        }
-
-        @Override
-        public void componentDeactivated() 
-        {
-            browser.setFocus(false);  
-        }
-    }    
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.GITHUB);             
+        }  
+    }     
+    
+   
 }

@@ -73,7 +73,6 @@ import openpkm.base.Book;
 import openpkm.base.BookProvider;
 import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
-import openpkm.base.Channel;
 import openpkm.base.ChildrenDomain;
 import openpkm.base.ChildrenGoal;
 import openpkm.base.ChildrenThought;
@@ -81,7 +80,6 @@ import openpkm.base.ChildrenTopic;
 import openpkm.base.CloseSupport;
 import openpkm.base.Content;
 import openpkm.base.ContentFactory;
-import openpkm.base.DescriptionProvider;
 import openpkm.base.Document;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
@@ -94,7 +92,6 @@ import openpkm.base.PropertiesProvider;
 import openpkm.base.Source;
 import openpkm.base.SourceProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.UpdateCookie;
@@ -170,6 +167,7 @@ import openpkm.raindrop.RaindropService;
 import openpkm.raindrop.RaindropTag;
 import openpkm.raindrop.RaindropUtils;
 import openpkm.base.DataProvider;
+import openpkm.base.DescriptionProviderExt;
 import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
@@ -179,15 +177,16 @@ import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteProvider;
 import openpkm.base.OpenSupport;
 import openpkm.base.ReadLaterProvider;
+import openpkm.base.SourceFactory;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
 import openpkm.base.ThoughtsProvider;
+import openpkm.base.TitleProviderExt;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.base.WatchLaterProvider;
+import openpkm.base.WebPage;
+import openpkm.base.WebPageFactory;
 import openpkm.core.drawboard.pdf.AbstractDrawboardPdf;
-import openpkm.domain.WebPage;
-import openpkm.domain.WebPageFactory;
-import openpkm.domain.WebPageProvider;
 import openpkm.rss.RssChannel;
 import openpkm.rss.RssChannelProvider;
 import openpkm.utils.DrawboardPdfProvider;
@@ -197,6 +196,7 @@ import openpkm.youtube.YouTubeChannelProvider;
 import org.neo4j.driver.Session;
 import openpkm.rss.RssChannelFactory;
 import openpkm.utils.NotificationUtils;
+import openpkm.utils.WebPageProvider;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeService;
 
@@ -204,8 +204,11 @@ import openpkm.youtube.YouTubeService;
  *
  * @author Rok Koren
  */
-public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TitleProvider, DescriptionProvider, TagsProvider, SourceProviders, BatchUpdateSupport
+public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TitleProviderExt, DescriptionProviderExt, TagsProvider, SourceProviders, BatchUpdateSupport
 {
+    public static final String PROP_TITLE       = "title";
+    public static final String PROP_DESCRIPTION = "description";
+    
     public static final String PROP_RAINDROP_USER_ID         = "raindrop.user.id";    
     public static final String PROP_RAINDROP_COLLECTION_ID   = "raindrop.collection.id";
     public static final String PROP_RAINDROP_COLLECTION_ROOT = "raindrop.collection.root";
@@ -762,8 +765,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     {                     
         @Override
         public Icon getIcon()
-        {                    
-            return new ImageIcon(ImageUtilities.loadImage(AbstractRaindrop.ICON));
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getIcon(IconsProvider.ICON.RAINDROP);            
         }
 
         @Override
@@ -847,7 +851,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 isLoading = true;                
                 RP.post(this);                
             }
-            return ImageUtilities.loadImage(AbstractRaindrop.ICON);
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.RAINDROP);            
         }
 
         @Override
@@ -1875,17 +1880,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(data != null)
             {
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                if(sourceProvider != null)
+                if(sourceProvider != null && sourceProvider.isDataGroup(SourceFactory.DataGroup.CHANNELS))
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Channel channel = source.getLookup().lookup(Channel.class);
-                        if(channel != null)
-                        {
-                            return true;
-                        }  
-                    }            
+                    return true;         
                 }                                                               
             }                                    
             return false;
@@ -1894,7 +1891,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Channel)
+            if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
             {
                 changeSupport.fireChange();
             }
@@ -1903,7 +1900,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Channel)
+            if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
             {
                 changeSupport.fireChange();
             }
@@ -1912,7 +1909,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Channel)
+            if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
             {
                 changeSupport.fireChange();
             }
@@ -2958,7 +2955,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {
                     ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
                     OutputStream output = primaryFile.getOutputStream();
-                    output.write(articleProvider.getArticle(article.getTitle(), article.getPublisher()).getBytes());
+                    output.write(articleProvider.getArticle(article.getTitle(), article.getAuthor()).getBytes());
                     output.close();
                 }                         
             }
@@ -3180,7 +3177,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {
                     ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
                     OutputStream output = primaryFile.getOutputStream();
-                    output.write(articleProvider.getArticle(article.getTitle(), article.getPublisher()).getBytes());
+                    output.write(articleProvider.getArticle(article.getTitle(), article.getAuthor()).getBytes());
                     output.close();
                 }                         
             }
@@ -3396,7 +3393,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {
                     ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
                     OutputStream output = primaryFile.getOutputStream();
-                    output.write(articleProvider.getArticle(article.getTitle(), article.getPublisher()).getBytes());
+                    output.write(articleProvider.getArticle(article.getTitle(), article.getAuthor()).getBytes());
                     output.close();
                 }                         
             }
@@ -3610,7 +3607,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {
                     ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
                     OutputStream output = primaryFile.getOutputStream();
-                    output.write(articleProvider.getArticle(article.getTitle(), article.getPublisher()).getBytes());
+                    output.write(articleProvider.getArticle(article.getTitle(), article.getAuthor()).getBytes());
                     output.close();
                 }                         
             }  
@@ -3679,7 +3676,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }          
     }       
     
-    private final class RaindropProviderImpl extends AbstractAction implements RaindropProvider, FileChangeListener, ActionsProvider, OpenSupport, CloseSupport, Runnable 
+    private final class RaindropProviderImpl extends AbstractAction implements RaindropProvider, PropertyChangeListener, FileChangeListener, ActionsProvider, OpenSupport, CloseSupport, Runnable 
     { 
         private static final String PROP_RAINDROP_SYNC = "raindrop.sync";         
         
@@ -3773,7 +3770,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public Icon getIcon(boolean bln) 
         {
-            return new ImageIcon(ImageUtilities.loadImage(AbstractRaindrop.ICON));
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getIcon(IconsProvider.ICON.RAINDROP);            
         }
 
         @Override
@@ -3797,6 +3795,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 
                 for(Raindrop raindrop : getRaindrops())
                 {
+                    raindrop.removeTitleListener(this);
                     FileObject file = rootDir.getFileObject(raindrop.getSourceID(), PropertiesProvider.EXTENSION);
                     if(file != null)
                     {
@@ -3835,8 +3834,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     {
                         try
                         {
-                            Raindrop raindrop = AbstractRaindrop.getRaindrop(Utils.getProperties(file)); 
+                            Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
                             raindrops.put(raindrop.getSourceID(), raindrop);
+                            raindrop.addListener(this);
                         }
                         catch(IOException e)
                         {
@@ -3996,6 +3996,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {                    
                     if(keys.remove(raindrop.getSourceID()))
                     {
+                        /*
                         boolean isTime = false;
                         LocalDateTime lastSync = getLastSync();
                         if(lastSync == null)
@@ -4010,26 +4011,12 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                 isTime = true;
                             }                            
                         }
-                        
-                        Raindrop oldRaindrop = getRaindropsById().get(raindrop.getSourceID());   
-                        if(oldRaindrop.getType() == raindrop.getType())
-                        {
-                            if(isTime)
-                            {
-                                if(oldRaindrop.merge(raindrop))
-                                {
-                                    oldRaindrop.markModified();
-                                    sourceModified(new SourceEventImpl(this, oldRaindrop));
-                                }
-                            }                                    
-                        }
-                        else
-                        {
-                            raindrop.markModified();
-                            getRaindropsById().put(raindrop.getSourceID(), raindrop);
-                            sourceDeleted(new SourceEventImpl(this, oldRaindrop));   
-                            sourceAdded(new SourceEventImpl(this, raindrop));                                
-                        }                                                                                                                                                   
+                        */
+                        Raindrop oldRaindrop = getRaindropsById().get(raindrop.getSourceID()); 
+                        oldRaindrop.setType(raindrop.getType());
+                        oldRaindrop.setTitle(raindrop.getTitle());   
+                        oldRaindrop.setImportant(raindrop.isImportant());
+                        oldRaindrop.setLastUpdate(raindrop.getLastUpdate());
                     }
                     else
                     {                                
@@ -4042,14 +4029,15 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             
                             URL url = new URL(raindrop.getCover());
                             Image image = Utils.resizeImage(ImageIO.read(url), 320, 180); 
-                            Icon picture = ImageUtilities.image2Icon(image);                                                                                                  
-                            Icon icon = ImageUtilities.loadImageIcon(AbstractRaindrop.ICON, true);                                
+                            Icon picture = ImageUtilities.image2Icon(image);  
+                            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+                            Icon icon = provider.getIcon(IconsProvider.ICON.RAINDROP);
                             JLabel baloonDetails = new JLabel(picture);
                             baloonDetails.addMouseListener(FileUtils.clicked2open(file));
                             baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                             JComponent details = createDetails(raindrop.getExcerpt(), FileUtils.action2open(file), picture); 
                             String title = getTitle() + ": " + raindrop.getTitle();                                                                  
-                            NotificationDisplayer.getDefault().notify(title, icon, baloonDetails, details, AbstractRaindrop.getPriority(raindrop), AbstractRaindrop.getCategory(raindrop));                               
+                            NotificationDisplayer.getDefault().notify(title, icon, baloonDetails, details, RaindropFactory.getPriority(raindrop), getFactory().getCategory(raindrop));                               
                             
                             LOG.info("Raindrop saved: " + raindrop.getSourceID());                             
                         }
@@ -4064,12 +4052,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     for(String key : keys)
                     {
                         Raindrop raindrop = getRaindropsById().get(key);
-                        if (raindrop != null && raindrop.getWorkflow() != WorkflowProvider.Workflow.RECYCLE_BIN)
-                        {
-                            raindrop.setWorkflow(WorkflowProvider.Workflow.RECYCLE_BIN);
-                            raindrop.markModified();
-                            sourceModified(new SourceEventImpl(this, raindrop));
-                        }                     
+                        raindrop.setWorkflow(WorkflowProvider.Workflow.RECYCLE_BIN);                  
                     }
                 } 
 
@@ -4241,8 +4224,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             FileObject file = evt.getFile();
             try
             {
-                Raindrop raindrop = AbstractRaindrop.getRaindrop(Utils.getProperties(file)); 
-                getRaindropsById().put(raindrop.getSourceID(), raindrop);               
+                Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
+                getRaindropsById().put(raindrop.getSourceID(), raindrop);      
+                raindrop.addListener(this);
                 sourceAdded(new SourceEventImpl(this, raindrop));                             
             }           
             catch(IOException e)
@@ -4271,6 +4255,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             Raindrop raindrop = getRaindropsById().remove(file.getName());  
             if(raindrop != null)
             {
+                raindrop.removeListener(this);
                 raindrop.notifyDeleted();
                 sourceDeleted(new SourceEventImpl(this, raindrop));
             }
@@ -4298,6 +4283,16 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             List<Action> actions = new ArrayList<>();
             actions.add(this);
             return actions;
+        }
+
+        @Override
+        public void propertyChange(PropertyChangeEvent evt) 
+        {
+            if(evt.getSource() instanceof StateSupport stateSupport)
+            {
+                stateSupport.markModified();
+                sourceModified(new SourceEventImpl(this, (Raindrop)evt.getNewValue()));
+            }
         }
     }  
     
@@ -4934,7 +4929,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             for(SyndEntry syndEntry : feed.getEntries()) 
                             {
                                 String fileName = FileUtils.getFileName(webPagePovider.getRootFolder(), PropertiesProvider.EXTENSION);
-                                WebPage webPage = webPagePovider.getFactory().getWebPage(fileName, syndEntry);
+                                WebPage webPage = getFactory().getWebPage(fileName, syndEntry);
                                 
                                 String domains = channel.getProperties().getProperty(DomainsProvider.PROP_DOMAINS);
                                 if(domains != null)
@@ -4942,7 +4937,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                     webPage.getProperties().setProperty(DomainsProvider.PROP_DOMAINS, domains);
                                 }                                
                                 
-                                if(webPage != null && !webPagePovider.getPages().getPagesByUrl().containsKey(webPage.getLinkUrl()))
+                                if(webPage != null && !webPagePovider.getPages().getPagesByUrl().containsKey(webPage.getUrl()))
                                 {                                    
                                     FileObject file = webPagePovider.createData(webPage, fileTypeProvider);
                                     if (file != null) {
@@ -5084,7 +5079,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {
                     ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
                     OutputStream output = primaryFile.getOutputStream();
-                    output.write(articleProvider.getArticle(article.getTitle(), article.getPublisher()).getBytes());
+                    output.write(articleProvider.getArticle(article.getTitle(), article.getAuthor()).getBytes());
                     output.close();
                 }                         
             }  
@@ -6391,8 +6386,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         {
             return RaindropProject.this;
         }                 
-    }  
-
+    }      
+    
     private static JComponent createDetails(String text, ActionListener action, Icon icon) 
     {
         if (null == action) 

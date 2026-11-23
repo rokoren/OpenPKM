@@ -19,7 +19,10 @@ import org.openide.util.lookup.ServiceProvider;
 public class IconsProviderImpl implements IconsProvider
 {    
     @StaticResource()
-    private static final String ICON_WEB_PAGE = "openpkm/core/resources/www_page.png";     
+    private static final String ICON_WEB_PAGE = "openpkm/core/resources/www_page.png";   
+    
+    @StaticResource()
+    private static final String ICON_RAINDROP = "openpkm/core/resources/raindrop.png";      
     
     @StaticResource()
     private static final String ICON_NOTEBOOKS = "openpkm/core/resources/books_stack.png";   
@@ -39,6 +42,9 @@ public class IconsProviderImpl implements IconsProvider
     @StaticResource()
     private static final String ICON_BOOKS = "openpkm/core/resources/books.png"; 
 
+    @StaticResource()
+    private static final String ICON_BOOK = "openpkm/core/resources/book.png";     
+    
     @StaticResource()
     private static final String ICON_ARTICLES = "openpkm/core/resources/newspaper.png";   
     
@@ -170,7 +176,9 @@ public class IconsProviderImpl implements IconsProvider
         switch(icon)
         {
             case WEB_PAGE:
-            return ICON_WEB_PAGE;            
+            return ICON_WEB_PAGE;              
+            case RAINDROP:
+            return ICON_RAINDROP;                          
             case NOTEBOOKS:
             return ICON_NOTEBOOKS;              
             case PROJECTS:
@@ -182,7 +190,9 @@ public class IconsProviderImpl implements IconsProvider
             case NOTES:
             return ICON_NOTES;   
             case BOOKS:
-            return ICON_BOOKS;    
+            return ICON_BOOKS;              
+            case BOOK:
+            return ICON_BOOK;                         
             case ARTICLES:
             return ICON_ARTICLES;  
             case DOCUMENTS:

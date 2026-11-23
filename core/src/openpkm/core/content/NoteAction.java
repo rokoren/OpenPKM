@@ -23,7 +23,6 @@ import openpkm.base.Content;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
@@ -42,14 +41,22 @@ import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
 import openpkm.base.ContentFactory;
+import openpkm.base.Domain;
+import openpkm.base.DomainsGraphProvider;
+import openpkm.base.DomainsProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.Note;
-import openpkm.core.neo4j.GoalWizardPanel;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.base.TopicsGraphProvider;
+import openpkm.utils.DomainWizardPanel;
+import openpkm.utils.FileTypeWizardPanel;
+import openpkm.utils.GoalWizardPanel;
+import openpkm.utils.TagsWizardPanel;
+import openpkm.utils.TitleWizardPanel;
+import openpkm.utils.VisibilityWizardPanel;
 
 /**
  *
@@ -82,9 +89,13 @@ public class NoteAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new NoteWizardPanel1());
+        panels.add(new TitleWizardPanel());       
+        panels.add(new FileTypeWizardPanel());
+        panels.add(new VisibilityWizardPanel());
+        panels.add(new TagsWizardPanel());
+        panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
+        panels.add(new GoalWizardPanel());  
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -109,8 +120,9 @@ public class NoteAction implements ActionListener
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         {  
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleProvider.PROP_TITLE);      
+            String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);      
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
+            Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
@@ -125,7 +137,7 @@ public class NoteAction implements ActionListener
             {
                 props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
             }          
-            props.setProperty(TitleProvider.PROP_TITLE, title);
+            props.setProperty(Note.PROP_TITLE, title);
 
             if(tags != null)
             {
@@ -135,9 +147,23 @@ public class NoteAction implements ActionListener
                     joiner.add(tag);
                 }
                 props.setProperty(TagsProvider.PROP_TAGS, joiner.toString());
-            }  
+            } 
             
-            if(topics != null)
+            if(!domains.isEmpty())
+            {
+                DomainsGraphProvider domainsProvider = provider.getProvider().getLookup().lookup(DomainsGraphProvider.class);
+                if(domainsProvider != null)
+                {
+                    StringJoiner joiner = new StringJoiner(",");
+                    for(Domain domain : domains)
+                    {
+                        joiner.add(domainsProvider.getTreeID(domain));
+                    }
+                    props.setProperty(DomainsProvider.PROP_DOMAINS, joiner.toString());                    
+                }
+            }             
+            
+            if(!topics.isEmpty())
             {
                 TopicsGraphProvider knowledgeGraphProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
                 if(knowledgeGraphProvider != null)
@@ -151,7 +177,7 @@ public class NoteAction implements ActionListener
                 }
             }  
             
-            if(goals != null)
+            if(!goals.isEmpty())
             {
                 GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
                 if(goalsGraphProvider != null)

@@ -22,14 +22,12 @@ import openpkm.base.Article;
 import openpkm.base.BacklinksProvider;
 import openpkm.base.Book;
 import openpkm.base.Content;
-import openpkm.base.DescriptionProvider;
 import openpkm.base.Document;
 import openpkm.base.IconProvider;
 import openpkm.base.Note;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.SomedayMaybeProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.utils.DisplayNameProviderImpl;
@@ -40,8 +38,11 @@ import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import openpkm.base.ContentFactory;
 import openpkm.base.DisplayNameProvider;
+import openpkm.base.FileNameProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.IconsProvider;
 import openpkm.base.LiteratureNote;
+import openpkm.base.TitleProviderExt;
 
 /**
  *
@@ -50,7 +51,7 @@ import openpkm.base.LiteratureNote;
 @ServiceProvider(service=ContentFactory.class)
 public class ContentFactoryImpl implements ContentFactory
 {
-    private static final Logger LOG = Logger.getLogger(ContentFactory.class.getName());     
+    private static final Logger LOG = Logger.getLogger(ContentFactory.class.getName());             
     
     @Override
     public Content getContent(Properties props) 
@@ -95,6 +96,48 @@ public class ContentFactoryImpl implements ContentFactory
     } 
     
     @Override
+    public DataGroup getDataGroup(Content content)
+    {
+        String name = content.getProperties().getProperty(PROP_TYPE);
+        if(name != null)
+        {
+            Optional<Type> type = Type.get(name);
+            if(type.isPresent())
+            {
+                if(type.get() == Type.BOOK)
+                {
+                    return DataGroup.BOOKS;
+                }
+                else if(type.get() == Type.ARTICLE)
+                {
+                    return DataGroup.ARTICLES;
+                }                  
+                else if(type.get() == Type.DOCUMENT)
+                {
+                    return DataGroup.DOCUMENTS;
+                }                
+                else if(type.get() == Type.NOTE)
+                {
+                    return DataGroup.NOTES;
+                } 
+                else if(type.get() == Type.IDEA)
+                {
+                    return DataGroup.NOTES;
+                }  
+                else if(type.get() == Type.LITERATURE_NOTE)
+                {
+                    return DataGroup.NOTES;
+                }   
+                else if(type.get() == Type.DAILY_JOT)
+                {
+                    return DataGroup.NOTES;
+                }                  
+            }
+        }
+        return null;
+    }
+    
+    @Override
     public void save(Content content, OutputStream os, String comments) throws IOException
     {
         content.getProperties().store(os, comments); 
@@ -122,6 +165,18 @@ public class ContentFactoryImpl implements ContentFactory
         public Properties getProperties()
         {
             return props;
+        }  
+        
+        @Override
+        public void addListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.addPropertyChangeListener(listener);
+        }
+        
+        @Override
+        public void removeListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.removePropertyChangeListener(listener);
         }  
         
         @Override
@@ -272,11 +327,8 @@ public class ContentFactoryImpl implements ContentFactory
         }      
     }  
     
-    private static final class BookImpl extends AbstractContent implements Book, DescriptionProvider
-    { 
-        @StaticResource()
-        public static final String ICON = "openpkm/core/resources/book.png";         
-     
+    private static final class BookImpl extends AbstractContent implements Book
+    {            
         public BookImpl(Properties props)
         {
             super(props);
@@ -301,7 +353,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(TitleProvider.PROP_TITLE);
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
@@ -309,13 +361,13 @@ public class ContentFactoryImpl implements ContentFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(PROP_TITLE);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(PROP_TITLE, title);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
         }  
 
@@ -328,7 +380,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
+            propertyChangeSupport.removePropertyChangeListener(PROP_TITLE, listener);
         }  
         
         @Override
@@ -361,7 +413,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeDescriptionListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_DESCRIPTION, listener);
+            propertyChangeSupport.removePropertyChangeListener(PROP_DESCRIPTION, listener);
         }         
         
         @Override
@@ -463,6 +515,18 @@ public class ContentFactoryImpl implements ContentFactory
                 props.setProperty(PROP_LANGUAGE, lang);
             }
         }
+        
+        @Override
+        public void addLanguageListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.addPropertyChangeListener(PROP_LANGUAGE, listener);
+        }
+
+        @Override
+        public void removeLanguageListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.removePropertyChangeListener(PROP_LANGUAGE, listener);
+        }          
 
         @Override
         public String getISBN() 
@@ -486,11 +550,12 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public Image getIcon(int type) 
         {  
-            return ImageUtilities.loadImage(ICON);             
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.BOOK);             
         }       
     }
     
-    private static final class ArticleImpl extends AbstractContent implements Article
+    private static final class ArticleImpl extends AbstractContent implements Article, FileNameProvider
     { 
         @StaticResource()
         public static final String ICON = "openpkm/core/resources/document_image.png";        
@@ -503,8 +568,14 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
+            return getFileName();
         } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(PROP_FILE_NAME);
+        }         
         
         @Override
         public Lookup getLookup() 
@@ -519,7 +590,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(TitleProvider.PROP_TITLE);
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
@@ -527,13 +598,13 @@ public class ContentFactoryImpl implements ContentFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(PROP_TITLE);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(PROP_TITLE, title);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
         }  
 
@@ -546,25 +617,25 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
+            propertyChangeSupport.removePropertyChangeListener(PROP_TITLE, listener);
         }         
 
         @Override
-        public String getPublisher() 
+        public String getAuthor() 
         {
-            return props.getProperty(PROP_PUBLISHER);
+            return props.getProperty(PROP_AUTHOR);
         }
 
         @Override
-        public void setPublisher(String publisher) 
+        public void setAuthor(String author) 
         {
-            if(publisher == null)
+            if(author == null)
             {
-                props.remove(PROP_PUBLISHER);
+                props.remove(PROP_AUTHOR);
             }
             else
             {
-                props.setProperty(PROP_PUBLISHER, publisher);
+                props.setProperty(PROP_AUTHOR, author);
             }
         }
 
@@ -586,6 +657,18 @@ public class ContentFactoryImpl implements ContentFactory
                 props.setProperty(PROP_LANGUAGE, lang);
             }
         } 
+        
+        @Override
+        public void addLanguageListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.addPropertyChangeListener(PROP_LANGUAGE, listener);
+        }
+
+        @Override
+        public void removeLanguageListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.removePropertyChangeListener(PROP_LANGUAGE, listener);
+        }         
 
         @Override
         public Image getIcon(int type) 
@@ -594,7 +677,7 @@ public class ContentFactoryImpl implements ContentFactory
         } 
     }    
     
-    private static final class DocumentImpl extends AbstractContent implements Document
+    private static final class DocumentImpl extends AbstractContent implements Document, FileNameProvider
     { 
         @StaticResource()
         public static final String ICON = "openpkm/core/resources/document_notes.png";         
@@ -607,8 +690,14 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
+            return getFileName();
         } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(PROP_FILE_NAME);
+        }         
         
         @Override
         public Lookup getLookup() 
@@ -623,7 +712,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(TitleProvider.PROP_TITLE);
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
@@ -631,13 +720,13 @@ public class ContentFactoryImpl implements ContentFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(PROP_TITLE);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(PROP_TITLE, title);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
         }  
 
@@ -650,7 +739,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
+            propertyChangeSupport.removePropertyChangeListener(PROP_TITLE, listener);
         }         
         
         @Override
@@ -673,21 +762,21 @@ public class ContentFactoryImpl implements ContentFactory
         }
 
         @Override
-        public String getAuthors() 
+        public String getAuthor() 
         {
-            return props.getProperty(PROP_AUTHORS);
+            return props.getProperty(PROP_AUTHOR);
         }
 
         @Override
-        public void setAuthors(String authors) 
+        public void setAuthor(String authors) 
         {
             if(authors == null)
             {
-                props.remove(PROP_AUTHORS);
+                props.remove(PROP_AUTHOR);
             }
             else
             {
-                props.setProperty(PROP_AUTHORS, authors);
+                props.setProperty(PROP_AUTHOR, authors);
             }
         }
 
@@ -754,13 +843,25 @@ public class ContentFactoryImpl implements ContentFactory
         } 
         
         @Override
+        public void addLanguageListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.addPropertyChangeListener(PROP_LANGUAGE, listener);
+        }
+
+        @Override
+        public void removeLanguageListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.removePropertyChangeListener(PROP_LANGUAGE, listener);
+        }          
+        
+        @Override
         public Image getIcon(int type) 
         {  
             return ImageUtilities.loadImage(ICON);             
         }         
     } 
 
-    private static final class NoteImpl extends AbstractContent implements Note, TitleProvider
+    private static final class NoteImpl extends AbstractContent implements Note, TitleProviderExt
     { 
         @StaticResource()
         public static final String ICON = "openpkm/core/resources/note_pin.png";         
@@ -789,7 +890,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(TitleProvider.PROP_TITLE);
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
@@ -797,13 +898,13 @@ public class ContentFactoryImpl implements ContentFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(PROP_TITLE);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(PROP_TITLE, title);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
         }  
 
@@ -816,33 +917,14 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
+            propertyChangeSupport.removePropertyChangeListener(PROP_TITLE, listener);
         } 
         
         @Override
         public String getFileName()
         {
             return props.getProperty(PROP_FILE_NAME);
-        }                           
-
-        @Override
-        public String getLanguage() 
-        {
-            return props.getProperty(PROP_LANGUAGE);
-        }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        } 
+        }                                   
         
         @Override
         public Image getIcon(int type) 
@@ -851,7 +933,7 @@ public class ContentFactoryImpl implements ContentFactory
         }        
     } 
     
-    private static final class Idea extends AbstractContent implements Note, SomedayMaybeProvider, TitleProvider
+    private static final class Idea extends AbstractContent implements Note, TitleProviderExt, SomedayMaybeProvider
     { 
         @StaticResource()
         public static final String ICON_ON = "openpkm/core/resources/lightbulb.png";
@@ -889,7 +971,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(TitleProvider.PROP_TITLE);
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
@@ -897,13 +979,13 @@ public class ContentFactoryImpl implements ContentFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(PROP_TITLE);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(PROP_TITLE, title);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
         }  
 
@@ -916,27 +998,8 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
-        }         
-
-        @Override
-        public String getLanguage() 
-        {
-            return props.getProperty(PROP_LANGUAGE);
-        }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        } 
+            propertyChangeSupport.removePropertyChangeListener(PROP_TITLE, listener);
+        }                
         
         @Override
         public boolean isActive()
@@ -1034,7 +1097,7 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(TitleProvider.PROP_TITLE);
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
@@ -1042,13 +1105,13 @@ public class ContentFactoryImpl implements ContentFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(PROP_TITLE);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(PROP_TITLE, title);
+                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
             }
         }  
 
@@ -1061,27 +1124,8 @@ public class ContentFactoryImpl implements ContentFactory
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
-        }         
-
-        @Override
-        public String getLanguage() 
-        {
-            return props.getProperty(PROP_LANGUAGE);
-        }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        }       
+            propertyChangeSupport.removePropertyChangeListener(PROP_TITLE, listener);
+        }                
         
         @Override
         public Image getIcon(int type) 
@@ -1144,26 +1188,7 @@ public class ContentFactoryImpl implements ContentFactory
                 lkp = Lookups.fixed(this, new DisplayNameProviderImpl());              
             }
             return lkp;
-        }                           
-
-        @Override
-        public String getLanguage() 
-        {
-            return props.getProperty(PROP_LANGUAGE);
-        }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        }       
+        }                                
         
         @Override
         public Image getIcon(int type) 

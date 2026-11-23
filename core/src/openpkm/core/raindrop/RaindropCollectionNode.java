@@ -20,8 +20,6 @@ import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.JComponent;
-import openpkm.base.DescriptionProvider;
-import openpkm.base.TitleProvider;
 import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.RootProjectWizardPanel1;
 import openpkm.utils.Utils;
@@ -136,10 +134,10 @@ public class RaindropCollectionNode extends AbstractNode
             wiz.putProperty("WizardPanel_image", Utils.getWizardImage(ImageUtilities.loadImage(BANNER), 128, 128));            
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
-                String title = (String)wiz.getProperty(TitleProvider.PROP_TITLE);                   
-                Neo4jInstance neo4j = (Neo4jInstance)wiz.getProperty("neo4j");
-                String description = (String)wiz.getProperty(DescriptionProvider.PROP_DESCRIPTION);   
-                String location = (String)wiz.getProperty("location");                  
+                String title = (String)wiz.getProperty(RootProjectWizardPanel1.PROP_TITLE);                   
+                Neo4jInstance neo4j = (Neo4jInstance)wiz.getProperty(RootProjectWizardPanel1.PROP_NEO4J);
+                String description = (String)wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);   
+                String location = (String)wiz.getProperty(RootProjectWizardPanel1.PROP_LOCATION);                  
 
                 Properties props = new Properties();
                 props.setProperty(RaindropProject.PROP_TITLE, title);     

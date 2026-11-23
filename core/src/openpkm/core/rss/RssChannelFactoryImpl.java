@@ -5,6 +5,7 @@
 package openpkm.core.rss;
 
 import com.rometools.rome.feed.synd.SyndCategory;
+import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import java.awt.Image;
 import java.beans.PropertyChangeSupport;
@@ -13,16 +14,21 @@ import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
-import openpkm.base.Channel;
+import openpkm.base.Article;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DisplayNameProvider.TextFormat;
 import openpkm.base.DomainsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.VisibilityProvider;
+import openpkm.base.WebPage;
+import openpkm.base.WorkflowProvider;
+import openpkm.core.web.AbstractWebPage;
 import openpkm.rss.RssChannel;
 import openpkm.utils.DateTimeUtils;
 import org.openide.util.Lookup;
@@ -36,7 +42,7 @@ import openpkm.rss.RssChannelFactory;
  */
 @ServiceProvider(service=RssChannelFactory.class)
 public class RssChannelFactoryImpl implements RssChannelFactory
-{         
+{      
     @Override
     public RssChannel getChannel(Properties props) 
     {
@@ -52,7 +58,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         props.setProperty(PROP_FEED_URL, feedUrl);
         props.setProperty(PROP_FILE_NAME, fileName);              
         props.setProperty(PROP_PUBLISHED_DATE, publishedDate.format(DateTimeFormatter.ISO_DATE_TIME));
-        props.setProperty(PROP_TITLE, feed.getTitle());
+        props.setProperty(PROP_FEED_TITLE, feed.getTitle());
         props.setProperty(PROP_DESCRIPTION, feed.getDescription());
         props.setProperty(PROP_LINK, feed.getLink());
         
@@ -78,7 +84,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
 
         if(feed.getLanguage() != null)
         {
-            props.setProperty(PROP_LANGUAGE, feed.getLanguage());               
+            props.setProperty(PROP_FEED_LANGUAGE, feed.getLanguage());               
         }
      
         if(feed.getManagingEditor() != null)
@@ -107,6 +113,31 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         }
 
         return props;
+    }    
+    
+    @Override
+    public WebPage getWebPage(String fileName, SyndEntry entry) 
+    {
+        LocalDateTime now = LocalDateTime.now();
+        Properties props = new Properties();
+        props.setProperty(WebPage.PROP_FILE_NAME, fileName); 
+        props.setProperty(WebPage.PROP_TYPE, WebPage.Type.ARTICLE.toString());                            
+        props.setProperty(WebPage.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
+        
+        props.setProperty(RssChannelFactory.PROP_FEED_TITLE, entry.getSource().getTitle());
+        props.setProperty(RssChannelFactory.PROP_FEED_LANGUAGE, entry.getSource().getLanguage());
+
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_URI, entry.getUri());  
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_LINK, entry.getLink());          
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_TITLE, entry.getTitle());          
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_DESCRIPTION, entry.getDescription().getValue()); 
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_PUBLISHED_DATE, DateTimeUtils.convertToLocalDateTime(entry.getPublishedDate()).format(DateTimeFormatter.ISO_DATE_TIME)); 
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_UPDATED_DATE, DateTimeUtils.convertToLocalDateTime(entry.getUpdatedDate()).format(DateTimeFormatter.ISO_DATE_TIME)); 
+        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_AUTHOR, entry.getAuthor());                             
+                                                                                                                                     
+        props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.PRIVATE.toString()); 
+        props.setProperty(WorkflowProvider.PROP_WORKFLOW, WorkflowProvider.Workflow.READ_LATER.toString()); 
+        return new WebPageImpl(props);
     }     
     
     @Override
@@ -153,7 +184,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(PROP_TITLE);
+            return props.getProperty(PROP_FEED_TITLE);
         }
         
         @Override
@@ -218,7 +249,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         @Override
         public String getLanguage() 
         {
-            return props.getProperty(PROP_LANGUAGE);
+            return props.getProperty(PROP_FEED_LANGUAGE);
         }  
 
         @Override
@@ -338,5 +369,100 @@ public class RssChannelFactoryImpl implements RssChannelFactory
             }                
             return Collections.EMPTY_SET;
         }               
-    }     
+    } 
+
+    private static final class WebPageImpl extends AbstractWebPage implements Article, WorkflowProvider, VisibilityProvider
+    {             
+        public WebPageImpl(Properties props)
+        {
+            super(props);
+        }        
+        
+        @Override
+        public String getUrl() 
+        {
+            return props.getProperty(PROP_FEED_ENTRY_LINK);
+        }         
+        
+        @Override
+        public String getAuthor() 
+        {
+            return props.getProperty(PROP_FEED_ENTRY_AUTHOR);
+        }  
+        
+        @Override
+        public String getLanguage() 
+        {
+            return props.getProperty(PROP_FEED_LANGUAGE);
+        }   
+        
+        @Override
+        public Image getIcon(int type) 
+        {
+            return getIcon();
+        }        
+        
+        @Override
+        public VisibilityProvider.Modifier getModifier()
+        {
+            String name = props.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
+            if(name != null)
+            {
+                Optional<VisibilityProvider.Modifier> optional = VisibilityProvider.Modifier.get(name);
+                if(optional.isPresent())
+                {
+                    return optional.get();
+                }
+            }
+            return VisibilityProvider.Modifier.NONE;
+        }
+
+        @Override
+        public void setModifier(VisibilityProvider.Modifier modifier)
+        {
+            if(modifier == null)
+            {
+                props.remove(VisibilityProvider.PROP_VISIBILITY_MODIFIER);         
+            }
+            else
+            {
+                props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, modifier.toString());  
+            }
+        } 
+        
+        @Override
+        public Workflow getWorkflow()
+        {
+            String name = props.getProperty(WorkflowProvider.PROP_WORKFLOW);
+            if(name != null)
+            {
+                Optional<WorkflowProvider.Workflow> optional = WorkflowProvider.Workflow.get(name);
+                if(optional.isPresent())
+                {
+                    return optional.get();
+                }
+            }
+            return WorkflowProvider.Workflow.DEFAULT;
+        }
+        
+        @Override
+        public void setWorkflow(Workflow workflow)
+        {
+            if(workflow == null)
+            {
+                props.remove(WorkflowProvider.PROP_WORKFLOW);         
+            }
+            else
+            {
+                props.setProperty(WorkflowProvider.PROP_WORKFLOW, workflow.toString());  
+            }            
+        }  
+        
+        @Override
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.WEB_PAGE);             
+        }          
+    }      
 }

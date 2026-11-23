@@ -11,10 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JComponent;
 import openpkm.base.LiteratureNoteFactory;
-import openpkm.core.neo4j.GoalWizardPanel;
-import openpkm.core.neo4j.ThoughtWizardPanel;
 import openpkm.core.neo4j.TopicWizardPanel;
+import openpkm.utils.AuthorWizardPanel;
+import openpkm.utils.DomainWizardPanel;
+import openpkm.utils.FileTypeWizardPanel;
+import openpkm.utils.GoalWizardPanel;
+import openpkm.utils.SubtitleWizardPanel;
 import openpkm.utils.SummaryWizardPanel;
+import openpkm.utils.TagsWizardPanel;
+import openpkm.utils.TitleWizardPanel;
+import openpkm.utils.VisibilityWizardPanel;
 import org.openide.WizardDescriptor;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
@@ -46,11 +52,16 @@ public final class LiteratureNoteAction implements ActionListener
         // TODO use context
         
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new LiteratureNoteWizardPanel1());
+        panels.add(new TitleWizardPanel());
+        panels.add(new SubtitleWizardPanel());        
+        panels.add(new AuthorWizardPanel()); 
+        panels.add(new SummaryWizardPanel()); 
+        panels.add(new FileTypeWizardPanel());
+        panels.add(new VisibilityWizardPanel());
+        panels.add(new TagsWizardPanel());
+        panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
-        panels.add(new ThoughtWizardPanel());       
-        panels.add(new SummaryWizardPanel());        
+        panels.add(new GoalWizardPanel());       
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {

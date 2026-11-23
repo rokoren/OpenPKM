@@ -24,11 +24,9 @@ import openpkm.base.Content;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
-import openpkm.reference.ArticleWizardPanel2;
 import openpkm.utils.ContentProvider;
 import openpkm.utils.Utils;
 import org.openide.DialogDisplayer;
@@ -43,12 +41,24 @@ import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
 import openpkm.base.ContentFactory;
+import openpkm.base.Domain;
+import openpkm.base.DomainsGraphProvider;
+import openpkm.base.DomainsProvider;
+import openpkm.base.FileNameProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
-import openpkm.core.neo4j.GoalWizardPanel;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
+import openpkm.utils.AuthorWizardPanel;
+import openpkm.utils.DomainWizardPanel;
+import openpkm.utils.FileTypeWizardPanel;
+import openpkm.utils.FileUtils;
+import openpkm.utils.GoalWizardPanel;
+import openpkm.utils.LanguageWizardPanel;
+import openpkm.utils.TagsWizardPanel;
+import openpkm.utils.TitleWizardPanel;
+import openpkm.utils.VisibilityWizardPanel;
 
 /**
  *
@@ -78,10 +88,15 @@ public class ArticleAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new NoteWizardPanel1());
+        panels.add(new TitleWizardPanel());
+        panels.add(new FileTypeWizardPanel());
+        panels.add(new VisibilityWizardPanel());
+        panels.add(new AuthorWizardPanel());
+        panels.add(new LanguageWizardPanel());
+        panels.add(new TagsWizardPanel());
+        panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
-        panels.add(new ArticleWizardPanel2());
+        panels.add(new GoalWizardPanel());        
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -108,8 +123,11 @@ public class ArticleAction implements ActionListener
             LocalDateTime now = LocalDateTime.now();
             
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleProvider.PROP_TITLE);      
+            String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);   
+            String author = (String)wiz.getProperty(AuthorWizardPanel.PROP_AUTHOR);
+            String language = (String)wiz.getProperty(LanguageWizardPanel.PROP_LANGUAGE);                 
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
+            Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
@@ -122,12 +140,8 @@ public class ArticleAction implements ActionListener
             {
                 props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
             }          
-            props.setProperty(TitleProvider.PROP_TITLE, title);
-
-            String publisher = (String)wiz.getProperty(Article.PROP_PUBLISHER);
-            String language = (String)wiz.getProperty(Article.PROP_LANGUAGE);     
-
-            props.setProperty(Article.PROP_PUBLISHER, publisher);
+            props.setProperty(Article.PROP_TITLE, title);
+            props.setProperty(Article.PROP_AUTHOR, author);
             props.setProperty(Article.PROP_LANGUAGE, language);       
 
             if(tags != null)
@@ -138,70 +152,82 @@ public class ArticleAction implements ActionListener
                     joiner.add(tag);
                 }
                 props.setProperty(TagsProvider.PROP_TAGS, joiner.toString());
-            }  
+            } 
             
-            if(topics != null)
+            if(!domains.isEmpty())
             {
-                TopicsGraphProvider knowledgeGraphProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
-                if(knowledgeGraphProvider != null)
+                DomainsGraphProvider domainsProvider = provider.getProvider().getLookup().lookup(DomainsGraphProvider.class);
+                if(domainsProvider != null)
+                {
+                    StringJoiner joiner = new StringJoiner(",");
+                    for(Domain domain : domains)
+                    {
+                        joiner.add(domainsProvider.getTreeID(domain));
+                    }
+                    props.setProperty(DomainsProvider.PROP_DOMAINS, joiner.toString());                    
+                }
+            }             
+            
+            if(!topics.isEmpty())
+            {
+                TopicsGraphProvider topicsProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
+                if(topicsProvider != null)
                 {
                     StringJoiner joiner = new StringJoiner(",");
                     for(Topic topic : topics)
                     {
-                        joiner.add(knowledgeGraphProvider.getTreeID(topic));
+                        joiner.add(topicsProvider.getTreeID(topic));
                     }
                     props.setProperty(TopicsProvider.PROP_TOPICS, joiner.toString());                    
                 }
             }   
             
-            if(goals != null)
+            if(!goals.isEmpty())
             {
-                GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
-                if(goalsGraphProvider != null)
+                GoalsGraphProvider goalsProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
+                if(goalsProvider != null)
                 {
                     StringJoiner joiner = new StringJoiner(",");
                     for(Goal goal : goals)
                     {
-                        joiner.add(goalsGraphProvider.getTreeID(goal));
+                        joiner.add(goalsProvider.getTreeID(goal));
                     }
                     props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
                 }
             }             
 
-            FileObject root = provider.getRootFolder();
-            if(root != null)
-            {
-                Content content = provider.getFactory().getContent(props);
-                try
-                {
-                    FileObject file = provider.createData(content, fileType); 
-                    OutputStream os = root.createAndOpen(content.getSourceID() + "." + PropertiesProvider.EXTENSION);  
-                    provider.getFactory().save(content, os, "New Article Content created by Wizard");
-                    os.close();  
+            String fileName = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);
+            props.setProperty(FileNameProvider.PROP_FILE_NAME, fileName);  
 
-                    StatusDisplayer.getDefault().setStatusText("Article content saved with title: " + title);   
-                    
-                    NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to open article in editor?", title, NotifyDescriptor.YES_NO_OPTION);
-                    if(DialogDisplayer.getDefault().notify(d) == NotifyDescriptor.YES_OPTION)
-                    {
-                        try
-                        {
-                            DataObject data = DataObject.find(file);
-                            OpenCookie open = data.getCookie(OpenCookie.class);
-                            open.open();                            
-                        }
-                        catch(DataObjectNotFoundException e)
-                        {
-                            LOG.warning(e.getMessage());
-                        }
-                    }                                           
-                }                      
-                catch(IOException e)
+            Content content = provider.getFactory().getContent(props);
+            try
+            {
+                FileObject file = provider.createData(content, fileType); 
+                OutputStream os = provider.getRootFolder().createAndOpen(content.getSourceID() + "." + PropertiesProvider.EXTENSION);  
+                provider.getFactory().save(content, os, "New Article content created by Wizard");
+                os.close();  
+
+                StatusDisplayer.getDefault().setStatusText("Article content saved with title: " + title); 
+
+                NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to open article in editor?", title, NotifyDescriptor.YES_NO_OPTION);
+                if(DialogDisplayer.getDefault().notify(d) == NotifyDescriptor.YES_OPTION)
                 {
-                    LOG.warning(e.getMessage());
-                }                   
-            }             
-                                                                  
+                    try
+                    {
+                        DataObject data = DataObject.find(file);
+                        OpenCookie open = data.getCookie(OpenCookie.class);
+                        open.open();                            
+                    }
+                    catch(DataObjectNotFoundException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }                                            
+            }                      
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }                                                                                                       
         }        
     }     
 }
