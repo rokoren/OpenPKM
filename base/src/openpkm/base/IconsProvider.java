@@ -19,6 +19,7 @@ public interface IconsProvider
     public enum ICON 
     {
         WEB_PAGE,
+        RAINDROP,
         NOTEBOOKS,
         PROJECTS,
         HOME_PAGE,
@@ -26,6 +27,7 @@ public interface IconsProvider
         NOTES,
         ARTICLES,
         BOOKS,
+        BOOK,
         DOCUMENTS,
         LINKS,
         PICTURES,

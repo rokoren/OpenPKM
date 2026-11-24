@@ -8,20 +8,20 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
-import openpkm.base.DescriptionProvider;
+import openpkm.base.DescriptionProviderExt;
 import openpkm.base.ShortDescriptionProvider;
 import org.openide.util.ChangeSupport;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class ShortDescriptionProviderImpl implements ShortDescriptionProvider, ChangeSupportProvider, PropertyChangeListener 
 {
     private final ChangeSupport changeSupport;         
-    private final DescriptionProvider provider;
+    private final DescriptionProviderExt provider;
 
-    public ShortDescriptionProviderImpl(DescriptionProvider provider) 
+    public ShortDescriptionProviderImpl(DescriptionProviderExt provider) 
     {
         this.provider = provider;
         changeSupport = new ChangeSupport(this);

@@ -8,12 +8,7 @@ package openpkm.base;
  *
  * @author Rok Koren
  */
-public interface Note
+public interface Note extends FileNameProvider
 {
-    String PROP_LANGUAGE  = "note.language";  
-    String PROP_FILE_NAME = "file.name";     
-    
-    String getFileName(); 
-    String getLanguage();
-    void setLanguage(String lang);      
+    String PROP_TITLE = "note.title";     
 }

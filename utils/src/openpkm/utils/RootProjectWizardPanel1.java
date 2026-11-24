@@ -5,7 +5,6 @@
 package openpkm.utils;
 
 import javax.swing.event.ChangeListener;
-import openpkm.base.TitleProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -13,6 +12,10 @@ import org.openide.util.NbPreferences;
 
 public class RootProjectWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor> 
 {
+    public static final String PROP_TITLE    = "title";
+    public static final String PROP_NEO4J    = "neo4j";
+    public static final String PROP_LOCATION = "location";    
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
@@ -84,8 +87,8 @@ public class RootProjectWizardPanel1 implements WizardDescriptor.ValidatingPanel
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
-        descriptor.putProperty(TitleProvider.PROP_TITLE, getComponent().getProjectTitle());
-        descriptor.putProperty("neo4j", getComponent().getProjectNeo4jInstance());
-        descriptor.putProperty("location", getComponent().getProjectLocation());
+        descriptor.putProperty(PROP_TITLE, getComponent().getProjectTitle());
+        descriptor.putProperty(PROP_NEO4J, getComponent().getProjectNeo4jInstance());
+        descriptor.putProperty(PROP_LOCATION, getComponent().getProjectLocation());
     }
 }

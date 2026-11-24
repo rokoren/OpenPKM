@@ -2,13 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.domain;
+package openpkm.utils;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import openpkm.base.SourceProvider;
+import openpkm.base.WebPage;
+import openpkm.base.WebPageFactory;
 import org.openide.filesystems.FileObject;
 
 /**
@@ -93,7 +95,7 @@ public abstract class WebPageProvider implements SourceProvider<WebPage>
         
         public void addPage(WebPage page)
         {
-            pagesByUrl.put(page.getLinkUrl(), page);
+            pagesByUrl.put(page.getUrl(), page);
             pagesByFile.put(page.getFileName(), page);
         }
         
@@ -102,7 +104,7 @@ public abstract class WebPageProvider implements SourceProvider<WebPage>
             WebPage page = pagesByFile.remove(fileName);
             if(page != null)
             {
-                pagesByUrl.remove(page.getLinkUrl());
+                pagesByUrl.remove(page.getUrl());
             }
             return page;
         }

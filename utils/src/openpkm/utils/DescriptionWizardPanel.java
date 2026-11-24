@@ -5,7 +5,6 @@
 package openpkm.utils;
 
 import javax.swing.event.ChangeListener;
-import openpkm.base.DescriptionProvider;
 import org.openide.WizardDescriptor;
 import org.openide.util.HelpCtx;
 
@@ -15,6 +14,8 @@ import org.openide.util.HelpCtx;
  */
 public class DescriptionWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
 {
+    public static final String PROP_DESCRIPTION = "description";
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
@@ -68,11 +69,16 @@ public class DescriptionWizardPanel implements WizardDescriptor.Panel<WizardDesc
     @Override
     public void readSettings(WizardDescriptor descriptor) 
     {
+        String description = (String)descriptor.getProperty(PROP_DESCRIPTION);
+        if(description != null)
+        {
+            getComponent().setDescription(description);
+        }        
     }
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
-        descriptor.putProperty(DescriptionProvider.PROP_DESCRIPTION, getComponent().getDescription());               
+        descriptor.putProperty(PROP_DESCRIPTION, getComponent().getDescription());               
     }    
 }

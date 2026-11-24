@@ -2,13 +2,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
  */
-package openpkm.domain;
+package openpkm.base;
 
-import com.rometools.rome.feed.synd.SyndEntry;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Properties;
-import openpkm.base.SourceFactory;
 
 /**
  *
@@ -22,31 +20,42 @@ public interface WebPageFactory extends SourceFactory<WebPage>
     String PROP_URI            = "uri";
     String PROP_PUBLISHED_DATE = "published.date";    
     
-    WebPage getWebPage(Properties props);  
-    WebPage getWebPage(String fileName, SyndEntry syndEntry);     
+    WebPage getWebPage(Properties props);     
     
     public enum Type 
     {
-        LINK("link"),
-        RSS("rss"),
-        ARTICLE("article");
+        HOME_PAGE("Home Page", IconsProvider.ICON.HOME_PAGE),
+        BLOG("Blog", IconsProvider.ICON.BLOG),
+        LINK("Link", IconsProvider.ICON.WEB_PAGE),
+        RSS("RSS", IconsProvider.ICON.WEB_PAGE),
+        GIT_HUB("GitHub", IconsProvider.ICON.GITHUB),
+        FACEBOOK("Facebook", IconsProvider.ICON.FACEBOOK),
+        TWITTER("Twitter", IconsProvider.ICON.TWITTER);
 
-        private String name;       
+        private final String name;
+        private final IconsProvider.ICON icon;
 
-        Type(String name) 
+        Type(String name, IconsProvider.ICON icon) 
         {
             this.name = name;
-        } 
+            this.icon = icon;
+        }
         
-        public String getName()
+        public IconsProvider.ICON getIcon()
+        {
+            return icon;
+        }
+
+        @Override
+        public String toString() 
         {
             return name;
         }
         
         public static Optional<Type> get(String name) {
             return Arrays.stream(Type.values())
-                    .filter(type -> type.name.equalsIgnoreCase(name))
+                    .filter(modifier -> modifier.name.equalsIgnoreCase(name))
                     .findFirst();
         }     
-    }      
+    }          
 }

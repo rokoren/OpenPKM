@@ -22,7 +22,7 @@ import org.openide.util.Utilities;
  * @author Rok Koren
  */
 public interface GroupProvider 
-{
+{    
     ActionsProvider ACTIONS_PROVIDER_EMPTY = new ActionsProviderEmptyImpl();  
     
     // BOOKS

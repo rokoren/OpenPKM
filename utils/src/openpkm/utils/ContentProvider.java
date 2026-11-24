@@ -53,7 +53,7 @@ public abstract class ContentProvider implements SourceProvider<Content>
     public Content getSource(String sourceID) 
     {
         return getContentsById().get(sourceID);
-    }     
+    }   
 
     @Override
     public String getName() 

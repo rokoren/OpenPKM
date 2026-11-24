@@ -4,18 +4,11 @@
  */
 package openpkm.base;
 
-import java.beans.PropertyChangeListener;
-
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
 public interface TitleProvider 
-{
-    String PROP_TITLE = "title";
-    
-    String getTitle();
-    void setTitle(String title);
-    void addTitleListener(PropertyChangeListener listener);
-    void removeTitleListener(PropertyChangeListener listener);    
+{    
+    String getTitle();  
 }

@@ -8,7 +8,7 @@ package openpkm.base;
  *
  * @author Rok Koren
  */
-public interface LiteratureNote extends Note, TitleProvider, SummaryProvider
+public interface LiteratureNote extends TitleProviderExt, Note, SummaryProvider
 {
     String PROP_PRIMARY_FILE_NAME = "primary.file.name";
     String PROP_PRIMARY_TITLE     = "primary.title";

@@ -10,9 +10,11 @@ import java.time.LocalDate;
  *
  * @author Rok Koren
  */
-public interface Book extends TitleProvider, DescriptionProvider
+public interface Book extends TitleProviderExt, DescriptionProviderExt, LanguageProviderExt
 {  
+    String PROP_TITLE        = "book.title"; 
     String PROP_SUBTITLE     = "book.subtitle"; 
+    String PROP_DESCRIPTION  = "book.description"; 
     String PROP_AUTHORS      = "book.authors";  
     String PROP_PUBLISHER    = "book.publisher";  
     String PROP_PUBLISH_DATE = "book.publish.date";  
@@ -27,8 +29,6 @@ public interface Book extends TitleProvider, DescriptionProvider
     void setPublisher(String publisher);
     LocalDate getPublishDate();
     void setPublishDate(LocalDate date);
-    String getLanguage();
-    void setLanguage(String lang);
     String getISBN();
     void setISBN(String isbn);    
 }

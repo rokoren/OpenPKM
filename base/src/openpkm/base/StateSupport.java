@@ -4,14 +4,18 @@
  */
 package openpkm.base;
 
+import java.beans.PropertyChangeListener;
+
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public interface StateSupport 
 {
-    String PROP_STATE = "state";     
+    String PROP_STATE = "state";  
     
+    void addListener(PropertyChangeListener listener);
+    void removeListener(PropertyChangeListener listener);
     void markModified(); 
     boolean isModified();
     boolean isDeleted();

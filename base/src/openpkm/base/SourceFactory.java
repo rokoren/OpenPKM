@@ -13,5 +13,18 @@ import java.io.OutputStream;
  */
 public interface SourceFactory<T extends Source> 
 {
+    public enum DataGroup 
+    {
+        BOOKS,
+        ARTICLES,
+        DOCUMENTS,
+        NOTES,
+        LINKS,
+        PICTURES,
+        VIDEOS,
+        CHANNELS;   
+    }   
+
+    DataGroup getDataGroup(T source);    
     void save(T source, OutputStream os, String comments) throws IOException;      
 }

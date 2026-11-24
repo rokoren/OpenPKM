@@ -6,11 +6,12 @@ package openpkm.utils;
 
 import openpkm.base.Source;
 import openpkm.base.SourceEvent;
+import openpkm.base.SourceFactory;
 import openpkm.base.SourceProvider;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class SourceEventImpl implements SourceEvent
 {
@@ -34,4 +35,14 @@ public class SourceEventImpl implements SourceEvent
     {
         return source;
     }    
+
+    @Override
+    public boolean isDataGroup(SourceFactory.DataGroup group) 
+    {
+        if(provider.getFactory().getDataGroup(source) == group)
+        {
+            return true;
+        }
+        return false;
+    }
 }

@@ -10,6 +10,7 @@ package openpkm.base;
  */
 public interface Content extends Source, StateSupport, PropertiesProvider
 {
+    String PROP_TIME_CREATED    = "time.created"; 
     String PROP_CONTENT_CREATOR = "content.creator";
     
     String getCreator();

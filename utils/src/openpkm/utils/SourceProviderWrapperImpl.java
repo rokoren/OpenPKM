@@ -34,6 +34,7 @@ import openpkm.base.LiteratureNoteFactory;
 import openpkm.base.Note;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.Source;
+import openpkm.base.SourceFactory;
 import openpkm.base.SourceProvider;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.StateSupport;
@@ -79,6 +80,16 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
     public Source getSource() 
     {
         return provider.getSource(sourceID);
+    }
+    
+    @Override
+    public boolean isDataGroup(SourceFactory.DataGroup group)
+    {
+        if(provider.getFactory().getDataGroup(getSource()) == group)
+        {
+            return true;
+        }
+        return false;
     }
     
     @Override
@@ -277,12 +288,12 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
             wiz.putProperty("provider", contetntProvider.getProvider());
             if(titleProvider != null)
             {
-                wiz.putProperty(TitleProvider.PROP_TITLE, titleProvider.getTitle());                
+                wiz.putProperty(TitleWizardPanel.PROP_TITLE, titleProvider.getTitle());                
             }          
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {  
                 FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-                String title = (String) wiz.getProperty(TitleProvider.PROP_TITLE);     
+                String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);     
                 String subtitle = (String) wiz.getProperty(LiteratureNote.PROP_SUBTITLE);
                 String authorName = (String) wiz.getProperty(LiteratureNote.PROP_AUTHOR_NAME);
                 String summary = (String) wiz.getProperty(SummaryProvider.PROP_SUMMARY); 
@@ -312,7 +323,7 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
                 {
                     props.setProperty(LiteratureNote.PROP_PRIMARY_TITLE, titleProvider.getTitle());                
                 }
-                props.setProperty(TitleProvider.PROP_TITLE, title);
+                props.setProperty(Note.PROP_TITLE, title);
                 
                 if(subtitle != null)
                 {

@@ -8,13 +8,12 @@ package openpkm.base;
  *
  * @author Rok Koren
  */
-public interface Article extends TitleProvider
-{
-    String PROP_PUBLISHER = "article.publisher";  
-    String PROP_LANGUAGE  = "article.language";     
-     
-    String getPublisher();
-    void setPublisher(String publisher);    
-    String getLanguage();
-    void setLanguage(String lang);   
+public interface Article extends TitleProviderExt, LanguageProviderExt
+{     
+    String PROP_TITLE    = "article.title"; 
+    String PROP_AUTHOR   = "article.author";  
+    String PROP_LANGUAGE = "article.language";   
+    
+    String getAuthor(); 
+    void setAuthor(String author);    
 }

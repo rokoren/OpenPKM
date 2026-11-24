@@ -10,22 +10,21 @@ import java.time.LocalDate;
  *
  * @author Rok Koren
  */
-public interface Document extends TitleProvider
+public interface Document extends TitleProviderExt, LanguageProviderExt
 {
+    String PROP_TITLE        = "document.title"; 
     String PROP_SUBTITLE     = "document.subtitle"; 
-    String PROP_AUTHORS      = "document.authors";  
+    String PROP_AUTHOR       = "document.author";  
     String PROP_INSTITUTION  = "document.institution";  
     String PROP_PUBLISH_DATE = "document.publish.date";  
     String PROP_LANGUAGE     = "document.language";  
     
     String getSubtitle();
     void setSubtitle(String subtitle);  
-    String getAuthors();
-    void setAuthors(String authors);
+    String getAuthor();
+    void setAuthor(String author);
     String getInstitution();
     void setInstitution(String institution);
     LocalDate getPublishDate();
-    void setPublishDate(LocalDate date);
-    String getLanguage();
-    void setLanguage(String lang);     
+    void setPublishDate(LocalDate date);    
 }

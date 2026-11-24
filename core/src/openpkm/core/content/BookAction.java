@@ -54,7 +54,10 @@ import openpkm.utils.AuthorWizardPanel;
 import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.FileTypeWizardPanel;
 import openpkm.utils.GoalWizardPanel;
+import openpkm.utils.IsbnWizardPanel;
 import openpkm.utils.LanguageWizardPanel;
+import openpkm.utils.PublishDateWizardPanel;
+import openpkm.utils.PublisherWizardPanel;
 import openpkm.utils.SubtitleWizardPanel;
 import openpkm.utils.TagsWizardPanel;
 import openpkm.utils.TitleWizardPanel;
@@ -88,11 +91,14 @@ public class BookAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
+        panels.add(new IsbnWizardPanel());
         panels.add(new TitleWizardPanel());
         panels.add(new SubtitleWizardPanel());
         panels.add(new FileTypeWizardPanel());
         panels.add(new VisibilityWizardPanel());
         panels.add(new AuthorWizardPanel());
+        panels.add(new PublisherWizardPanel());
+        panels.add(new PublishDateWizardPanel());
         panels.add(new LanguageWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());
@@ -147,9 +153,9 @@ public class BookAction implements ActionListener
 
             String subtitle = (String)wiz.getProperty(SubtitleWizardPanel.PROP_SUBTITLE);
             String authors = (String)wiz.getProperty(AuthorWizardPanel.PROP_AUTHOR);
-            String publisher = (String)wiz.getProperty(Book.PROP_PUBLISHER);
-            LocalDate publishDate = (LocalDate)wiz.getProperty(Book.PROP_PUBLISH_DATE);
-            String isbn = (String)wiz.getProperty(Book.PROP_ISBN);             
+            String publisher = (String)wiz.getProperty(PublisherWizardPanel.PROP_PUBLISHER);
+            LocalDate publishDate = (LocalDate)wiz.getProperty(PublishDateWizardPanel.PROP_PUBLISH_DATE);
+            String isbn = (String)wiz.getProperty(IsbnWizardPanel.PROP_ISBN);             
             
             props.setProperty(Book.PROP_SUBTITLE, subtitle);
             props.setProperty(Book.PROP_AUTHORS, authors);

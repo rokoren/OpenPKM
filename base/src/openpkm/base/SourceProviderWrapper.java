@@ -15,6 +15,7 @@ import org.openide.loaders.DataObject;
 public interface SourceProviderWrapper extends TagsProvider, ThoughtsProvider, BacklinksProvider, ActionsProvider
 {
     Source getSource();
+    boolean isDataGroup(SourceFactory.DataGroup group);
     void deleteSource() throws IOException;
     void addBacklink(String link);
     void removeBacklink(String link);    

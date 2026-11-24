@@ -15,12 +15,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Properties;
-import openpkm.base.Source;
-import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
-import openpkm.raindrop.Raindrop.Type;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openide.DialogDisplayer;
@@ -427,7 +422,7 @@ public class RaindropUtils
         return collections;
     }   
     
-    public static List<Properties> getRaindrops(RaindropAccount account, RaindropCollection collection)
+    public static List<Properties> getRaindrops(RaindropAccount account, RaindropCollection collection, RaindropFactory factory)
     {
         // Construct the URL for the Raindrop.io API endpoint
         String apiUrl = "https://api.raindrop.io/rest/v1/raindrops/";
@@ -462,7 +457,7 @@ public class RaindropUtils
                 reader.close();
 
                 // Parse the JSON response
-                return getRaindrops(account, collection, response.toString());
+                return getRaindrops(account, collection, response.toString(), factory);
             } 
             else 
             {
@@ -492,7 +487,7 @@ public class RaindropUtils
         return Collections.EMPTY_LIST;
     }   
     
-    private static List<Properties> getRaindrops(RaindropAccount account, RaindropCollection collection, String jsonResponse)
+    private static List<Properties> getRaindrops(RaindropAccount account, RaindropCollection collection, String jsonResponse, RaindropFactory factory)
     {
         List<Properties> raindrops = new ArrayList<>();
         // Create a JSON object from the response string
@@ -505,7 +500,7 @@ public class RaindropUtils
         for (int i = 0; i < raindropsArray.length(); i++) 
         {
             JSONObject json = raindropsArray.getJSONObject(i);                             
-            Properties raindrop = getRaindrop(account, collection, json);
+            Properties raindrop = factory.getRaindrop(account, collection, json);
             if(raindrop != null)
             {
                 raindrops.add(raindrop);                      
@@ -514,7 +509,7 @@ public class RaindropUtils
         return raindrops;
     }  
 
-    public static Properties createRaindrop(RaindropAccount account, RaindropCollection collection, String link, boolean important, List<String> tags, String note)
+    public static Properties createRaindrop(RaindropAccount account, RaindropCollection collection, String link, boolean important, List<String> tags, String note, RaindropFactory factory)
     {
         // Construct the URL for the Raindrop.io API endpoint
         String apiUrl = "https://api.raindrop.io/rest/v1/raindrop";
@@ -584,7 +579,7 @@ public class RaindropUtils
                 reader.close();
 
                 // Parse the JSON response
-                return getRaindrop(account, collection, response.toString());
+                return getRaindrop(account, collection, response.toString(), factory);
             } 
             else 
             {
@@ -681,7 +676,7 @@ public class RaindropUtils
         return false;
     }      
     
-    private static Properties getRaindrop(RaindropAccount account, RaindropCollection collection, String jsonResponse)
+    private static Properties getRaindrop(RaindropAccount account, RaindropCollection collection, String jsonResponse, RaindropFactory factory)
     {
         // Create a JSON object from the response string
         JSONObject jsonObject = new JSONObject(jsonResponse);
@@ -691,125 +686,8 @@ public class RaindropUtils
         if(result)
         {
             JSONObject item = jsonObject.getJSONObject("item");
-            return getRaindrop(account, collection, item);
+            return factory.getRaindrop(account, collection, item);
         }
         return null;
-    }   
-    
-    private static Properties getRaindrop(RaindropAccount account, RaindropCollection collection, JSONObject json)
-    {
-        int raindropID = json.getInt("_id");
-        //System.out.println("Type: " + json1.getString("type"));
-        Optional<Raindrop.Type> type = Raindrop.Type.get(json.getString("type"));
-        if(type.isPresent())
-        {
-            RaindropUser creator = null; 
-            JSONObject json2 = json.getJSONObject("creatorRef");
-            int creatorID = json2.getInt("_id");
-            RaindropAccount creatorAccount = RaindropService.getDefault().getAccount(creatorID);
-            if(creatorAccount != null)
-            {
-                creator = creatorAccount.getUser();
-            }
-            else
-            {
-                creator = new RaindropUser(creatorID);
-                String name = json2.getString("name");
-                String email = json2.getString("email");
-                creator.setName(name);
-                creator.setEmail(email);
-            }
-
-            String link = json.getString("link");
-            String title = json.getString("title");
-            String excerpt = json.getString("excerpt");
-            String note = json.getString("note");
-            String cover = json.getString("cover");  
-
-            Boolean important = null;
-            if(json.has("important"))
-            {
-                important = json.getBoolean("important");                    
-            }
-
-            boolean removed = json.getBoolean("removed");
-            String domain = json.getString("domain");
-            String created = json.getString("created");
-            String lastUpdate = json.getString("lastUpdate");   
-
-            JSONArray tagsArray = json.getJSONArray("tags");
-            List<String> tags = new ArrayList<>();
-            for (int k = 0; k < tagsArray.length(); k++) 
-            {  
-                tags.add(tagsArray.getString(k));
-            } 
-
-            String reminder = null;
-            if(json.has("reminder"))
-            {
-                JSONObject reminderJson = json.getJSONObject("reminder");
-                if(!reminderJson.isNull("date"))
-                {
-                    reminder = reminderJson.getString("date");
-                }                          
-            } 
-
-            List<String> highlights = new ArrayList<>();
-            if(json.has("highlights"))
-            {
-                JSONArray highlightsArray = json.getJSONArray("highlights");
-                for (int k = 0; k < highlightsArray.length(); k++) 
-                {  
-                    //highlights.add(highlightsArray.getString(k));
-                }                  
-            }             
-
-            Properties props = new Properties();
-            props.setProperty(Raindrop.PROPS_TYPE, type.get().toString()); 
-            props.setProperty(Raindrop.PROPS_RAINDROP_ID, raindropID + "");
-            props.setProperty(Raindrop.PROPS_RAINDROP_USER_ID, account.getUser().getUserID() + "");
-            props.setProperty(Raindrop.PROPS_RAINDROP_CREATOR_ID, creator.getUserID() + "");
-            props.setProperty(Raindrop.PROPS_RAINDROP_COLLECTION_ID, collection.getCollectionID() + "");
-            props.setProperty(Raindrop.PROPS_LINK, link);
-            props.setProperty(TitleProvider.PROP_TITLE, title);
-            props.setProperty(Raindrop.PROPS_REMOVED, Boolean.toString(removed));
-            props.setProperty(Raindrop.PROPS_EXCERPT, excerpt);
-            props.setProperty(Raindrop.PROPS_COVER, cover); 
-            props.setProperty(Raindrop.PROPS_NOTE, note); 
-            if(!tags.isEmpty())
-            {
-                props.setProperty(TagsProvider.PROP_TAGS, String.join(",", tags));                        
-            }
-            if(important != null)
-            {
-                props.setProperty(Raindrop.PROPS_IMPORTANT, important.toString());                    
-            }
-            if(reminder != null)
-            {
-                props.setProperty(Raindrop.PROPS_REMINDER, reminder);                        
-            }
-            props.setProperty(Source.PROP_TIME_CREATED, created);                  
-            props.setProperty(Raindrop.PROPS_LAST_UPDATE, lastUpdate);
-            if(!highlights.isEmpty())
-            {
-                props.setProperty(Raindrop.PROPS_HIGHLIGHTS, String.join(",", highlights));                    
-            }
-            props.setProperty(Raindrop.PROPS_DOMAIN, domain); 
-
-            if(type.get() == Type.DOCUMENT)
-            {
-                JSONObject file = json.getJSONObject("file");
-                String fileName = file.getString("name");
-                long fileSize = file.getLong("size");
-                String fileType = file.getString("type");                   
-
-                props.setProperty(Raindrop.PROPS_FILE_NAME, fileName);
-                props.setProperty(Raindrop.PROPS_FILE_SIZE, fileSize + "");
-                props.setProperty(Raindrop.PROPS_FILE_TYPE, fileType); 
-            }
-
-            return props;
-        }
-        return null;
-    }      
+    }       
 }

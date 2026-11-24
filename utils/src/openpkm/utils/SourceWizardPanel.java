@@ -21,8 +21,8 @@ import openpkm.base.Source;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.SourceProviders;
 import openpkm.base.StateSupport;
+import openpkm.base.WebPage;
 import openpkm.base.WorkflowProvider;
-import openpkm.domain.WebPage;
 import openpkm.jcef.CefClientProvider;
 import openpkm.youtube.YouTubeCefClientProvider;
 import openpkm.youtube.YouTubeVideo;
@@ -112,7 +112,7 @@ public class SourceWizardPanel implements ActionListener, WizardDescriptor.Finis
                 {
                     try
                     {
-                        browser = provider.getCefClient().createBrowser(page.getLinkUrl(), true, false);  
+                        browser = provider.getCefClient().createBrowser(page.getUrl(), true, false);  
                     }
                     catch(Exception e)
                     {

@@ -16,7 +16,7 @@ import org.controlsfx.control.CheckComboBox;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class TagsVisualPanel extends javax.swing.JPanel 
 {

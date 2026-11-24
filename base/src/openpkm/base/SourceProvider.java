@@ -14,7 +14,7 @@ import org.openide.util.Lookup;
  * @author Rok Koren
  */
 public interface SourceProvider<T extends Source> extends SourceGroup 
-{    
+{        
     T getSource(String sourceID);
     FileObject createData(T source, FileTypeProvider fileTypeProvider) throws IOException;
     SourceFactory<T> getFactory();

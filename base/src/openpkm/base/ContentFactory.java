@@ -13,8 +13,8 @@ import java.util.Properties;
  * @author Rok Koren
  */
 public interface ContentFactory extends SourceFactory<Content>
-{
-    String PROP_TYPE = "content.type";    
+{  
+    String PROP_TYPE = "content.type";     
     
     Content getContent(Properties props);    
     

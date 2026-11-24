@@ -8,6 +8,9 @@ package openpkm.base;
  *
  * @author Rok Koren
  */
-public interface Channel 
+public interface FileNameProvider 
 {
+    String PROP_FILE_NAME = "file.name";     
+    
+    String getFileName();      
 }

@@ -195,6 +195,10 @@
                 <binary-origin>release/modules/ext/commons-text-1.13.0.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
+                <runtime-relative-path>ext/jsoup-1.21.2.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jsoup-1.21.2.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
                 <runtime-relative-path>ext/jackson-core-2.17.2.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/jackson-core-2.17.2.jar</binary-origin>
             </class-path-extension>

@@ -12,4 +12,5 @@ public interface SourceEvent
 {
     SourceProvider getProvider();
     Source getSource();
+    boolean isDataGroup(SourceFactory.DataGroup group);
 }

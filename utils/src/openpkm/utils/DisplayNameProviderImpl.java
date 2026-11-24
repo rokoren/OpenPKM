@@ -9,19 +9,19 @@ import java.beans.PropertyChangeListener;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.DisplayNameProvider;
-import openpkm.base.TitleProvider;
+import openpkm.base.TitleProviderExt;
 import org.openide.util.ChangeSupport;
 
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
 public class DisplayNameProviderImpl implements DisplayNameProvider, ChangeSupportProvider, PropertyChangeListener 
 {
     private final ChangeSupport changeSupport;         
-    private final TitleProvider provider;
+    private final TitleProviderExt provider;
 
-    public DisplayNameProviderImpl(TitleProvider provider) 
+    public DisplayNameProviderImpl(TitleProviderExt provider) 
     {
         this.provider = provider;
         changeSupport = new ChangeSupport(this);

@@ -13,11 +13,10 @@ import org.openide.util.Lookup;
  */
 public interface Source extends Lookup.Provider
 {        
-    String PROP_APP_ID       = "app.id";        
-    String PROP_TIME_CREATED = "time.created";         
+    String PROP_APP_ID = "app.id";              
     
     String getSourceID();
     String getAppID();
     LocalDateTime getTimeCreated();   
-    void notifyDeleted();   
+    void notifyDeleted(); 
 }

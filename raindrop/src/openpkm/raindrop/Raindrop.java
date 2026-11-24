@@ -5,43 +5,29 @@
 package openpkm.raindrop;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.Source;
 import openpkm.base.StateSupport;
-import openpkm.base.TitleProvider;
+import openpkm.base.TitleProviderExt;
 import openpkm.base.WorkflowProvider;
 
 /**
  *
  * @author Rok Koren
  */
-public interface Raindrop extends Source, TitleProvider, StateSupport, PropertiesProvider, WorkflowProvider
-{    
-    String PROPS_RAINDROP_ID            = "raindrop.id";
-    String PROPS_RAINDROP_USER_ID       = "raindrop.user.id";
-    String PROPS_RAINDROP_CREATOR_ID    = "raindrop.creator.id";
-    String PROPS_RAINDROP_COLLECTION_ID = "raindrop.collection.id";    
-    String PROPS_LINK                   = "link";
-    String PROPS_EXCERPT                = "excerpt";
-    String PROPS_NOTE                   = "note";
-    String PROPS_COVER                  = "cover";
-    String PROPS_IMPORTANT              = "important";
-    String PROPS_REMOVED                = "removed";
-    String PROPS_REMINDER               = "reminder";
-    String PROPS_LAST_UPDATE            = "last.update";
-    String PROPS_HIGHLIGHTS             = "highlights";
-    String PROPS_DOMAIN                 = "domain";
-    String PROPS_TYPE                   = "type";
-    String PROPS_FILE_NAME              = "file.name";
-    String PROPS_FILE_SIZE              = "file.size";
-    String PROPS_FILE_TYPE              = "file.type";
+public interface Raindrop extends Source, TitleProviderExt, StateSupport, PropertiesProvider, WorkflowProvider
+{ 
+    String TYPE_LINK     = "link";
+    String TYPE_ARTICLE  = "article";
+    String TYPE_DOCUMENT = "document";    
+    String TYPE_BOOK     = "book";
+    String TYPE_VIDEO    = "video";       
     
-    int getRaindropID();    
     String getLink();
     void setLink(String link);
+    String getType();
+    void setType(String type);
     String getExcerpt();
     void setExcerpt(String excerpt);
     String getNote();
@@ -61,36 +47,6 @@ public interface Raindrop extends Source, TitleProvider, StateSupport, Propertie
     String getDomain();
     void setDomain(String domain);
     RaindropUser getCreator();
-    Type getType();
     RaindropCollection getCollection();
-    void setCollection(RaindropCollection collection);  
-    
-    public enum Type 
-    {
-        LINK("link"),
-        ARTICLE("article"),
-        DOCUMENT("document"),
-        BOOK("book"),
-        VIDEO("video");
-
-        private final String string;
-
-        Type(String string) 
-        {
-            this.string = string;
-        }
-
-        @Override
-        public String toString() 
-        {
-            return string;
-        }
-        
-        public static Optional<Type> get(String string) 
-        {
-            return Arrays.stream(Type.values())
-                    .filter(type -> type.string.equalsIgnoreCase(string))
-                    .findFirst();
-        }     
-    }     
+    void setCollection(RaindropCollection collection);      
 }
