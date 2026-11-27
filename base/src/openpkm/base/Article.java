@@ -10,9 +10,11 @@ package openpkm.base;
  */
 public interface Article extends TitleProviderExt, LanguageProviderExt
 {     
-    String PROP_TITLE    = "article.title"; 
-    String PROP_AUTHOR   = "article.author";  
-    String PROP_LANGUAGE = "article.language";   
+    String PROP_TITLE        = "article.title"; 
+    String PROP_AUTHOR       = "article.author";  
+    String PROP_PUBLISHER    = "article.publisher";  
+    String PROP_PUBLISH_DATE = "article.publish.date";      
+    String PROP_LANGUAGE     = "article.language";   
     
     String getAuthor(); 
     void setAuthor(String author);    

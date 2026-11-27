@@ -34,6 +34,11 @@ public interface GroupProvider
     DisplayNameProvider DISPLAY_NAME_PROVIDER_ARTICLE = new DisplayNameProviderImpl("Articles");
     IconProvider ICON_PROVIDER_ARTICLE = new IconProviderImpl(IconsProvider.ICON.ARTICLES);    
     ActionsProvider ACTIONS_PROVIDER_ARTICLE = new ActionsProviderImpl("Actions/OpenPKM/Article");  
+
+    // DOCUMENTATION
+    DisplayNameProvider DISPLAY_NAME_PROVIDER_DOCUMENTATION = new DisplayNameProviderImpl("Documentation");
+    IconProvider ICON_PROVIDER_DOCUMENTATION = new IconProviderImpl(IconsProvider.ICON.REPORTS);    
+    ActionsProvider ACTIONS_PROVIDER_DOCUMENTATION = new ActionsProviderImpl("Actions/OpenPKM/Documentation");  
     
     // DOCUMENTS
     DisplayNameProvider DISPLAY_NAME_PROVIDER_DOCUMENT = new DisplayNameProviderImpl("Documents");

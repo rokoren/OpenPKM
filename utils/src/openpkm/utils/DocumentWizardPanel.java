@@ -2,39 +2,37 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.content;
+package openpkm.utils;
 
-import java.util.HashSet;
+import java.time.LocalDate;
 import javax.swing.event.ChangeListener;
-import openpkm.base.FileTypeProvider;
-import openpkm.base.TagsProvider;
+import openpkm.base.Document;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
-public class DailyJotWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
+public class DocumentWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
      */
-    private DailyJotVisualPanel1 component;
+    private DocumentVisualPanel component;
 
     // Get the visual component for the panel. In this template, the component
     // is kept separate. This can be more efficient: if the wizard is created
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public DailyJotVisualPanel1 getComponent() 
+    public DocumentVisualPanel getComponent() 
     {
         if (component == null) 
         {
-            component = new DailyJotVisualPanel1();
+            component = new DocumentVisualPanel();
         }
         return component;
     }
@@ -60,10 +58,14 @@ public class DailyJotWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wi
     @Override
     public void validate() throws WizardValidationException 
     {
-        if (getComponent().getFileType() == null) 
+        if (getComponent().getDocumentTitle().isEmpty()) 
         {
-            throw new WizardValidationException(null, "File Type can not be empty", null);
-        }        
+            throw new WizardValidationException(null, "Document title can not be empty", null);
+        }         
+        if (getComponent().getDocumentType()== null) 
+        {
+            throw new WizardValidationException(null, "Document type can not be empty", null);
+        }                       
     }    
 
     @Override
@@ -75,23 +77,37 @@ public class DailyJotWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wi
     }  
 
     @Override
-    public void readSettings(WizardDescriptor wiz) 
+    public void readSettings(WizardDescriptor descriptor) 
     {
-        Lookup.Provider lookupProvider = (Lookup.Provider)wiz.getProperty("provider");
-        if(lookupProvider != null)
-        {
-            TagsProvider tagsProvider = lookupProvider.getLookup().lookup(TagsProvider.class);
-            if(tagsProvider != null)
-            {
-                getComponent().setTags(tagsProvider.getTags());                                 
-            }            
-        }
     }
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, getComponent().getFileType()); 
-        descriptor.putProperty(TagsProvider.PROP_TAGS, new HashSet<String>(getComponent().getTags())); 
+        String number = getComponent().getDocumentNumber();
+        if(!number.isEmpty())
+        {
+            descriptor.putProperty(Document.PROP_DOCUMENT_NUMBER, number); 
+        }
+        descriptor.putProperty(Document.PROP_TITLE, getComponent().getDocumentTitle()); 
+        descriptor.putProperty(Document.PROP_DOCUMENT_TYPE, getComponent().getDocumentType()); 
+        
+        String organization = getComponent().getDocumentOrganization();
+        if(!organization.isEmpty())
+        {
+            descriptor.putProperty(Document.PROP_ORGANIZATION, organization); 
+        } 
+        
+        LocalDate publishDate = getComponent().getDocumentPublishDate();
+        if(publishDate != null)
+        {
+            descriptor.putProperty(Document.PROP_PUBLISH_DATE, publishDate); 
+        }
+        
+        String language = getComponent().getDocumentLanguage();
+        if(!language.isEmpty())
+        {
+            descriptor.putProperty(Document.PROP_LANGUAGE, language); 
+        }
     }      
 }

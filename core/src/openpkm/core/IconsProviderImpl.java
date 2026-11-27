@@ -52,6 +52,12 @@ public class IconsProviderImpl implements IconsProvider
     private static final String ICON_DOCUMENTS = "openpkm/core/resources/inbox_document.png";   
     
     @StaticResource()
+    private static final String ICON_REPORTS = "openpkm/core/resources/reports.png";   
+
+    @StaticResource()
+    private static final String ICON_REPORT = "openpkm/core/resources/report.png";            
+    
+    @StaticResource()
     private static final String ICON_LINKS = "openpkm/core/resources/links.png"; 
 
     @StaticResource()
@@ -169,7 +175,25 @@ public class IconsProviderImpl implements IconsProvider
     private static final String ICON_STATEMENT = "openpkm/core/resources/comment.png";     
     
     @StaticResource()
-    private static final String ICON_QUESTION = "openpkm/core/resources/question.png";       
+    private static final String ICON_QUESTION = "openpkm/core/resources/question.png";   
+
+    @StaticResource()
+    private static final String ICON_HEART = "openpkm/core/resources/heart.png";      
+    
+    @StaticResource()
+    private static final String ICON_BALANCE = "openpkm/core/resources/balance.png";     
+        
+    @StaticResource()
+    private static final String ICON_USER = "openpkm/core/resources/user.png";      
+    
+    @StaticResource()
+    private static final String ICON_BANK = "openpkm/core/resources/bank.png";     
+    
+    @StaticResource()
+    private static final String ICON_TOOLS = "openpkm/core/resources/setting_tools.png";   
+    
+    @StaticResource()
+    private static final String ICON_BUSINESS = "openpkm/core/resources/small_business.png";      
 
     private String getResource(ICON icon)
     {
@@ -196,7 +220,23 @@ public class IconsProviderImpl implements IconsProvider
             case ARTICLES:
             return ICON_ARTICLES;  
             case DOCUMENTS:
-            return ICON_DOCUMENTS; 
+            return ICON_DOCUMENTS;             
+            case REPORTS:
+            return ICON_REPORTS;               
+            case REPORT:
+            return ICON_REPORT;              
+            case BALANCE:
+            return ICON_BALANCE;
+            case HEART:
+            return ICON_HEART;            
+            case TOOLS:
+            return ICON_TOOLS;
+            case USER:
+            return ICON_USER;                
+            case BUSINESS:
+            return ICON_BUSINESS;
+            case BANK:
+            return ICON_BANK;                          
             case LINKS:
             return ICON_LINKS;   
             case PICTURES:

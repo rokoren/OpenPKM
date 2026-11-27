@@ -51,14 +51,12 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
-import openpkm.utils.AuthorWizardPanel;
+import openpkm.utils.DocumentWizardPanel;
 import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.FileTypeWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.utils.GoalWizardPanel;
-import openpkm.utils.LanguageWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.TitleWizardPanel;
 import openpkm.utils.VisibilityWizardPanel;
 
 /**
@@ -89,11 +87,9 @@ public class DocumentAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new TitleWizardPanel());
+        panels.add(new DocumentWizardPanel());
         panels.add(new FileTypeWizardPanel());
         panels.add(new VisibilityWizardPanel());
-        panels.add(new AuthorWizardPanel());
-        panels.add(new LanguageWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
@@ -124,9 +120,12 @@ public class DocumentAction implements ActionListener
             LocalDateTime now = LocalDateTime.now();
             
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);  
-            String author = (String)wiz.getProperty(AuthorWizardPanel.PROP_AUTHOR);
-            String language = (String)wiz.getProperty(LanguageWizardPanel.PROP_LANGUAGE);                 
+            String number = (String) wiz.getProperty(Document.PROP_DOCUMENT_NUMBER); 
+            String title = (String) wiz.getProperty(Document.PROP_TITLE);  
+            Document.Type type = (Document.Type) wiz.getProperty(Document.PROP_DOCUMENT_TYPE);  
+            String organization = (String)wiz.getProperty(Document.PROP_ORGANIZATION);
+            LocalDate publishDate = (LocalDate)wiz.getProperty(Document.PROP_PUBLISH_DATE);  
+            String language = (String)wiz.getProperty(Document.PROP_LANGUAGE);                 
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
@@ -140,22 +139,26 @@ public class DocumentAction implements ActionListener
             if(visibiltyModifier != null)
             {
                 props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-            }          
+            }  
+            
+            if(number != null)
+            {
+                props.setProperty(Document.PROP_DOCUMENT_NUMBER, number);
+            }
             props.setProperty(Document.PROP_TITLE, title);
-            props.setProperty(Document.PROP_AUTHOR, author);
-            props.setProperty(Document.PROP_LANGUAGE, language);   
-
-            String subtitle = (String)wiz.getProperty(Document.PROP_SUBTITLE);
-            String institution = (String)wiz.getProperty(Document.PROP_INSTITUTION);
-            LocalDate publishDate = (LocalDate)wiz.getProperty(Document.PROP_PUBLISH_DATE);        
-
-            props.setProperty(Document.PROP_SUBTITLE, subtitle);
-            props.setProperty(Document.PROP_INSTITUTION, institution);
+            props.setProperty(Document.PROP_DOCUMENT_TYPE, type.toString());
+            if(organization != null)
+            {
+                props.setProperty(Document.PROP_ORGANIZATION, organization);                
+            }
             if(publishDate != null)
             {
                 props.setProperty(Document.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
             }
-            props.setProperty(Document.PROP_LANGUAGE, language);
+            if(language != null)
+            {
+                props.setProperty(Document.PROP_LANGUAGE, language);                   
+            }
 
             if(tags != null)
             {
