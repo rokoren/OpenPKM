@@ -99,7 +99,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         }        
         else if(type.equals(Raindrop.TYPE_LINK))
         {
-            return DataGroup.DOCUMENTS;
+            return DataGroup.LINKS;
         }    
         else if(type.equals(Raindrop.TYPE_VIDEO))
         {

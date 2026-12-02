@@ -4177,10 +4177,12 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void propertyChange(PropertyChangeEvent evt) 
         {
-            if(evt.getSource() instanceof StateSupport stateSupport)
+            Properties props = (Properties)evt.getSource();
+            Raindrop raindrop = getRaindropsById().get(getFactory().getRaindrop(props).getSourceID());
+            if(raindrop instanceof StateSupport stateSupport)
             {
                 stateSupport.markModified();
-                sourceModified(new SourceEventImpl(this, (Raindrop)evt.getNewValue()));
+                sourceModified(new SourceEventImpl(this, raindrop));
             }
         }
     }  
