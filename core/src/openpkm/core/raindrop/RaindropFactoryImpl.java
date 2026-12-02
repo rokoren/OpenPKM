@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.UnsupportedTemporalTypeException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -70,6 +72,8 @@ public class RaindropFactoryImpl implements RaindropFactory
     private static final String CATEGORY_LINK    = "Link-Category-Name";
     private static final String CATEGORY_ARTICLE = "Article-Category-Name";
     private static final String CATEGORY_VIDEO   = "Video-Category-Name";
+    
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX"); 
         
     @Override
     public Raindrop getRaindrop(Properties props)
@@ -167,7 +171,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         boolean removed = json.getBoolean("removed");
         String domain = json.getString("domain");
         String created = json.getString("created");
-        String lastUpdate = json.getString("lastUpdate");   
+        String lastUpdate = json.getString("lastUpdate"); 
 
         JSONArray tagsArray = json.getJSONArray("tags");
         List<String> tags = new ArrayList<>();
@@ -218,10 +222,28 @@ public class RaindropFactoryImpl implements RaindropFactory
         }
         if(reminder != null)
         {
-            props.setProperty(Raindrop.PROP_REMINDER, reminder);                        
+            try
+            {
+                props.setProperty(Raindrop.PROP_REMINDER, convertDateTime(reminder));                        
+            }   
+            catch(UnsupportedTemporalTypeException | DateTimeParseException e)
+            {
+                LOG.info("Reminder: " + reminder);
+                LOG.warning(e.getMessage());
+            }
         }
-        props.setProperty(Raindrop.PROP_CREATED, created);                  
-        props.setProperty(Raindrop.PROP_LAST_UPDATE, lastUpdate);
+        props.setProperty(Raindrop.PROP_CREATED, created);   
+        
+        try
+        {
+            props.setProperty(Raindrop.PROP_LAST_UPDATE, convertDateTime(lastUpdate));
+        }   
+        catch(UnsupportedTemporalTypeException | DateTimeParseException e)
+        {
+            LOG.info("Last Update: " + lastUpdate);
+            LOG.warning(e.getMessage());
+        }        
+                
         if(!highlights.isEmpty())
         {
             props.setProperty(Raindrop.PROP_HIGHLIGHTS, String.join(",", highlights));                    
@@ -242,11 +264,15 @@ public class RaindropFactoryImpl implements RaindropFactory
 
         return props;
     }  
+    
+    private static String convertDateTime(String string) throws UnsupportedTemporalTypeException, DateTimeParseException
+    {
+        LocalDateTime dateTime = LocalDateTime.parse(string, FORMATTER);
+        return dateTime.format(DateTimeFormatter.ISO_DATE_TIME);
+    }
 
     private static class RaindropImpl extends PropertyChangeSupport implements Raindrop, LinkProvider, IconProvider, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription
     {   
-        private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX");     
-
         protected final Properties props;    
 
         protected Lookup lkp; 
@@ -348,7 +374,7 @@ public class RaindropFactoryImpl implements RaindropFactory
             String created = props.getProperty(Raindrop.PROP_CREATED);
             if(created != null)
             {
-                return LocalDateTime.parse(created, FORMATTER);
+                return LocalDateTime.parse(created, DateTimeFormatter.ISO_DATE_TIME);
             }
             return null;
         } 
@@ -629,7 +655,7 @@ public class RaindropFactoryImpl implements RaindropFactory
             String reminder = props.getProperty(Raindrop.PROP_REMINDER);
             if(reminder != null)
             {
-                return LocalDateTime.parse(reminder, FORMATTER);
+                return LocalDateTime.parse(reminder, DateTimeFormatter.ISO_DATE_TIME);
             }
             return null;
         }
@@ -643,7 +669,7 @@ public class RaindropFactoryImpl implements RaindropFactory
             }
             else
             {
-                props.setProperty(Raindrop.PROP_REMINDER, reminder.format(FORMATTER));
+                props.setProperty(Raindrop.PROP_REMINDER, reminder.format(DateTimeFormatter.ISO_DATE_TIME));
             }
         }
 
@@ -653,29 +679,29 @@ public class RaindropFactoryImpl implements RaindropFactory
             String lastUpdate = props.getProperty(Raindrop.PROP_LAST_UPDATE);
             if(lastUpdate != null)
             {
-                return LocalDateTime.parse(lastUpdate, FORMATTER);
+                return LocalDateTime.parse(lastUpdate, DateTimeFormatter.ISO_DATE_TIME);
             }
             return null;
         }
 
         @Override
-        public void setLastUpdate(LocalDateTime lastUpdate) 
+        public void setLastUpdate(LocalDateTime lastUpdate)
         {
             if(lastUpdate == null)
             {
                 Object oldValue = props.remove(Raindrop.PROP_LAST_UPDATE);
                 if(oldValue != null)
                 {
-                    oldValue = LocalDateTime.parse(oldValue.toString(), FORMATTER);
+                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
                 }
                 firePropertyChange(Raindrop.PROP_LAST_UPDATE, oldValue, lastUpdate);
             }
             else
             {
-                Object oldValue = props.setProperty(Raindrop.PROP_LAST_UPDATE, lastUpdate.format(FORMATTER));
+                Object oldValue = props.setProperty(Raindrop.PROP_LAST_UPDATE, lastUpdate.format(DateTimeFormatter.ISO_DATE_TIME));
                 if(oldValue != null)
                 {
-                    oldValue = LocalDateTime.parse(oldValue.toString(), FORMATTER);
+                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
                 } 
                 firePropertyChange(Raindrop.PROP_LAST_UPDATE, oldValue, lastUpdate);
             }

@@ -3899,7 +3899,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         oldRaindrop.setType(raindrop.getType());
                         oldRaindrop.setTitle(raindrop.getTitle());   
                         oldRaindrop.setImportant(raindrop.isImportant());
-                        oldRaindrop.setLastUpdate(raindrop.getLastUpdate());
+                        oldRaindrop.setLastUpdate(raindrop.getLastUpdate());                      
                     }
                     else
                     {                                
