@@ -37,7 +37,7 @@ import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.WorkflowProvider;
-import openpkm.jcef.CefClientProvider;
+import openpkm.jcef.CefAppProvider;
 import openpkm.raindrop.Raindrop;
 import openpkm.raindrop.RaindropAccount;
 import openpkm.raindrop.RaindropCollection;
@@ -45,6 +45,7 @@ import openpkm.raindrop.RaindropFactory;
 import openpkm.raindrop.RaindropService;
 import openpkm.raindrop.RaindropUser;
 import openpkm.utils.DisplayNameProviderImpl;
+import org.cef.CefClient;
 import org.cef.browser.CefBrowser;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -797,6 +798,7 @@ public class RaindropFactoryImpl implements RaindropFactory
             return provider.getImage(IconsProvider.ICON.RAINDROP);
         }
     
+        /*
         @Override
         public boolean equals(Object obj)
         {
@@ -813,7 +815,8 @@ public class RaindropFactoryImpl implements RaindropFactory
                 }
             }
             return false;
-        }  
+        } 
+        */
         
         private final class BulletIconProviderImpl implements BulletIconProvider, PropertyChangeListener
         {
@@ -858,8 +861,10 @@ public class RaindropFactoryImpl implements RaindropFactory
     
     private static final class MultiViewElementImpl extends JPanel implements MultiViewElement
     {
-        private CefBrowser browser; 
         private JToolBar toolbar;
+        
+        private CefClient client;
+        private CefBrowser browser;         
         
         private transient MultiViewElementCallback callback;  
         
@@ -892,25 +897,6 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public JComponent getVisualRepresentation() 
         {
-            if(browser == null)
-            {
-                CefClientProvider provider = Lookup.getDefault().lookup(CefClientProvider.class);
-                if(provider != null)
-                {
-                    try
-                    {
-                        browser = provider.getCefClient().createBrowser(raindrop.getLink(), false, false);   
-                        if(browser != null)
-                        {
-                            add(browser.getUIComponent());
-                        }
-                    }
-                    catch(Exception e)
-                    {
-                        LOG.warning(e.getMessage());
-                    }
-                }
-            }
             return this;
         }
 
@@ -939,21 +925,39 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public Lookup getLookup() 
         {
-            return Lookup.EMPTY;
+            return raindrop.getLookup();
         }        
 
         @Override
         public void componentOpened() 
         {
-            
+            CefAppProvider provider = Lookup.getDefault().lookup(CefAppProvider.class);
+            if(provider != null)
+            {
+                try
+                {
+                    client = provider.getApp().createClient();
+                    browser = client.createBrowser(raindrop.getLink(), false, false);                
+                    add(browser.getUIComponent());                                
+                }
+                catch(Exception e)
+                {
+                    LOG.warning(e.getMessage());
+                }
+            }             
         }
 
         @Override
         public void componentClosed() 
         {
+            removeAll();
             if(browser != null)
-            {
+            {                
                 browser.close(true);
+            }
+            if(client != null)
+            {
+                client.dispose();                
             }
         }
 

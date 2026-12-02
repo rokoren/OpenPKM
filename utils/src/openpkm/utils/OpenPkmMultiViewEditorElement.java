@@ -69,11 +69,11 @@ public class OpenPkmMultiViewEditorElement extends MultiViewEditorElement
                         if(handler != null)
                         {
                             MultiViewPerspective perspective = handler.getSelectedPerspective();
+                            handler.addMultiViewDescription(mvd, -1);                             
                             SwingUtilities.invokeLater(() -> 
                             {
-                                handler.requestVisible(perspective);
-                            });                              
-                            handler.addMultiViewDescription(mvd, -1);                                                                                   
+                                handler.requestActive(perspective);
+                            });
                         }                           
                     } 
                     
@@ -88,9 +88,9 @@ public class OpenPkmMultiViewEditorElement extends MultiViewEditorElement
                     }                       
                 }
             }
-        }
-                      
-        installDropTarget();                
+        }        
+                                      
+        installDropTarget();         
     }
 
     @Override

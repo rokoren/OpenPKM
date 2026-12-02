@@ -28,6 +28,7 @@ import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
@@ -57,6 +58,7 @@ import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -118,8 +120,9 @@ public class BookAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);            
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
             String fileName = (String)wiz.getProperty(Reference.PROP_FILE_NAME);
             String fileExt = (String)wiz.getProperty(Reference.PROP_FILE_EXT);
             String filePath = (String)wiz.getProperty(Reference.PROP_FILE_PATH);            

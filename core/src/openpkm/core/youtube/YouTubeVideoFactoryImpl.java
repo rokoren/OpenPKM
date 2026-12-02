@@ -772,7 +772,7 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         @Override
         public Lookup getLookup() 
         {
-            return Lookup.EMPTY;
+            return video.getLookup();
         }        
 
         @Override
