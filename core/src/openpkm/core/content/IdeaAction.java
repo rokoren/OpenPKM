@@ -49,6 +49,7 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.Note;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.utils.FileUtils;
@@ -56,6 +57,7 @@ import openpkm.base.TopicsGraphProvider;
 import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -116,8 +118,9 @@ public class IdeaAction implements ActionListener
         wiz.putProperty("provider", provider.getProvider());
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
             String title = (String) wiz.getProperty(Note.PROP_TITLE);
             String creator = (String) wiz.getProperty(Content.PROP_CONTENT_CREATOR); 
             LocalDate tickleDate = (LocalDate) wiz.getProperty(SomedayMaybeProvider.PROP_TICKLE_DATE);        
@@ -146,7 +149,7 @@ public class IdeaAction implements ActionListener
                 props.setProperty(SomedayMaybeProvider.PROP_TICKLE_DATE, tickleDate.format(DateTimeFormatter.ISO_DATE)); 
             }              
 
-            if(tags != null)
+            if(!tags.isEmpty())
             {
                 StringJoiner joiner = new StringJoiner(",");
                 for(String tag : tags)

@@ -22,6 +22,7 @@ import javax.swing.JComponent;
 import openpkm.base.Content;
 import openpkm.base.ContentFactory;
 import openpkm.base.FileTypeProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.Note;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
@@ -42,6 +43,7 @@ import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
 import openpkm.utils.TagsWizardPanel;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -99,8 +101,9 @@ public class DailyJotAction implements ActionListener
         wiz.putProperty("provider", provider.getProvider());
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         {  
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);  
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem(); 
             String creator = (String) wiz.getProperty(Content.PROP_CONTENT_CREATOR); 
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
 
@@ -117,7 +120,7 @@ public class DailyJotAction implements ActionListener
                 props.setProperty(Content.PROP_CONTENT_CREATOR, creator);
             }              
 
-            if(tags != null)
+            if(!tags.isEmpty())
             {
                 StringJoiner joiner = new StringJoiner(",");
                 for(String tag : tags)

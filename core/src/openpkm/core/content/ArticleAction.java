@@ -156,7 +156,7 @@ public class ArticleAction implements ActionListener
                 props.setProperty(Article.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
             }            
 
-            if(tags != null)
+            if(!tags.isEmpty())
             {
                 StringJoiner joiner = new StringJoiner(",");
                 for(String tag : tags)

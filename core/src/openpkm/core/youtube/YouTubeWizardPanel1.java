@@ -14,14 +14,13 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URL;
 import java.security.GeneralSecurityException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
 import openpkm.base.FileTypeProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeService;
@@ -38,9 +37,6 @@ import org.openide.util.Lookup;
 public class YouTubeWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
     private static final Logger LOG = Logger.getLogger(YouTubeWizardPanel1.class.getName());   
-
-    private final DefaultComboBoxModel<FileTypeProvider> fileTypes = new DefaultComboBoxModel<>();
-    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilityModifiers = new DefaultComboBoxModel<>();  
     
     private JComboBox<VisibilityProvider.Modifier> comboBox1;  
     private JComboBox<FileTypeProvider> comboBox2;  
@@ -61,12 +57,11 @@ public class YouTubeWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiz
     {
         if (component == null) 
         {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
             comboBox1 = new javax.swing.JComboBox<>();
-            comboBox1.setModel(visibilityModifiers);                                
+            comboBox1.setModel(provider.getVisibiltyModifiers());                                
             comboBox2 = new javax.swing.JComboBox<>();
-            comboBox2.setModel(fileTypes);
-            visibilityModifiers.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));  
-            fileTypes.addAll(FileTypeProvider.getAll());               
+            comboBox2.setModel(provider.getFileTypes());            
             component = new YouTubeVisualPanel1();
         }
         return component;
@@ -92,18 +87,7 @@ public class YouTubeWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiz
     
     @Override
     public void validate() throws WizardValidationException 
-    {
-        VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        if(visibilityModifier == null)
-        {
-            throw new WizardValidationException(getComponent(), "Visibility can not be empty", null);
-        }                 
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        if(fileType == null)
-        {
-            throw new WizardValidationException(getComponent(), "File Type can not be empty", null);
-        }         
-        
+    {              
         GooglePasswordProvider provider = Lookup.getDefault().lookup(GooglePasswordProvider.class);
         if(provider == null) 
         {
@@ -158,13 +142,7 @@ public class YouTubeWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiz
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
-    {
-        VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        descriptor.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier);       
-        
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, fileType);           
-        
+    {              
         if(response != null)
         {
             String videoID = response.getItems().get(0).getId();

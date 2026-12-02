@@ -1,5 +1,6 @@
 package openpkm.utils;
 
+import java.util.HashSet;
 import javax.swing.event.ChangeListener;
 import openpkm.base.TagsProvider;
 import org.openide.WizardDescriptor;
@@ -73,6 +74,6 @@ public class TagsWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {  
-        descriptor.putProperty(TagsProvider.PROP_TAGS, getComponent().getSelectedTags());
+        descriptor.putProperty(TagsProvider.PROP_TAGS, new HashSet<String>(getComponent().getSelectedTags()));
     }      
 }

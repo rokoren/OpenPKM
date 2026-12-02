@@ -27,6 +27,7 @@ import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
@@ -52,6 +53,7 @@ import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
 import openpkm.utils.Utils;
+import org.openide.util.Lookup;
 
 @ActionID(
         category = "OpenPKM/Video",
@@ -107,8 +109,9 @@ public final class YouTubeVideoAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);       
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();       
             String videoID = (String) wiz.getProperty(YouTubeVideo.PROP_VIDEO_ID);
             String title = (String) wiz.getProperty(YouTubeVideo.PROP_VIDEO_TITLE);
             DateTime publishedAt = (DateTime) wiz.getProperty(YouTubeVideo.PROP_PUBLISHED_AT);
@@ -126,7 +129,7 @@ public final class YouTubeVideoAction implements ActionListener
             String thumbnailStandard = (String) wiz.getProperty(YouTubeVideo.PROP_THUMBNAIL_STANDARD);          
             List<String> youTubeTags = (List<String>) wiz.getProperty(YouTubeVideo.PROP_YOUTUBE_TAGS);   
             
-            List<String> tags = (List<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
+            Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);              
@@ -194,7 +197,7 @@ public final class YouTubeVideoAction implements ActionListener
                 props.setProperty(YouTubeVideo.PROP_YOUTUBE_TAGS, joiner.toString());
             }             
             
-            if(tags != null)
+            if(!tags.isEmpty())
             {
                 StringJoiner joiner = new StringJoiner(",");
                 for(String tag : tags)
@@ -218,7 +221,7 @@ public final class YouTubeVideoAction implements ActionListener
                 }
             }             
             
-            if(topics != null)
+            if(!topics.isEmpty())
             {
                 TopicsGraphProvider topicsGraphProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
                 if(topicsGraphProvider != null)
@@ -232,7 +235,7 @@ public final class YouTubeVideoAction implements ActionListener
                 }
             } 
             
-            if(goals != null)
+            if(!goals.isEmpty())
             {
                 GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
                 if(goalsGraphProvider != null)

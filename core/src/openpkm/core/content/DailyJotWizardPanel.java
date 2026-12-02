@@ -4,26 +4,22 @@
  */
 package openpkm.core.content;
 
-import java.util.Arrays;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
 import openpkm.base.Content;
 import openpkm.base.FileTypeProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
-import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
+import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
-public class DailyJotWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
-{
-    private final DefaultComboBoxModel<FileTypeProvider> fileTypes = new DefaultComboBoxModel<>();
-    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilityModifiers = new DefaultComboBoxModel<>();  
-    
+public class DailyJotWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
+{    
     private JComboBox<VisibilityProvider.Modifier> comboBox1;  
     private JComboBox<FileTypeProvider> comboBox2;     
     
@@ -42,12 +38,11 @@ public class DailyJotWizardPanel implements WizardDescriptor.ValidatingPanel<Wiz
     {
         if (component == null) 
         {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
             comboBox1 = new javax.swing.JComboBox<>();
-            comboBox1.setModel(visibilityModifiers);                                
+            comboBox1.setModel(provider.getVisibiltyModifiers());                                
             comboBox2 = new javax.swing.JComboBox<>();
-            comboBox2.setModel(fileTypes);
-            visibilityModifiers.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));  
-            fileTypes.addAll(FileTypeProvider.getAll());   
+            comboBox2.setModel(provider.getFileTypes());  
             component = new DailyJotVisualPanel();
         }
         return component;
@@ -69,22 +64,7 @@ public class DailyJotWizardPanel implements WizardDescriptor.ValidatingPanel<Wiz
         // this condition changes (last form field filled in...) then
         // use ChangeSupport to implement add/removeChangeListener below.
         // WizardDescriptor.ERROR/WARNING/INFORMATION_MESSAGE will also be useful.
-    }
-    
-    @Override
-    public void validate() throws WizardValidationException 
-    {  
-        VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        if(visibilityModifier == null)
-        {
-            throw new WizardValidationException(getComponent(), "Visibility can not be empty", null);
-        }                 
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        if(fileType == null)
-        {
-            throw new WizardValidationException(getComponent(), "File Type can not be empty", null);
-        }                                     
-    }    
+    }   
 
     @Override
     public void addChangeListener(ChangeListener l) {
@@ -103,13 +83,7 @@ public class DailyJotWizardPanel implements WizardDescriptor.ValidatingPanel<Wiz
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
-    {
-        VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        descriptor.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier);       
-        
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, fileType); 
-        
+    {        
         String creator = getComponent().getCreator();
         if(!creator.isEmpty())
         {
