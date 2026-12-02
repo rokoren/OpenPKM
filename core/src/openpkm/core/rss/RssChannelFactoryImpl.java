@@ -8,8 +8,6 @@ import com.rometools.rome.feed.synd.SyndCategory;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import java.awt.Image;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
@@ -20,7 +18,6 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.logging.Logger;
-import openpkm.base.Article;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DisplayNameProvider.TextFormat;
 import openpkm.base.DomainsProvider;
@@ -33,14 +30,20 @@ import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.base.WebPage;
 import openpkm.base.WorkflowProvider;
-import openpkm.core.web.AbstractWebPage;
+import openpkm.core.web.WebPageFactoryImpl;
 import openpkm.rss.RssChannel;
 import openpkm.utils.DateTimeUtils;
 import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import openpkm.rss.RssChannelFactory;
+import openpkm.utils.IconProviderImpl;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.netbeans.core.spi.multiview.MultiViewDescription;
+import org.netbeans.core.spi.multiview.MultiViewElement;
+import org.openide.util.HelpCtx;
+import org.openide.windows.TopComponent;
 
 /**
  *
@@ -162,7 +165,6 @@ public class RssChannelFactoryImpl implements RssChannelFactory
     private static final class RssChannelImpl implements RssChannel, DisplayNameProvider, IconProvider, DomainsProvider
     {                 
         private final Properties props; 
-        private final PropertyChangeSupport propertyChangeSupport;
         
         private Lookup lkp;  
         private State state;
@@ -170,7 +172,6 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         public RssChannelImpl(Properties props)
         {
             this.props = props; 
-            propertyChangeSupport = new PropertyChangeSupport(this);  
         } 
         
         @Override
@@ -294,18 +295,6 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         public Properties getProperties()
         {
             return props;
-        } 
-        
-        @Override
-        public void addListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(listener);
-        }
-        
-        @Override
-        public void removeListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.removePropertyChangeListener(listener);
         }           
         
         @Override
@@ -405,31 +394,159 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         public WebPageImpl(Properties props)
         {
             this.props = props;  
+        } 
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(RssChannelFactory.PROP_FEED_ENTRY_TITLE);
+        } 
+
+        @Override
+        public String getDisplayName(TextFormat format)
+        {
+            return getTitle();
+        } 
+        
+        @Override
+        public Properties getProperties()
+        {
+            return props;
+        }         
+        
+        @Override
+        public boolean merge(PropertiesProvider provider)
+        {
+            if(props.equals(provider.getProperties()))       
+            {
+                return false;
+            }
+            props.putAll(provider.getProperties());        
+            return true;
+        }         
+        
+        @Override
+        public Lookup getLookup() 
+        {
+            if (lkp == null) 
+            {
+                lkp = Lookups.fixed(this, new IconProviderImpl(this));              
+            }
+            return lkp;
+        }         
+        
+        @Override
+        public String getAppID()
+        {
+            return props.getProperty(PROP_APP_ID);
+        }           
+
+        @Override
+        public boolean isModified() 
+        {
+            return state == State.MODIFIED;
+        }
+
+        @Override
+        public void markModified()
+        {
+            state = State.MODIFIED;       
+        }   
+
+        @Override
+        public boolean isDeleted() 
+        {
+            return state == State.DELETED;
+        }        
+
+        @Override
+        public void notifyDeleted()
+        {
+            state = State.DELETED;       
+        }        
+
+        @Override
+        public LocalDateTime getTimeCreated() 
+        {
+            String created = props.getProperty(PROP_TIME_CREATED);
+            if(created != null)
+            {
+                return LocalDateTime.parse(created, DateTimeFormatter.ISO_DATE_TIME);
+            }
+            return null;
+        }                              
+
+        @Override
+        public Set<String> getTags()
+        {
+            if(props.containsKey(PROP_TAGS))
+            {
+                String string = props.getProperty(PROP_TAGS);
+                return Set.of(string.split(","));
+            }   
+            return Collections.EMPTY_SET;
+        }      
+
+        @Override
+        public Set<String> getDomains()
+        {
+            String domains = props.getProperty(PROP_DOMAINS);
+            if(domains != null)
+            {
+                return Set.of(domains.split(","));                   
+            }                
+            return Collections.EMPTY_SET;
+        }                      
+
+        @Override
+        public Set<String> getTopics()
+        {
+            String topics = props.getProperty(PROP_TOPICS);
+            if(topics != null)
+            {
+                return Set.of(topics.split(","));                   
+            }                
+            return Collections.EMPTY_SET;
+        }          
+        
+        @Override
+        public String getSourceID()
+        {            
+            return getFileName();
+        }  
+
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(PROP_FILE_NAME);
+        } 
+        
+        @Override
+        public Type getType()
+        {
+            String string = props.getProperty(PROP_TYPE);
+            if(string != null)
+            {
+                Optional<Type> type = Type.get(string);
+                if(type.isPresent())
+                {
+                    return type.get();
+                }
+            }
+            return null;
         }        
         
         @Override
         public String getUrl() 
         {
             return props.getProperty(PROP_FEED_ENTRY_LINK);
-        }         
-        
-        @Override
-        public String getAuthor() 
-        {
-            return props.getProperty(PROP_FEED_ENTRY_AUTHOR);
-        }  
-        
-        @Override
-        public String getLanguage() 
-        {
-            return props.getProperty(PROP_FEED_LANGUAGE);
         }   
         
         @Override
-        public Image getIcon(int type) 
+        public Document getDocument(String userAgent) throws IOException
         {
-            return getIcon();
-        }        
+            return Jsoup.connect(getUrl()).ignoreContentType(true).userAgent(userAgent).get();   
+        }                
         
         @Override
         public VisibilityProvider.Modifier getModifier()
@@ -485,7 +602,37 @@ public class RssChannelFactoryImpl implements RssChannelFactory
             {
                 props.setProperty(WorkflowProvider.PROP_WORKFLOW, workflow.toString());  
             }            
-        }  
+        } 
+        
+        @Override
+        public String preferredID() 
+        {
+            return "web_page";
+        }         
+
+        @Override
+        public MultiViewElement createElement() 
+        {
+            return new WebPageFactoryImpl.MultiViewElementImpl(this);
+        } 
+
+        @Override
+        public HelpCtx getHelpCtx() 
+        {
+            return HelpCtx.DEFAULT_HELP;
+        }
+
+        @Override
+        public String getDisplayName() 
+        {
+            return "Web Page";
+        }         
+
+        @Override
+        public int getPersistenceType() 
+        {
+            return TopComponent.PERSISTENCE_NEVER;
+        }         
         
         @Override
         public Image getIcon() 

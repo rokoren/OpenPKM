@@ -20,7 +20,6 @@ import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.ShortDescriptionProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.reference.AbstractFilesProvider;
@@ -32,7 +31,7 @@ import org.openide.util.Lookup;
  *
  * @author Rok Koren
  */
-public abstract class AbstractReference implements Reference, TitleProvider, DisplayNameProvider, IconProvider, ShortDescriptionProvider, TagsProvider, BacklinksProvider, TopicsProvider, GoalsProvider, VisibilityProvider
+public abstract class AbstractReference implements Reference, DisplayNameProvider, IconProvider, ShortDescriptionProvider, TagsProvider, BacklinksProvider, TopicsProvider, GoalsProvider, VisibilityProvider
 {
     public static final String EXT_GIF = "gif";
     public static final String EXT_JPG = "jpg";
@@ -48,13 +47,15 @@ public abstract class AbstractReference implements Reference, TitleProvider, Dis
     public AbstractReference(Properties props) 
     {
         this.props = props;        
-    }
+    } 
+    
+    public abstract String getTitle();
     
     @Override
     public String getDisplayName(TextFormat format)
     {
         return getTitle();
-    }            
+    }     
 
     @Override
     public Properties getProperties()

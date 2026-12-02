@@ -39,6 +39,7 @@ import openpkm.base.NodeSupport;
 import openpkm.base.OpenIconProvider;
 import openpkm.base.Source;
 import openpkm.base.SourceProviderWrapper;
+import openpkm.base.StateSupport;
 import openpkm.base.TagsProvider;
 import openpkm.base.ThoughtsGraphProvider;
 import openpkm.base.ThoughtsProvider;
@@ -260,89 +261,82 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
                     else if(file.isFolder())
                     {
                         data = DataFolder.findFolder(file);
-                    }                     
+                    }                                           
 
                     if(provider.contains(data))
-                    {                        
-                        boolean isTag = true;
-                        boolean isDomain = true;
-                        boolean isTopic = true;
-                        boolean isGoal = true;
-                        boolean isThought = true;
-                        
-                        if(filterTags != null)
+                    {                          
+                        SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                        if(sourceProvider != null)
                         {
-                            TagsProvider tagsProvider = data.getLookup().lookup(TagsProvider.class);
-                            if(tagsProvider != null)
-                            {
-                                isTag = filterTags.isTag(tagsProvider);
-                            }                            
-                        }
+                            Source source = sourceProvider.getSource();
+                            if(source != null)
+                            { 
+                                boolean isTag = true;
+                                boolean isDomain = true;
+                                boolean isTopic = true;
+                                boolean isGoal = true;
+                                boolean isThought = true;
+                                boolean isDeleted = false;
 
-                        if(domainProvider != null)
-                        {
-                            SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                            if(sourceProvider != null)
-                            {
-                                Source source = sourceProvider.getSource();
-                                if(source != null)
+                                if(source instanceof StateSupport state)
+                                {
+                                    if(state.isDeleted())
+                                    {
+                                        isDeleted = true;
+                                    }
+                                }                                  
+                                
+                                if(filterTags != null)
+                                {
+                                    TagsProvider tagsProvider = data.getLookup().lookup(TagsProvider.class);
+                                    if(tagsProvider != null)
+                                    {
+                                        isTag = filterTags.isTag(tagsProvider);
+                                    }                            
+                                }
+
+                                if(domainProvider != null)
                                 {
                                     DomainsProvider domainsProvider = source.getLookup().lookup(DomainsProvider.class);
                                     if(domainsProvider != null)
                                     {
                                         isDomain = domainProvider.isDomain(domainsProvider);
-                                    }                                                 
-                                }            
-                            }                                                                                    
-                        }
-                        
-                        if(topicProvider != null)
-                        {
-                            SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                            if(sourceProvider != null)
-                            {
-                                Source source = sourceProvider.getSource();
-                                if(source != null)
+                                    }                                                                                    
+                                }
+
+                                if(topicProvider != null)
                                 {
                                     TopicsProvider topicsProvider = source.getLookup().lookup(TopicsProvider.class);
                                     if(topicsProvider != null)
                                     {
                                         isTopic = topicProvider.isTopic(topicsProvider);
-                                    }                                                 
-                                }            
-                            }                                                                                    
-                        }
-                        
-                        if(goalProvider != null)
-                        {
-                            SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                            if(sourceProvider != null)
-                            {
-                                Source source = sourceProvider.getSource();
-                                if(source != null)
+                                    }                                                                                    
+                                }
+
+                                if(goalProvider != null)
                                 {
                                     GoalsProvider goalsProvider = source.getLookup().lookup(GoalsProvider.class);
                                     if(goalsProvider != null)
                                     {
                                         isGoal = goalProvider.isGoal(goalsProvider);
-                                    }                                                 
-                                }            
-                            }                                                                                    
-                        }  
-                        
-                        if(thoughtProvider != null)
-                        {
-                            ThoughtsProvider thoughtsProvider = data.getLookup().lookup(ThoughtsProvider.class);
-                            if(thoughtsProvider != null)
-                            {
-                                isThought = thoughtProvider.isThought(thoughtsProvider);
-                            }                                                                                   
-                        }                         
-                        
-                        if(isTag && isDomain && isTopic && isGoal && isThought)                    
-                        {
-                            sorted.add(data);                  
-                        }                        
+                                    }                                                                                     
+                                }  
+
+                                if(thoughtProvider != null)
+                                {
+                                    ThoughtsProvider thoughtsProvider = data.getLookup().lookup(ThoughtsProvider.class);
+                                    if(thoughtsProvider != null)
+                                    {
+                                        isThought = thoughtProvider.isThought(thoughtsProvider);
+                                    }                                                                                   
+                                }                         
+                                                                
+                                if(isTag && isDomain && isTopic && isGoal && isThought && !isDeleted)                    
+                                {                                                                      
+                                    sorted.add(data);                  
+                                }                                                                                                                                                                                                                                                                                                  
+                            }   
+                        }                                                                                                                                                                      
                     }
                 } 
                 if(provider.isReversed())

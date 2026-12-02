@@ -10,7 +10,7 @@ import java.time.LocalDate;
  *
  * @author Rok Koren
  */
-public interface Article
+public interface Article extends TitleProvider
 {     
     String PROP_TITLE        = "article.title"; 
     String PROP_AUTHOR       = "article.author";  

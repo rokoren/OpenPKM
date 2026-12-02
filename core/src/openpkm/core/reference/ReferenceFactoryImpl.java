@@ -165,7 +165,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             super(props);
             propertyChangeSupport = new PropertyChangeSupport(this);
-        } 
+        }                 
         
         @Override
         public Lookup getLookup() 
@@ -516,7 +516,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             super(props);
             propertyChangeSupport = new PropertyChangeSupport(this);
-        } 
+        }         
         
         @Override
         public Lookup getLookup() 
@@ -714,7 +714,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             super(props);
             propertyChangeSupport = new PropertyChangeSupport(this);
-        } 
+        }         
         
         @Override
         public Lookup getLookup() 
@@ -885,7 +885,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         public PictureImpl(Properties props)
         {
             super(props);
-        } 
+        }       
         
         @Override
         public Lookup getLookup() 
@@ -1038,7 +1038,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         public VideoImpl(Properties props)
         {
             super(props);
-        } 
+        }         
         
         @Override
         public Lookup getLookup() 

@@ -168,7 +168,7 @@ public class WebPageFactoryImpl implements WebPageFactory
         @Override
         public String getTitle()
         {
-            return props.getProperty(PROP_FILE_NAME);
+            return props.getProperty(PROP_TITLE);
         }    
 
         @Override
@@ -203,7 +203,6 @@ public class WebPageFactoryImpl implements WebPageFactory
         @Override
         public void markModified()
         {
-            State oldValue = state;
             state = State.MODIFIED;       
         }   
 
@@ -216,7 +215,6 @@ public class WebPageFactoryImpl implements WebPageFactory
         @Override
         public void notifyDeleted()
         {
-            State oldValue = state;
             state = State.DELETED;       
         }        
 

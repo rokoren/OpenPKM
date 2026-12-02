@@ -79,7 +79,6 @@ import openpkm.base.ChildrenTopic;
 import openpkm.base.CloseSupport;
 import openpkm.base.Content;
 import openpkm.base.ContentFactory;
-import openpkm.base.Document;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
@@ -93,7 +92,6 @@ import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.UpdateCookie;
-import openpkm.base.Video;
 import openpkm.base.VisibilityProvider;
 import openpkm.utils.FileUtils;
 import openpkm.utils.Utils;
@@ -127,8 +125,6 @@ import openpkm.base.DataGroupProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.IconsProvider;
-import openpkm.base.Note;
-import openpkm.base.Picture;
 import openpkm.base.SourceProviders;
 import openpkm.reference.Reference;
 import openpkm.reference.ReferenceProvider;
@@ -1392,15 +1388,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {                                               
-                        WorkflowProvider workflowProvider = source.getLookup().lookup(WorkflowProvider.class);
-                        if(workflowProvider != null)
-                        {                                                       
-                            return workflowProvider.getWorkflow() == WorkflowProvider.Workflow.READ_LATER;
-                        }                                                 
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.READ_LATER);           
                 }                                                                                  
             }                                    
             return false;            
@@ -1409,7 +1397,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
             {
                 changeSupport.fireChange();
             }
@@ -1418,7 +1406,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
             {
                 changeSupport.fireChange();
             }
@@ -1427,7 +1415,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
             {
                 changeSupport.fireChange();
             }
@@ -1578,21 +1566,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {  
-                        if(source instanceof StateSupport state)
-                        {
-                            if(state.isDeleted())
-                            {
-                                return false;
-                            }
-                        }
-                        if(source instanceof WorkflowProvider provider)
-                        {
-                            return provider.getWorkflow() == WorkflowProvider.Workflow.WATCH_LATER;
-                        }                                                                        
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.WATCH_LATER);             
                 }                                                                                  
             }                                    
             return false;            
@@ -1601,7 +1575,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
             {
                 changeSupport.fireChange();
             }
@@ -1610,7 +1584,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
             {
                 changeSupport.fireChange();
             }
@@ -1619,7 +1593,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
             {
                 changeSupport.fireChange();
             }
@@ -1748,21 +1722,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {  
-                        if(source instanceof StateSupport state)
-                        {
-                            if(state.isDeleted())
-                            {
-                                return false;
-                            }
-                        }
-                        if(source instanceof WorkflowProvider provider)
-                        {
-                            return provider.getWorkflow() == WorkflowProvider.Workflow.RECYCLE_BIN;
-                        }                                                                     
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN);                              
                 }                                                                                  
             }                                    
             return false;            
@@ -1771,7 +1731,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
             {
                 changeSupport.fireChange();
             }
@@ -1780,7 +1740,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
             {
                 changeSupport.fireChange();
             }
@@ -1789,7 +1749,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof WorkflowProvider)
+            if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
             {
                 changeSupport.fireChange();
             }
@@ -1878,9 +1838,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(data != null)
             {
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                if(sourceProvider != null && sourceProvider.isDataGroup(SourceFactory.DataGroup.CHANNELS))
+                if(sourceProvider != null)
                 {
-                    return true;         
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.CHANNELS);         
                 }                                                               
             }                                    
             return false;
@@ -1998,15 +1958,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Note note = source.getLookup().lookup(Note.class);
-                        if(note != null)
-                        {
-                            return true;
-                        }  
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.NOTES);           
                 }                                                               
             }                                    
             return false;
@@ -2015,7 +1967,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Note)
+            if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
             {
                 changeSupport.fireChange();
             }
@@ -2024,7 +1976,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Note)
+            if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
             {
                 changeSupport.fireChange();
             }
@@ -2033,7 +1985,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Note)
+            if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
             {
                 changeSupport.fireChange();
             }
@@ -2124,15 +2076,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Book book = source.getLookup().lookup(Book.class);
-                        if(book != null)
-                        {
-                            return true;
-                        }  
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.BOOKS);            
                 }                                                 
             }                                  
             return false;
@@ -2141,7 +2085,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Book)
+            if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
             {
                 changeSupport.fireChange();
             }
@@ -2150,7 +2094,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Book)
+            if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
             {
                 changeSupport.fireChange();
             }
@@ -2159,7 +2103,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Book)
+            if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
             {
                 changeSupport.fireChange();
             }
@@ -2250,15 +2194,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Article article = source.getLookup().lookup(Article.class);
-                        if(article != null)
-                        {
-                            return true;
-                        }                      
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.ARTICLES);                       
                 }                                                                   
             }                                    
             return false;
@@ -2267,7 +2203,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Article)
+            if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
             {
                 changeSupport.fireChange();
             }
@@ -2276,7 +2212,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Article)
+            if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
             {
                 changeSupport.fireChange();
             }
@@ -2285,7 +2221,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Article)
+            if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
             {
                 changeSupport.fireChange();
             }
@@ -2376,15 +2312,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Document document = source.getLookup().lookup(Document.class);
-                        if(document != null)
-                        {
-                            return true;
-                        }                           
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.DOCUMENTS);            
                 }                                                                            
             }                                    
             return false;
@@ -2393,7 +2321,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Document)
+            if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
             {
                 changeSupport.fireChange();
             }
@@ -2402,7 +2330,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Document)
+            if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
             {
                 changeSupport.fireChange();
             }
@@ -2411,7 +2339,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Document)
+            if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
             {
                 changeSupport.fireChange();
             }
@@ -2502,26 +2430,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Link link = source.getLookup().lookup(Link.class);
-                        if(link != null)
-                        {
-                            if(source instanceof StateSupport state)
-                            {
-                                if(state.isDeleted())
-                                {
-                                    return false;
-                                }
-                            }
-                            if(source instanceof WorkflowProvider provider)
-                            {
-                                return provider.getWorkflow() == WorkflowProvider.Workflow.DEFAULT;
-                            }
-                            return true;
-                        }                                                  
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.LINKS);           
                 }                                                                                  
             }                                    
             return false;
@@ -2530,7 +2439,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Link)
+            if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
             {
                 changeSupport.fireChange();
             }
@@ -2539,7 +2448,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Link)
+            if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
             {
                 changeSupport.fireChange();
             }
@@ -2548,7 +2457,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Link)
+            if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
             {
                 changeSupport.fireChange();
             }
@@ -2639,15 +2548,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Picture picture = source.getLookup().lookup(Picture.class);
-                        if(picture != null)
-                        {
-                            return true;
-                        }                                                                          
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.PICTURES);           
                 }                                                                                
             }                                   
             return false;
@@ -2656,7 +2557,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Picture)
+            if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
             {
                 changeSupport.fireChange();
             }
@@ -2665,7 +2566,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Picture)
+            if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
             {
                 changeSupport.fireChange();
             }
@@ -2674,7 +2575,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Picture)
+            if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
             {
                 changeSupport.fireChange();
             }
@@ -2765,26 +2666,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
-                    Source source = sourceProvider.getSource();
-                    if(source != null)
-                    {
-                        Video video = source.getLookup().lookup(Video.class);
-                        if(video != null)
-                        {
-                            if(source instanceof StateSupport state)
-                            {
-                                if(state.isDeleted())
-                                {
-                                    return false;
-                                }
-                            }
-                            if(source instanceof WorkflowProvider provider)
-                            {
-                                return provider.getWorkflow() == WorkflowProvider.Workflow.DEFAULT;
-                            }
-                            return true;
-                        }                                                                                                
-                    }            
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.VIDEOS);          
                 }                                                                 
             }                                   
             return false;
@@ -2793,7 +2675,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceDeleted(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Video)
+            if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
             {
                 changeSupport.fireChange();
             }
@@ -2802,7 +2684,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceModified(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Video)
+            if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
             {
                 changeSupport.fireChange();
             }
@@ -2811,7 +2693,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void sourceAdded(SourceEvent evt) 
         {
-            if(evt.getSource() instanceof Video)
+            if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
             {
                 changeSupport.fireChange();
             }
@@ -3834,7 +3716,10 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         {
                             Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
                             raindrops.put(raindrop.getSourceID(), raindrop);
-                            raindrop.addListener(this);
+                            if(raindrop instanceof PropertyChangeSupport support)
+                            {
+                                support.addPropertyChangeListener(this);
+                            }
                         }
                         catch(IOException e)
                         {
@@ -3897,7 +3782,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         
         private List<Properties> getRaindrops(RaindropCollection collection)
         {
-            List<Properties> props = RaindropUtils.getRaindrops(getRaindropAccount(), collection); 
+            List<Properties> props = RaindropUtils.getRaindrops(getRaindropAccount(), collection, getFactory()); 
             try
             {
                 List<RaindropChildrenCollection> collections = getRaindropAccount().getChildrenCollections(collection.getCollectionID());
@@ -4114,7 +3999,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             MarkdownSupport markdown = Lookup.getDefault().lookup(MarkdownSupport.class);  
             if(root != null && markdown != null)
             {
-                Properties props = RaindropUtils.createRaindrop(getRaindropAccount(), collection, link, important, tags, note);
+                Properties props = RaindropUtils.createRaindrop(getRaindropAccount(), collection, link, important, tags, note, getFactory());
                 if(collection instanceof RaindropChildrenCollection childrenCollection)
                 {
                     if(domains == null)
@@ -4223,8 +4108,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             try
             {
                 Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
-                getRaindropsById().put(raindrop.getSourceID(), raindrop);      
-                raindrop.addListener(this);
+                getRaindropsById().put(raindrop.getSourceID(), raindrop);   
+                if(raindrop instanceof PropertyChangeSupport support)
+                {
+                    support.addPropertyChangeListener(this);
+                }                
                 sourceAdded(new SourceEventImpl(this, raindrop));                             
             }           
             catch(IOException e)
@@ -4253,7 +4141,10 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             Raindrop raindrop = getRaindropsById().remove(file.getName());  
             if(raindrop != null)
             {
-                raindrop.removeListener(this);
+                if(raindrop instanceof PropertyChangeSupport support)
+                {
+                    support.removePropertyChangeListener(this);
+                }                
                 raindrop.notifyDeleted();
                 sourceDeleted(new SourceEventImpl(this, raindrop));
             }

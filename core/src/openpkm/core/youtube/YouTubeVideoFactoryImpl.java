@@ -79,6 +79,17 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
     @Override
     public DataGroup getDataGroup(YouTubeVideo video)
     {
+        if(video instanceof WorkflowProvider provider)
+        {
+            if(provider.getWorkflow() == WorkflowProvider.Workflow.WATCH_LATER)
+            {
+                return DataGroup.WATCH_LATER;
+            }
+            else if(provider.getWorkflow() == WorkflowProvider.Workflow.RECYCLE_BIN)
+            {
+                return DataGroup.RECYCLE_BIN;
+            }
+        }
         return DataGroup.VIDEOS;
     }    
     

@@ -9,7 +9,7 @@ import java.io.OutputStream;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public interface SourceFactory<T extends Source> 
 {
@@ -22,7 +22,10 @@ public interface SourceFactory<T extends Source>
         LINKS,
         PICTURES,
         VIDEOS,
-        CHANNELS;   
+        CHANNELS,
+        READ_LATER,
+        WATCH_LATER,
+        RECYCLE_BIN;   
     }   
 
     DataGroup getDataGroup(T source);    
