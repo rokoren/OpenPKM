@@ -49,6 +49,7 @@ import openpkm.base.FileNameProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.utils.DocumentWizardPanel;
@@ -56,6 +57,7 @@ import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -115,8 +117,9 @@ public class DocumentAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
             String number = (String) wiz.getProperty(Document.PROP_DOCUMENT_NUMBER); 
             String title = (String) wiz.getProperty(Document.PROP_TITLE);  
             Document.Type type = (Document.Type) wiz.getProperty(Document.PROP_DOCUMENT_TYPE);  

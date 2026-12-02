@@ -48,6 +48,7 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.utils.BookWizardPanel;
@@ -55,6 +56,7 @@ import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -115,8 +117,9 @@ public class BookAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);            
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
             String isbn = (String)wiz.getProperty(Book.PROP_ISBN);  
             String title = (String) wiz.getProperty(Book.PROP_TITLE);  
             String subtitle = (String)wiz.getProperty(Book.PROP_SUBTITLE);

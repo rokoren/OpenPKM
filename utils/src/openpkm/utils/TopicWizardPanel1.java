@@ -1,18 +1,16 @@
 package openpkm.utils;
 
-import java.util.Arrays;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
+import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
+import org.openide.util.Lookup;
 
 public class TopicWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor> 
-{
-    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilityModifiers = new DefaultComboBoxModel<>();  
-    
+{    
     private JComboBox<VisibilityProvider.Modifier> comboBox;       
     
     /**
@@ -30,9 +28,9 @@ public class TopicWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizar
     {
         if (component == null) 
         {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
             comboBox = new javax.swing.JComboBox<>();
-            comboBox.setModel(visibilityModifiers);                                
-            visibilityModifiers.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));              
+            comboBox.setModel(provider.getVisibiltyModifiers());                                            
             component = new TopicVisualPanel1();
         }
         return component;
@@ -58,13 +56,8 @@ public class TopicWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizar
     
     @Override
     public void validate() throws WizardValidationException 
-    { 
-        VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        if(visibilityModifier == null)
-        {
-            throw new WizardValidationException(getComponent(), "Visibility can not be empty", null);
-        }          
-        if (getComponent().getTopicName().equals("")) 
+    {         
+        if (getComponent().getTopicName().isEmpty()) 
         {
             throw new WizardValidationException(null, "Name can not be empty", null);
         }       
@@ -87,10 +80,7 @@ public class TopicWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizar
 
     @Override
     public void storeSettings(WizardDescriptor wiz) 
-    {
-        VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        wiz.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier);           
-        
+    {                
         // use wiz.putProperty to remember current panel state
         String name = getComponent().getTopicName();
         String tag = getComponent().getTopicTag();

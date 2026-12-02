@@ -1,13 +1,14 @@
 package openpkm.utils;
 
-import java.util.Arrays;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
+import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -34,9 +35,9 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     {
         if (component == null) 
         {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
             comboBox = new javax.swing.JComboBox<>();
-            comboBox.setModel(visibilityModifiers);                                
-            visibilityModifiers.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));              
+            comboBox.setModel(provider.getVisibiltyModifiers());                                          
             component = new DomainVisualPanel1();
         }
         return component;
