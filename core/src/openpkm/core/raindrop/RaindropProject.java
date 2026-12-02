@@ -4820,7 +4820,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             for(SyndEntry syndEntry : feed.getEntries()) 
                             {
                                 String fileName = FileUtils.getFileName(webPagePovider.getRootFolder(), PropertiesProvider.EXTENSION);
-                                WebPage webPage = getFactory().getWebPage(fileName, syndEntry);
+                                WebPage webPage = webPagePovider.getFactory().getWebPage(getFactory().getProperties(fileName, syndEntry));
                                 
                                 String domains = channel.getProperties().getProperty(DomainsProvider.PROP_DOMAINS);
                                 if(domains != null)

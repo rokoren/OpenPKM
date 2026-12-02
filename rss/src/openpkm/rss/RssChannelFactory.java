@@ -9,7 +9,6 @@ import com.rometools.rome.feed.synd.SyndFeed;
 import java.util.Properties;
 import java.util.logging.Logger;
 import openpkm.base.SourceFactory;
-import openpkm.base.WebPage;
 
 /**
  *
@@ -46,5 +45,5 @@ public interface RssChannelFactory extends SourceFactory<RssChannel>
     
     RssChannel getChannel(Properties props);    
     Properties getProperties(String feedUrl, SyndFeed feed, String fileName);
-    WebPage getWebPage(String fileName, SyndEntry syndEntry);  
+    Properties getProperties(String fileName, SyndEntry syndEntry);  
 }

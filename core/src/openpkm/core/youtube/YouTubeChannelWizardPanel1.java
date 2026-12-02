@@ -17,10 +17,10 @@ import java.security.GeneralSecurityException;
 import java.util.List;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
 import openpkm.base.FileTypeProvider;
+import openpkm.base.ModelProvider;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeChannel;
 import openpkm.youtube.YouTubeService;
@@ -35,9 +35,7 @@ import org.openide.util.Lookup;
  */
 public class YouTubeChannelWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
-    private static final Logger LOG = Logger.getLogger(YouTubeChannelWizardPanel1.class.getName());
-    
-    private final DefaultComboBoxModel<FileTypeProvider> fileTypes = new DefaultComboBoxModel<>();
+    private static final Logger LOG = Logger.getLogger(YouTubeChannelWizardPanel1.class.getName());    
 
     private JComboBox<FileTypeProvider> comboBox;        
     
@@ -57,9 +55,9 @@ public class YouTubeChannelWizardPanel1 implements WizardDescriptor.ValidatingPa
     {
         if (component == null) 
         {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
             comboBox = new javax.swing.JComboBox<>();
-            comboBox.setModel(fileTypes); 
-            fileTypes.addAll(FileTypeProvider.getAll());              
+            comboBox.setModel(provider.getFileTypes());              
             component = new YouTubeChannelVisualPanel1();
         }
         return component;
@@ -134,11 +132,7 @@ public class YouTubeChannelWizardPanel1 implements WizardDescriptor.ValidatingPa
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
-        // use wiz.putProperty to remember current panel state
-        
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, fileType);           
-        
+        // use wiz.putProperty to remember current panel state               
         String channelID = response.getItems().get(0).getId();
         String title = response.getItems().get(0).getSnippet().getTitle();
         String description = response.getItems().get(0).getSnippet().getDescription();

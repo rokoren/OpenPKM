@@ -24,6 +24,7 @@ import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.FileTypeProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.rss.RssChannel;
 import openpkm.rss.RssChannelFactory;
@@ -41,6 +42,7 @@ import org.openide.cookies.OpenCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
+import org.openide.util.Lookup;
 import org.openide.util.NbBundle.Messages;
 
 /**
@@ -98,9 +100,11 @@ public class RssChannelAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);          
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();              
+            
             String feedUrl = (String) wiz.getProperty(RssChannelFactory.PROP_FEED_URL);
             SyndFeed feed = (SyndFeed) wiz.getProperty("feed");
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);  
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             String fileName = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);
 

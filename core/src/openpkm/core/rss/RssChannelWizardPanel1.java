@@ -11,28 +11,23 @@ import com.rometools.rome.io.XmlReader;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.Arrays;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
 import openpkm.base.FileTypeProvider;
-import openpkm.base.VisibilityProvider;
+import openpkm.base.ModelProvider;
 import openpkm.rss.RssChannelFactory;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
+import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
 public class RssChannelWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
-{
-    private final DefaultComboBoxModel<FileTypeProvider> fileTypes = new DefaultComboBoxModel<>();
-    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilityModifiers = new DefaultComboBoxModel<>();  
-    
-    private JComboBox<VisibilityProvider.Modifier> comboBox1;  
-    private JComboBox<FileTypeProvider> comboBox2;       
+{    
+    private JComboBox<FileTypeProvider> comboBox;       
     
     /**
      * The visual component that displays this panel. If you need to access the
@@ -50,12 +45,9 @@ public class RssChannelWizardPanel1 implements WizardDescriptor.ValidatingPanel<
     {
         if (component == null) 
         {
-            comboBox1 = new javax.swing.JComboBox<>();
-            comboBox1.setModel(visibilityModifiers);                                
-            comboBox2 = new javax.swing.JComboBox<>();
-            comboBox2.setModel(fileTypes);
-            visibilityModifiers.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));  
-            fileTypes.addAll(FileTypeProvider.getAll());               
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);            
+            comboBox = new javax.swing.JComboBox<>();
+            comboBox.setModel(provider.getFileTypes());                                             
             component = new RssChanneVisualPanel1();
         }
         return component;
@@ -81,18 +73,7 @@ public class RssChannelWizardPanel1 implements WizardDescriptor.ValidatingPanel<
     
     @Override
     public void validate() throws WizardValidationException 
-    {   
-        VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        if(visibilityModifier == null)
-        {
-            throw new WizardValidationException(getComponent(), "Visibility can not be empty", null);
-        }                 
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        if(fileType == null)
-        {
-            throw new WizardValidationException(getComponent(), "File Type can not be empty", null);
-        }         
-        
+    {                   
         if(getComponent().getFeedURL().isBlank()) 
         {
             throw new WizardValidationException(null, "Feed URL can not be empty", null);
@@ -127,19 +108,13 @@ public class RssChannelWizardPanel1 implements WizardDescriptor.ValidatingPanel<
     @Override
     public void readSettings(WizardDescriptor descriptor) 
     { 
-        Object[] options = {comboBox1, comboBox2};
+        Object[] options = {comboBox};
         descriptor.setAdditionalOptions(options);          
     }
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
-    {
-        VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        descriptor.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier);       
-        
-        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, fileType);         
-        
+    {             
         descriptor.putProperty(RssChannelFactory.PROP_FEED_URL, getComponent().getFeedURL()); 
         descriptor.putProperty("feed", feed); 
         

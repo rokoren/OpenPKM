@@ -131,28 +131,31 @@ public class RssChannelFactoryImpl implements RssChannelFactory
     }    
     
     @Override
-    public WebPage getWebPage(String fileName, SyndEntry entry) 
+    public Properties getProperties(String fileName, SyndEntry entry) 
     {
         LocalDateTime now = LocalDateTime.now();
         Properties props = new Properties();
         props.setProperty(WebPage.PROP_FILE_NAME, fileName); 
         props.setProperty(WebPage.PROP_TYPE, WebPage.Type.ARTICLE.toString());                            
         props.setProperty(WebPage.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
-        
+        /*
         props.setProperty(RssChannelFactory.PROP_FEED_TITLE, entry.getSource().getTitle());
         props.setProperty(RssChannelFactory.PROP_FEED_LANGUAGE, entry.getSource().getLanguage());
-
+        */
         props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_URI, entry.getUri());  
-        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_LINK, entry.getLink());          
-        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_TITLE, entry.getTitle());          
+        props.setProperty(WebPage.PROP_URL, entry.getLink());          
+        props.setProperty(WebPage.PROP_TITLE, entry.getTitle());          
         props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_DESCRIPTION, entry.getDescription().getValue()); 
         props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_PUBLISHED_DATE, DateTimeUtils.convertToLocalDateTime(entry.getPublishedDate()).format(DateTimeFormatter.ISO_DATE_TIME)); 
-        props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_UPDATED_DATE, DateTimeUtils.convertToLocalDateTime(entry.getUpdatedDate()).format(DateTimeFormatter.ISO_DATE_TIME)); 
+        if(entry.getUpdatedDate() != null)
+        {
+            props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_UPDATED_DATE, DateTimeUtils.convertToLocalDateTime(entry.getUpdatedDate()).format(DateTimeFormatter.ISO_DATE_TIME));             
+        }
         props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_AUTHOR, entry.getAuthor());                             
                                                                                                                                      
         props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.PRIVATE.toString()); 
         props.setProperty(WorkflowProvider.PROP_WORKFLOW, WorkflowProvider.Workflow.READ_LATER.toString()); 
-        return new WebPageImpl(props);
+        return props;
     }     
     
     @Override

@@ -25,6 +25,7 @@ import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.FileTypeProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.utils.DomainWizardPanel;
 import openpkm.youtube.YouTubeChannel;
@@ -39,6 +40,7 @@ import org.openide.cookies.OpenCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
+import org.openide.util.Lookup;
 import org.openide.util.NbBundle.Messages;
 
 /**
@@ -96,7 +98,8 @@ public class YouTubeChannelAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);          
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();   
             
             String channelID = (String) wiz.getProperty(YouTubeChannel.PROP_CHANNEL_ID);
             String title = (String) wiz.getProperty(YouTubeChannel.PROP_TITLE);

@@ -28,6 +28,7 @@ import openpkm.base.TitleProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.WebPage;
 import openpkm.base.WebPageFactory;
+import openpkm.base.WorkflowProvider;
 import openpkm.jcef.CefClientProvider;
 import openpkm.utils.IconProviderImpl;
 import org.cef.browser.CefBrowser;
@@ -62,6 +63,18 @@ public class WebPageFactoryImpl implements WebPageFactory
     @Override
     public DataGroup getDataGroup(WebPage page)
     {
+        if(page instanceof WorkflowProvider provider)
+        {
+            if(provider.getWorkflow() == WorkflowProvider.Workflow.READ_LATER)
+            {
+                return DataGroup.READ_LATER;
+            }
+            else if(provider.getWorkflow() == WorkflowProvider.Workflow.RECYCLE_BIN)
+            {
+                return DataGroup.RECYCLE_BIN;
+            }
+        }        
+                
         if(page.getType() == WebPage.Type.HOME_PAGE)
         {
             return DataGroup.CHANNELS;
@@ -96,7 +109,7 @@ public class WebPageFactoryImpl implements WebPageFactory
         LOG.info("Web Page saved");
     }  
     
-    private static class WebPageImpl implements WebPage, TitleProvider, DisplayNameProvider, TagsProvider, DomainsProvider, TopicsProvider, MultiViewDescription
+    private static class WebPageImpl implements WebPage, TitleProvider, DisplayNameProvider, TagsProvider, DomainsProvider, TopicsProvider, WorkflowProvider, MultiViewDescription
     {
         private static final Logger LOG = Logger.getLogger(WebPageImpl.class.getName());     
 
@@ -260,7 +273,35 @@ public class WebPageFactoryImpl implements WebPageFactory
                 return Set.of(topics.split(","));                   
             }                
             return Collections.EMPTY_SET;
-        }           
+        }  
+        
+        @Override
+        public Workflow getWorkflow()
+        {
+            String name = props.getProperty(WorkflowProvider.PROP_WORKFLOW);
+            if(name != null)
+            {
+                Optional<WorkflowProvider.Workflow> optional = WorkflowProvider.Workflow.get(name);
+                if(optional.isPresent())
+                {
+                    return optional.get();
+                }
+            }
+            return WorkflowProvider.Workflow.DEFAULT;
+        }
+        
+        @Override
+        public void setWorkflow(Workflow workflow)
+        {
+            if(workflow == null)
+            {
+                props.remove(WorkflowProvider.PROP_WORKFLOW);         
+            }
+            else
+            {
+                props.setProperty(WorkflowProvider.PROP_WORKFLOW, workflow.toString());  
+            }            
+        }         
 
         @Override
         public String preferredID() 

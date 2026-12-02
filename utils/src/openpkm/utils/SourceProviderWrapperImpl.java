@@ -81,9 +81,10 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
     @Override
     public boolean isDataGroup(SourceFactory.DataGroup group)
     {
-        if(provider.getFactory().getDataGroup(getSource()) == group)
+        Source source = getSource();
+        if(source != null)
         {
-            return true;
+            return provider.getFactory().getDataGroup(source) == group;
         }
         return false;
     }
