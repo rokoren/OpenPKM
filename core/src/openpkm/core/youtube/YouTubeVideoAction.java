@@ -32,10 +32,8 @@ import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
-import openpkm.core.neo4j.GoalWizardPanel;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.reference.Reference;
-import openpkm.utils.Utils;
 import openpkm.youtube.YouTubeVideoProvider;
 import openpkm.youtube.YouTubeVideo;
 import org.openide.DialogDisplayer;
@@ -51,9 +49,9 @@ import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.utils.DomainWizardPanel;
-import openpkm.utils.FileTypeWizardPanel;
+import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.VisibilityWizardPanel;
+import openpkm.utils.Utils;
 
 @ActionID(
         category = "OpenPKM/Video",
@@ -80,16 +78,10 @@ public final class YouTubeVideoAction implements ActionListener
     {        
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
         panels.add(new YouTubeWizardPanel1());
-        panels.add(new FileTypeWizardPanel());
-        panels.add(new VisibilityWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());          
         panels.add(new TopicWizardPanel());
         panels.add(new GoalWizardPanel());
-        /*
-        panels.add(new YouTubeWizardPanel2());
-        panels.add(new YouTubeWizardPanel3());
-        */
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {

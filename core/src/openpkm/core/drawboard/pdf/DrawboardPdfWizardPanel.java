@@ -4,20 +4,15 @@
  */
 package openpkm.core.drawboard.pdf;
 
-import java.util.HashSet;
 import javax.swing.event.ChangeListener;
 import openpkm.base.DrawboardPdf;
-import openpkm.base.FileTypeProvider;
-import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class DrawboardPdfWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
@@ -62,15 +57,7 @@ public class DrawboardPdfWizardPanel implements WizardDescriptor.ValidatingPanel
     @Override
     public void validate() throws WizardValidationException 
     {
-        if (getComponent().getPdfFileType() == null) 
-        {
-            throw new WizardValidationException(null, "File Type can not be empty", null);
-        }        
-        if(getComponent().getPdfTitle().equals("")) 
-        {
-            throw new WizardValidationException(null, "Title can not be empty", null);
-        } 
-        if(getComponent().getPdfLink().equals("")) 
+        if(getComponent().getLink().isEmpty()) 
         {
             throw new WizardValidationException(null, "Drawboard PDF link can not be empty", null);
         }         
@@ -87,23 +74,11 @@ public class DrawboardPdfWizardPanel implements WizardDescriptor.ValidatingPanel
     @Override
     public void readSettings(WizardDescriptor wiz) 
     {
-        Lookup.Provider lookupProvider = (Lookup.Provider)wiz.getProperty("provider");
-        if(lookupProvider != null)
-        {
-            TagsProvider tagsProvider = lookupProvider.getLookup().lookup(TagsProvider.class);
-            if(tagsProvider != null)
-            {
-                getComponent().setTags(tagsProvider.getTags());                                 
-            }            
-        }
     }
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, getComponent().getPdfFileType()); 
-        descriptor.putProperty(TitleProvider.PROP_TITLE, getComponent().getPdfTitle());
-        descriptor.putProperty(DrawboardPdf.PROP_LINK, getComponent().getPdfLink());
-        descriptor.putProperty(TagsProvider.PROP_TAGS, new HashSet<String>(getComponent().getPdfTags())); 
+        descriptor.putProperty(DrawboardPdf.PROP_LINK, getComponent().getLink()); 
     }     
 }

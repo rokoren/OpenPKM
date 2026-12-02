@@ -22,7 +22,28 @@ public interface Raindrop extends Source, TitleProviderExt, StateSupport, Proper
     String TYPE_ARTICLE  = "article";
     String TYPE_DOCUMENT = "document";    
     String TYPE_BOOK     = "book";
-    String TYPE_VIDEO    = "video";       
+    String TYPE_VIDEO    = "video";    
+    
+    String PROP_ID            = "raindrop.id";
+    String PROP_TYPE          = "raindrop.type";
+    String PROP_TITLE         = "raindrop.title";
+    String PROP_USER_ID       = "raindrop.user.id";
+    String PROP_CREATOR_ID    = "raindrop.creator.id";
+    String PROP_COLLECTION_ID = "raindrop.collection.id";    
+    String PROP_LINK          = "raindrop.link";
+    String PROP_EXCERPT       = "raindrop.excerpt";
+    String PROP_NOTE          = "raindrop.note";
+    String PROP_COVER         = "raindrop.cover";
+    String PROP_IMPORTANT     = "raindrop.important";
+    String PROP_REMOVED       = "raindrop.removed";
+    String PROP_REMINDER      = "raindrop.reminder";
+    String PROP_CREATED       = "raindrop.created";
+    String PROP_LAST_UPDATE   = "raindrop.last.update";
+    String PROP_HIGHLIGHTS    = "raindrop.highlights";
+    String PROP_DOMAIN        = "raindrop.domain";
+    String PROP_FILE_NAME     = "raindrop.file.name";
+    String PROP_FILE_SIZE     = "raindrop.file.size";
+    String PROP_FILE_TYPE     = "raindrop.file.type";     
     
     String getLink();
     void setLink(String link);

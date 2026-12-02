@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
 import java.util.Collections;
@@ -14,7 +10,7 @@ import org.jsoup.select.Elements;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class HtmlUtils 
 {

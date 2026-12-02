@@ -10,6 +10,7 @@ import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -50,15 +51,11 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
-import openpkm.utils.AuthorWizardPanel;
+import openpkm.utils.ArticleWizardPanel;
 import openpkm.utils.DomainWizardPanel;
-import openpkm.utils.FileTypeWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.utils.GoalWizardPanel;
-import openpkm.utils.LanguageWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.TitleWizardPanel;
-import openpkm.utils.VisibilityWizardPanel;
 
 /**
  *
@@ -88,11 +85,7 @@ public class ArticleAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new TitleWizardPanel());
-        panels.add(new FileTypeWizardPanel());
-        panels.add(new VisibilityWizardPanel());
-        panels.add(new AuthorWizardPanel());
-        panels.add(new LanguageWizardPanel());
+        panels.add(new ArticleWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
@@ -122,10 +115,15 @@ public class ArticleAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);   
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);   
-            String author = (String)wiz.getProperty(AuthorWizardPanel.PROP_AUTHOR);
-            String language = (String)wiz.getProperty(LanguageWizardPanel.PROP_LANGUAGE);                 
+            String title = (String) wiz.getProperty(Article.PROP_TITLE);   
+            String author = (String)wiz.getProperty(Article.PROP_AUTHOR);
+            String language = (String)wiz.getProperty(Article.PROP_LANGUAGE);  
+            
+            String publisher = (String)wiz.getProperty(Article.PROP_PUBLISHER);
+            LocalDate publishDate = (LocalDate)wiz.getProperty(Article.PROP_PUBLISH_DATE);               
+            
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
@@ -135,14 +133,25 @@ public class ArticleAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.ARTICLE.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID());          
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            if(visibiltyModifier != null)
-            {
-                props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-            }          
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
+            
             props.setProperty(Article.PROP_TITLE, title);
-            props.setProperty(Article.PROP_AUTHOR, author);
-            props.setProperty(Article.PROP_LANGUAGE, language);       
+            if(author != null)
+            {
+                props.setProperty(Article.PROP_AUTHOR, author);
+            }
+            if(language != null)
+            {
+                props.setProperty(Article.PROP_LANGUAGE, language);                       
+            }
+            if(publisher != null)
+            {
+                props.setProperty(Article.PROP_PUBLISHER, publisher);
+            }            
+            if(publishDate != null)
+            {
+                props.setProperty(Article.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
+            }            
 
             if(tags != null)
             {

@@ -14,6 +14,7 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.beans.BeanInfo;
 import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -43,8 +44,12 @@ import javax.swing.JComponent;
 import javax.swing.JToolBar;
 import openpkm.base.Article;
 import openpkm.base.Book;
+import openpkm.base.DescriptionProvider;
+import openpkm.base.DescriptionProviderExt;
 import openpkm.base.Document;
+import openpkm.base.FileNameProvider;
 import openpkm.base.IconProvider;
+import openpkm.base.LanguageProvider;
 import openpkm.base.PageProvider;
 import openpkm.base.Picture;
 import openpkm.base.Video;
@@ -67,6 +72,8 @@ import org.openide.util.Lookup;
 import org.openide.util.lookup.ServiceProvider;
 import org.openide.windows.TopComponent;
 import openpkm.reference.ReferenceFactory;
+import openpkm.utils.ShortDescriptionProviderImpl;
+import org.openide.util.lookup.Lookups;
 
 /**
  *
@@ -112,16 +119,44 @@ public class ReferenceFactoryImpl implements ReferenceFactory
     }
     
     @Override
+    public DataGroup getDataGroup(Reference reference)
+    {
+        if(reference instanceof Article)
+        {
+            return DataGroup.ARTICLES;
+        }
+        else if(reference instanceof Book)
+        {
+            return DataGroup.BOOKS;
+        }
+        else if(reference instanceof Document)
+        {
+            return DataGroup.DOCUMENTS;
+        }  
+        else if(reference instanceof Video)
+        {
+            return DataGroup.VIDEOS;
+        }  
+        else if(reference instanceof Picture)
+        {
+            return DataGroup.PICTURES;
+        }          
+        return null;
+    }    
+    
+    @Override
     public void save(Reference reference, OutputStream os, String comments) throws IOException
     {
         reference.getProperties().store(os, comments);
         LOG.info("Reference saved");      
     }      
     
-    private static final class BookImpl extends AbstractReference implements Book, PageProvider, TextProvider, MultiViewDescription
+    private static final class BookImpl extends AbstractReference implements Book, DescriptionProviderExt, LanguageProvider, PageProvider, TextProvider, MultiViewDescription
     { 
         private static final String PROP_WEB_PAGE = "web.page";         
         private static final String PROP_GITHUB   = "github";         
+        
+        private final PropertyChangeSupport propertyChangeSupport;
         
         private PDDocument document;
         private com.gluonhq.richtextarea.model.Document textOnPage;     
@@ -129,13 +164,30 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         public BookImpl(Properties props)
         {
             super(props);
+            propertyChangeSupport = new PropertyChangeSupport(this);
         } 
+        
+        @Override
+        public Lookup getLookup() 
+        {
+            if (lkp == null) 
+            {
+                lkp = Lookups.fixed(this, new ShortDescriptionProviderImpl(this));              
+            }
+            return lkp;
+        }          
         
         @Override
         public String getSourceID()
         {
             return getISBN();
-        }       
+        }  
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
+        }        
         
         @Override
         public FileObject getFile() throws IOException
@@ -313,19 +365,6 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         }
 
         @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        }
-
-        @Override
         public String getISBN() 
         {
             return props.getProperty(PROP_ISBN);
@@ -469,18 +508,43 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         }
     }
     
-    private static final class ArticleImpl extends AbstractReference implements Article, PageProvider, MultiViewDescription
-    {                      
+    private static final class ArticleImpl extends AbstractReference implements Article, LanguageProvider, FileNameProvider, PageProvider, MultiViewDescription
+    {
+        private final PropertyChangeSupport propertyChangeSupport;
+        
         public ArticleImpl(Properties props)
         {
             super(props);
+            propertyChangeSupport = new PropertyChangeSupport(this);
         } 
+        
+        @Override
+        public Lookup getLookup() 
+        {
+            if (lkp == null) 
+            {
+                lkp = Lookups.fixed(this);              
+            }
+            return lkp;
+        }          
         
         @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
-        }        
+            return getFileName();
+        } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(FileNameProvider.PROP_FILE_NAME);
+        }  
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
+        }         
         
         @Override
         public FileObject getFile() throws IOException
@@ -534,7 +598,26 @@ public class ReferenceFactoryImpl implements ReferenceFactory
                 propertyChangeSupport.firePropertyChange(PROP_PAGE_NUMBER, oldValue, page);                 
             }  
             markModified();
-        }          
+        } 
+        
+        @Override
+        public String getAuthor() 
+        {
+            return props.getProperty(PROP_AUTHOR);
+        }
+
+        @Override
+        public void setAuthor(String author) 
+        {
+            if(author == null)
+            {
+                props.remove(PROP_AUTHOR);
+            }
+            else
+            {
+                props.setProperty(PROP_AUTHOR, author);
+            }
+        }        
 
         @Override
         public String getPublisher() 
@@ -554,25 +637,36 @@ public class ReferenceFactoryImpl implements ReferenceFactory
                 props.setProperty(PROP_PUBLISHER, publisher);
             }
         }
+        
+        @Override
+        public LocalDate getPublishDate() 
+        {
+            String string = props.getProperty(PROP_PUBLISH_DATE);
+            if(string != null)
+            {
+                return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
+            }
+            return null;
+        }
+
+        @Override
+        public void setPublishDate(LocalDate date) 
+        {
+            if(date == null)
+            {
+                props.remove(PROP_PUBLISH_DATE);
+            }
+            else
+            {
+                props.setProperty(PROP_PUBLISH_DATE, date.format(DateTimeFormatter.ISO_DATE));
+            }
+        }          
 
         @Override
         public String getLanguage() 
         {
             return props.getProperty(PROP_LANGUAGE);
         }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        } 
         
         @Override
         public String preferredID() 
@@ -612,18 +706,64 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         }        
     }    
     
-    private static final class DocumentImpl extends AbstractReference implements Document, PageProvider, MultiViewDescription
-    {                   
+    private static final class DocumentImpl extends AbstractReference implements Document, FileNameProvider, PageProvider, MultiViewDescription
+    { 
+        private final PropertyChangeSupport propertyChangeSupport;
+        
         public DocumentImpl(Properties props)
         {
             super(props);
-        }   
+            propertyChangeSupport = new PropertyChangeSupport(this);
+        } 
+        
+        @Override
+        public Lookup getLookup() 
+        {
+            if (lkp == null) 
+            {
+                lkp = Lookups.fixed(this);              
+            }
+            return lkp;
+        }          
         
         @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
-        }          
+            return getFileName();
+        } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(FileNameProvider.PROP_FILE_NAME);
+        }  
+        
+        @Override
+        public String getNumber()
+        {
+            return props.getProperty(PROP_DOCUMENT_NUMBER);
+        }        
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
+        }  
+
+        @Override
+        public Type getType()
+        {
+            String string = props.getProperty(PROP_DOCUMENT_TYPE);
+            if(string != null)
+            {
+                Optional<Type> type = Type.get(string);
+                if(type.isPresent())
+                {
+                    return type.get();
+                }
+            }
+            return null;
+        }
 
         @Override
         public FileObject getFile() throws IOException
@@ -678,68 +818,11 @@ public class ReferenceFactoryImpl implements ReferenceFactory
             }  
             markModified();
         }          
-        
-        @Override
-        public String getSubtitle() 
-        {
-            return props.getProperty(PROP_SUBTITLE);
-        }
 
         @Override
-        public void setSubtitle(String subtitle)
+        public LocalDate getReleaseDate() 
         {
-            if(subtitle == null)
-            {
-                props.remove(PROP_SUBTITLE);
-            }
-            else
-            {
-                props.setProperty(PROP_SUBTITLE, subtitle);
-            }
-        }
-
-        @Override
-        public String getAuthors() 
-        {
-            return props.getProperty(PROP_AUTHORS);
-        }
-
-        @Override
-        public void setAuthors(String authors) 
-        {
-            if(authors == null)
-            {
-                props.remove(PROP_AUTHORS);
-            }
-            else
-            {
-                props.setProperty(PROP_AUTHORS, authors);
-            }
-        }
-
-        @Override
-        public String getInstitution() 
-        {
-            return props.getProperty(PROP_INSTITUTION);
-        }
-
-        @Override
-        public void setInstitution(String institution) 
-        {
-            if(institution == null)
-            {
-                props.remove(PROP_INSTITUTION);
-            }
-            else
-            {
-                props.setProperty(PROP_INSTITUTION, institution);
-            }
-        }
-
-        @Override
-        public LocalDate getPublishDate() 
-        {
-            String string = props.getProperty(PROP_PUBLISH_DATE);
+            String string = props.getProperty(PROP_RELEASE_DATE);
             if(string != null)
             {
                 return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
@@ -748,16 +831,9 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         }
 
         @Override
-        public void setPublishDate(LocalDate date) 
+        public String getOrganization() 
         {
-            if(date == null)
-            {
-                props.remove(PROP_PUBLISH_DATE);
-            }
-            else
-            {
-                props.setProperty(PROP_PUBLISH_DATE, date.format(DateTimeFormatter.ISO_DATE));
-            }
+            return props.getProperty(PROP_ORGANIZATION);
         }
 
         @Override
@@ -765,19 +841,6 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             return props.getProperty(PROP_LANGUAGE);
         }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        }  
         
         @Override
         public String preferredID() 
@@ -817,7 +880,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         }
     }  
     
-    public static final class PictureImpl extends AbstractReference implements Picture, MultiViewDescription
+    public static final class PictureImpl extends AbstractReference implements Picture, DescriptionProvider, FileNameProvider, MultiViewDescription
     {        
         public PictureImpl(Properties props)
         {
@@ -825,10 +888,26 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         } 
         
         @Override
+        public Lookup getLookup() 
+        {
+            if (lkp == null) 
+            {
+                lkp = Lookups.fixed(this);              
+            }
+            return lkp;
+        }          
+        
+        @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
-        }           
+            return getFileName();
+        } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(FileNameProvider.PROP_FILE_NAME);
+        }          
         
         @Override
         public FileObject getFile() throws IOException
@@ -840,7 +919,81 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         public void setFile(FileObject file) throws IOException
         {
             setFile(file, AbstractFilesProvider.PICTURES);
+        } 
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
         }  
+        
+        @Override
+        public String getAuthor() 
+        {
+            return props.getProperty(PROP_AUTHOR);
+        }
+
+        @Override
+        public void setAuthor(String author) 
+        {
+            if(author == null)
+            {
+                props.remove(PROP_AUTHOR);
+            }
+            else
+            {
+                props.setProperty(PROP_AUTHOR, author);
+            }
+        }        
+
+        @Override
+        public String getPublisher() 
+        {
+            return props.getProperty(PROP_PUBLISHER);
+        }
+
+        @Override
+        public void setPublisher(String publisher) 
+        {
+            if(publisher == null)
+            {
+                props.remove(PROP_PUBLISHER);
+            }
+            else
+            {
+                props.setProperty(PROP_PUBLISHER, publisher);
+            }
+        }
+        
+        @Override
+        public LocalDate getPublishDate() 
+        {
+            String string = props.getProperty(PROP_PUBLISH_DATE);
+            if(string != null)
+            {
+                return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
+            }
+            return null;
+        }
+
+        @Override
+        public void setPublishDate(LocalDate date) 
+        {
+            if(date == null)
+            {
+                props.remove(PROP_PUBLISH_DATE);
+            }
+            else
+            {
+                props.setProperty(PROP_PUBLISH_DATE, date.format(DateTimeFormatter.ISO_DATE));
+            }
+        }   
+        
+        @Override
+        public String getDescription()
+        {
+            return props.getProperty(PROP_DESCRIPTION);
+        }         
         
         @Override
         public String preferredID() 
@@ -880,7 +1033,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         }        
     }   
     
-    private static final class VideoImpl extends AbstractReference implements Video, MultiViewDescription
+    private static final class VideoImpl extends AbstractReference implements Video, DescriptionProvider, FileNameProvider, MultiViewDescription
     {        
         public VideoImpl(Properties props)
         {
@@ -888,10 +1041,128 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         } 
         
         @Override
+        public Lookup getLookup() 
+        {
+            if (lkp == null) 
+            {
+                lkp = Lookups.fixed(this);              
+            }
+            return lkp;
+        }          
+        
+        @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
+            return getFileName();
+        } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(FileNameProvider.PROP_FILE_NAME);
+        } 
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
+        }
+        
+        @Override
+        public Resolution getResolution()
+        {
+            String string = props.getProperty(PROP_RESOLUTION);
+            if(string != null)
+            {
+                Optional<Resolution> resolution = Resolution.get(string);
+                if(resolution.isPresent())
+                {
+                    return resolution.get();
+                }
+            }
+            return null;
+        }
+        
+        @Override
+        public void setResolution(Resolution resolution)
+        {
+            if(resolution == null)
+            {
+                props.remove(PROP_RESOLUTION);
+            }
+            else
+            {
+                props.setProperty(PROP_RESOLUTION, resolution.toString());
+            }
+        }
+        
+        @Override
+        public String getAuthor() 
+        {
+            return props.getProperty(PROP_AUTHOR);
+        }
+
+        @Override
+        public void setAuthor(String author) 
+        {
+            if(author == null)
+            {
+                props.remove(PROP_AUTHOR);
+            }
+            else
+            {
+                props.setProperty(PROP_AUTHOR, author);
+            }
+        }        
+
+        @Override
+        public String getPublisher() 
+        {
+            return props.getProperty(PROP_PUBLISHER);
+        }
+
+        @Override
+        public void setPublisher(String publisher) 
+        {
+            if(publisher == null)
+            {
+                props.remove(PROP_PUBLISHER);
+            }
+            else
+            {
+                props.setProperty(PROP_PUBLISHER, publisher);
+            }
+        }
+        
+        @Override
+        public LocalDate getPublishDate() 
+        {
+            String string = props.getProperty(PROP_PUBLISH_DATE);
+            if(string != null)
+            {
+                return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
+            }
+            return null;
+        }
+
+        @Override
+        public void setPublishDate(LocalDate date) 
+        {
+            if(date == null)
+            {
+                props.remove(PROP_PUBLISH_DATE);
+            }
+            else
+            {
+                props.setProperty(PROP_PUBLISH_DATE, date.format(DateTimeFormatter.ISO_DATE));
+            }
         }         
+
+        @Override
+        public String getDescription()
+        {
+            return props.getProperty(PROP_DESCRIPTION);
+        } 
 
         @Override
         public FileObject getFile() throws IOException

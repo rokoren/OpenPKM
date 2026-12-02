@@ -69,6 +69,6 @@ public class CreateRaindropWizardPanel2 implements WizardDescriptor.Panel<Wizard
     public void storeSettings(WizardDescriptor wiz) 
     {
         // use wiz.putProperty to remember current panel state
-        wiz.putProperty(Raindrop.PROPS_NOTE, getComponent().getRaindropNote());        
+        wiz.putProperty(Raindrop.PROP_NOTE, getComponent().getRaindropNote());        
     }    
 }

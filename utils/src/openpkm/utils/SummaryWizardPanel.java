@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
 import javax.swing.event.ChangeListener;
@@ -11,7 +7,7 @@ import org.openide.util.HelpCtx;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class SummaryWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
 {

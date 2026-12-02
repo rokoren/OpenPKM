@@ -50,18 +50,11 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
-import openpkm.utils.AuthorWizardPanel;
+import openpkm.utils.BookWizardPanel;
+import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.DomainWizardPanel;
-import openpkm.utils.FileTypeWizardPanel;
 import openpkm.utils.GoalWizardPanel;
-import openpkm.utils.IsbnWizardPanel;
-import openpkm.utils.LanguageWizardPanel;
-import openpkm.utils.PublishDateWizardPanel;
-import openpkm.utils.PublisherWizardPanel;
-import openpkm.utils.SubtitleWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.TitleWizardPanel;
-import openpkm.utils.VisibilityWizardPanel;
 
 /**
  *
@@ -91,15 +84,8 @@ public class BookAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new IsbnWizardPanel());
-        panels.add(new TitleWizardPanel());
-        panels.add(new SubtitleWizardPanel());
-        panels.add(new FileTypeWizardPanel());
-        panels.add(new VisibilityWizardPanel());
-        panels.add(new AuthorWizardPanel());
-        panels.add(new PublisherWizardPanel());
-        panels.add(new PublishDateWizardPanel());
-        panels.add(new LanguageWizardPanel());
+        panels.add(new BookWizardPanel());
+        panels.add(new DescriptionWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
@@ -129,10 +115,19 @@ public class BookAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);            
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);  
-            String author = (String)wiz.getProperty(AuthorWizardPanel.PROP_AUTHOR);
-            String language = (String)wiz.getProperty(LanguageWizardPanel.PROP_LANGUAGE);             
+            String isbn = (String)wiz.getProperty(Book.PROP_ISBN);  
+            String title = (String) wiz.getProperty(Book.PROP_TITLE);  
+            String subtitle = (String)wiz.getProperty(Book.PROP_SUBTITLE);
+            String authors = (String)wiz.getProperty(Book.PROP_AUTHORS);
+            String language = (String)wiz.getProperty(Book.PROP_LANGUAGE); 
+            
+            String publisher = (String)wiz.getProperty(Book.PROP_PUBLISHER);
+            LocalDate publishDate = (LocalDate)wiz.getProperty(Book.PROP_PUBLISH_DATE);            
+            
+            String description = (String)wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);  
+            
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
@@ -141,32 +136,38 @@ public class BookAction implements ActionListener
             Properties props = new Properties();
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.BOOK.getName());
-            props.setProperty(Content.PROP_APP_ID, Utils.getAppID());           
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            if(visibiltyModifier != null)
-            {
-                props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-            }          
-            props.setProperty(Book.PROP_TITLE, title);
-            props.setProperty(Book.PROP_AUTHORS, author);
-            props.setProperty(Book.PROP_LANGUAGE, language);  
-
-            String subtitle = (String)wiz.getProperty(SubtitleWizardPanel.PROP_SUBTITLE);
-            String authors = (String)wiz.getProperty(AuthorWizardPanel.PROP_AUTHOR);
-            String publisher = (String)wiz.getProperty(PublisherWizardPanel.PROP_PUBLISHER);
-            LocalDate publishDate = (LocalDate)wiz.getProperty(PublishDateWizardPanel.PROP_PUBLISH_DATE);
-            String isbn = (String)wiz.getProperty(IsbnWizardPanel.PROP_ISBN);             
+            props.setProperty(Content.PROP_APP_ID, Utils.getAppID());                       
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
             
-            props.setProperty(Book.PROP_SUBTITLE, subtitle);
-            props.setProperty(Book.PROP_AUTHORS, authors);
-            props.setProperty(Book.PROP_PUBLISHER, publisher);
+            props.setProperty(Book.PROP_ISBN, isbn); 
+            props.setProperty(Book.PROP_TITLE, title);
+            if(subtitle != null)
+            {
+                props.setProperty(Book.PROP_SUBTITLE, subtitle);    
+            }
+            if(authors != null)
+            {
+                props.setProperty(Book.PROP_AUTHORS, authors);                
+            }
+            if(language != null)
+            {
+                props.setProperty(Book.PROP_LANGUAGE, language);                                       
+            }
+            if(publisher != null)
+            {
+                props.setProperty(Book.PROP_PUBLISHER, publisher);
+            }            
             if(publishDate != null)
             {
                 props.setProperty(Book.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
             }
             props.setProperty(Book.PROP_LANGUAGE, language);
-            props.setProperty(Book.PROP_ISBN, isbn);       
-
+                  
+            if(description != null)
+            {
+                props.setProperty(Book.PROP_DESCRIPTION, description);                
+            }
+            
             if(tags != null)
             {
                 StringJoiner joiner = new StringJoiner(",");

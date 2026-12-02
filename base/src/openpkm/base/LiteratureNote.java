@@ -13,7 +13,7 @@ public interface LiteratureNote extends TitleProviderExt, Note, SummaryProvider
     String PROP_PRIMARY_FILE_NAME = "primary.file.name";
     String PROP_PRIMARY_TITLE     = "primary.title";
     String PROP_AUTHOR_NAME       = "author.name"; 
-    String PROP_SUBTITLE          = "subtitle"; 
+    String PROP_SUBTITLE          = "literature.note.subtitle"; 
     String PROP_SOURCE_URL        = "source.url";        
     
     String getPrimaryFileName();

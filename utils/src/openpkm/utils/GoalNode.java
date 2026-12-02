@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
 import java.awt.Component;
@@ -172,8 +168,7 @@ public class GoalNode extends AbstractNode
         public void actionPerformed(ActionEvent evt) 
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-            panels.add(new TopicWizardPanel1());
-            panels.add(new VisibilityWizardPanel());
+            panels.add(new GoalWizardPanel1());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
                 Component c = panels.get(i).getComponent();

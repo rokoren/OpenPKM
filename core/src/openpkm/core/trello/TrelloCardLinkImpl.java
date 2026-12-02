@@ -33,22 +33,21 @@ import openpkm.trello.TrelloCardProvider;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
-public class TrelloCardLinkImpl implements TrelloCardLink
+public class TrelloCardLinkImpl extends PropertyChangeSupport implements TrelloCardLink
 {
     private static final Logger LOG = Logger.getLogger(TrelloCard.class.getName());   
     
     private final Properties props;
-    private final PropertyChangeSupport propertyChangeSupport;
 
     private Lookup lkp;  
     private State state;        
 
     public TrelloCardLinkImpl(Properties props)
     {
+        super(props);
         this.props = props;  
-        propertyChangeSupport = new PropertyChangeSupport(this);
     }     
 
     @Override
@@ -111,8 +110,7 @@ public class TrelloCardLinkImpl implements TrelloCardLink
     public void markModified()
     {
         State oldValue = state;
-        state = State.MODIFIED;
-        propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+        state = State.MODIFIED;      
     }   
     
     @Override
@@ -125,8 +123,7 @@ public class TrelloCardLinkImpl implements TrelloCardLink
     public void notifyDeleted()
     {
         State oldValue = state;
-        state = State.DELETED;
-        propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+        state = State.DELETED;        
     }  
 
     @Override
@@ -165,23 +162,23 @@ public class TrelloCardLinkImpl implements TrelloCardLink
         if(name == null)
         {
             Object oldValue = props.remove(TrelloCardFactory.PROP_CARD_NAME);
-            propertyChangeSupport.firePropertyChange(TrelloCardFactory.PROP_CARD_NAME, oldValue, name);
+            firePropertyChange(TrelloCardFactory.PROP_CARD_NAME, oldValue, name);
         }
         else
         {
             Object oldValue = props.setProperty(TrelloCardFactory.PROP_CARD_NAME, name);
-            propertyChangeSupport.firePropertyChange(TrelloCardFactory.PROP_CARD_NAME, oldValue, name);            
+            firePropertyChange(TrelloCardFactory.PROP_CARD_NAME, oldValue, name);            
         }
     } 
 
     public void addCardNameListener(PropertyChangeListener listener)
     {
-        propertyChangeSupport.addPropertyChangeListener(TrelloCardFactory.PROP_CARD_NAME, listener);
+        addPropertyChangeListener(TrelloCardFactory.PROP_CARD_NAME, listener);
     }
 
     public void removeCardNameListener(PropertyChangeListener listener)
     {
-        propertyChangeSupport.removePropertyChangeListener(TrelloCardFactory.PROP_CARD_NAME, listener);
+        removePropertyChangeListener(TrelloCardFactory.PROP_CARD_NAME, listener);
     }        
 
     @Override
@@ -256,7 +253,7 @@ public class TrelloCardLinkImpl implements TrelloCardLink
             {
                 oldValue = Boolean.parseBoolean(oldValue.toString());
             }
-            propertyChangeSupport.firePropertyChange(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, oldValue, complete);
+            firePropertyChange(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, oldValue, complete);
         }
         else
         {
@@ -265,18 +262,18 @@ public class TrelloCardLinkImpl implements TrelloCardLink
             {
                 oldValue = Boolean.parseBoolean(oldValue.toString());
             }
-            propertyChangeSupport.firePropertyChange(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, oldValue, complete);                
+            firePropertyChange(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, oldValue, complete);                
         }
     }
 
     public void addCardDueCompleteListener(PropertyChangeListener listener)
     {
-        propertyChangeSupport.addPropertyChangeListener(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, listener);
+        addPropertyChangeListener(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, listener);
     }
 
     public void removeCardDueCompleteListener(PropertyChangeListener listener)
     {
-        propertyChangeSupport.removePropertyChangeListener(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, listener);
+        removePropertyChangeListener(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, listener);
     }
 
     @Override

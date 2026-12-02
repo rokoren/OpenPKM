@@ -21,22 +21,29 @@ import java.util.StringJoiner;
 import java.util.logging.Logger;
 import javax.swing.JComponent;
 import openpkm.base.Book;
+import openpkm.base.Content;
+import openpkm.base.ContentFactory;
+import openpkm.base.Domain;
+import openpkm.base.DomainsGraphProvider;
+import openpkm.base.DomainsProvider;
 import openpkm.base.DrawboardPdf;
-import openpkm.base.DrawboardPdfFactory;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.base.TopicsProvider;
-import openpkm.core.neo4j.GoalWizardPanel;
+import openpkm.base.VisibilityProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
-import openpkm.reference.BookWizardPanel2;
+import openpkm.utils.BookWizardPanel;
+import openpkm.utils.DescriptionWizardPanel;
+import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.DrawboardPdfProvider;
+import openpkm.utils.GoalWizardPanel;
+import openpkm.utils.TagsWizardPanel;
 import openpkm.utils.Utils;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
@@ -77,11 +84,14 @@ public class BookAction implements ActionListener
     @Override
     public void actionPerformed(ActionEvent evt)
     {
-        List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
+        List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();        
+        panels.add(new BookWizardPanel());
         panels.add(new DrawboardPdfWizardPanel());
+        panels.add(new DescriptionWizardPanel());
+        panels.add(new TagsWizardPanel());
+        panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
-        panels.add(new BookWizardPanel2());
+        panels.add(new GoalWizardPanel());        
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -107,37 +117,62 @@ public class BookAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER); 
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleProvider.PROP_TITLE);  
+            String isbn = (String)wiz.getProperty(Book.PROP_ISBN);  
+            String title = (String) wiz.getProperty(Book.PROP_TITLE);  
+            String subtitle = (String)wiz.getProperty(Book.PROP_SUBTITLE);
+            String authors = (String)wiz.getProperty(Book.PROP_AUTHORS);
+            String language = (String)wiz.getProperty(Book.PROP_LANGUAGE); 
+            
+            String publisher = (String)wiz.getProperty(Book.PROP_PUBLISHER);
+            LocalDate publishDate = (LocalDate)wiz.getProperty(Book.PROP_PUBLISH_DATE);  
+            
             String link = (String) wiz.getProperty(DrawboardPdf.PROP_LINK);  
+            
+            String description = (String)wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);  
+            
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
+            Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
             Properties props = new Properties();
-            props.setProperty(DrawboardPdf.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
-            props.setProperty(DrawboardPdfFactory.PROP_TYPE, DrawboardPdfFactory.Type.BOOK.getName());
-            props.setProperty(DrawboardPdf.PROP_APP_ID, Utils.getAppID());                   
-            props.setProperty(TitleProvider.PROP_TITLE, title);
-            props.setProperty(DrawboardPdf.PROP_LINK, link);
-
-            String subtitle = (String)wiz.getProperty(Book.PROP_SUBTITLE);
-            String authors = (String)wiz.getProperty(Book.PROP_AUTHORS);
-            String publisher = (String)wiz.getProperty(Book.PROP_PUBLISHER);
-            LocalDate publishDate = (LocalDate)wiz.getProperty(Book.PROP_PUBLISH_DATE);
-            String language = (String)wiz.getProperty(Book.PROP_LANGUAGE);
-            String isbn = (String)wiz.getProperty(Book.PROP_ISBN);             
+            props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
+            props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.BOOK.getName());
+            props.setProperty(Content.PROP_APP_ID, Utils.getAppID());                       
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
             
-            props.setProperty(Book.PROP_SUBTITLE, subtitle);
-            props.setProperty(Book.PROP_AUTHORS, authors);
-            props.setProperty(Book.PROP_PUBLISHER, publisher);
+            props.setProperty(Book.PROP_ISBN, isbn); 
+            props.setProperty(Book.PROP_TITLE, title);
+            props.setProperty(DrawboardPdf.PROP_LINK, link);
+            if(subtitle != null)
+            {
+                props.setProperty(Book.PROP_SUBTITLE, subtitle);    
+            }
+            if(authors != null)
+            {
+                props.setProperty(Book.PROP_AUTHORS, authors);                
+            }
+            if(language != null)
+            {
+                props.setProperty(Book.PROP_LANGUAGE, language);                                       
+            }
+            if(publisher != null)
+            {
+                props.setProperty(Book.PROP_PUBLISHER, publisher);
+            }            
             if(publishDate != null)
             {
                 props.setProperty(Book.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
             }
             props.setProperty(Book.PROP_LANGUAGE, language);
-            props.setProperty(Book.PROP_ISBN, isbn);       
-
+                  
+            if(description != null)
+            {
+                props.setProperty(Book.PROP_DESCRIPTION, description);                
+            }
+            
             if(tags != null)
             {
                 StringJoiner joiner = new StringJoiner(",");
@@ -148,7 +183,21 @@ public class BookAction implements ActionListener
                 props.setProperty(TagsProvider.PROP_TAGS, joiner.toString());
             }  
             
-            if(topics != null)
+            if(!domains.isEmpty())
+            {
+                DomainsGraphProvider domainsProvider = provider.getProvider().getLookup().lookup(DomainsGraphProvider.class);
+                if(domainsProvider != null)
+                {
+                    StringJoiner joiner = new StringJoiner(",");
+                    for(Domain domain : domains)
+                    {
+                        joiner.add(domainsProvider.getTreeID(domain));
+                    }
+                    props.setProperty(DomainsProvider.PROP_DOMAINS, joiner.toString());                    
+                }
+            }             
+            
+            if(!topics.isEmpty())
             {
                 TopicsGraphProvider knowledgeGraphProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
                 if(knowledgeGraphProvider != null)
@@ -162,7 +211,7 @@ public class BookAction implements ActionListener
                 }
             } 
             
-            if(goals != null)
+            if(!goals.isEmpty())
             {
                 GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
                 if(goalsGraphProvider != null)
@@ -174,7 +223,7 @@ public class BookAction implements ActionListener
                     }
                     props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
                 }
-            }             
+            }                        
 
             FileObject root = provider.getRootFolder();
             if(root != null)

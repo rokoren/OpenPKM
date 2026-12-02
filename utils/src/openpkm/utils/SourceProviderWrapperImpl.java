@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
 import java.io.IOException;
@@ -60,7 +56,7 @@ import org.openide.util.ChangeSupport;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class SourceProviderWrapperImpl implements SourceProviderWrapper
 {

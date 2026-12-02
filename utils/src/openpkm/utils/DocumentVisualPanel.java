@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package openpkm.utils;
 
 import java.time.LocalDate;
@@ -52,37 +48,37 @@ public class DocumentVisualPanel extends javax.swing.JPanel
         return "General";
     }   
     
-    public String getDocumentNumber()
+    public String getNumber()
     {
         return jTextField1.getText().trim();
     }
     
-    public String getDocumentTitle()
+    public String getTitle()
     {
         return jTextField2.getText().trim();
     }  
     
-    public String getDocumentOrganization()
+    public String getOrganization()
     {
         return jTextField3.getText().trim();
     }      
     
-    public Document.Category getDocumentCategory()
+    public Document.Category getCategory()
     {
         return (Document.Category)documentCategories.getSelectedItem();
     }    
     
-    public Document.Type getDocumentType()
+    public Document.Type getType()
     {
         return (Document.Type)documentTypes.getSelectedItem();
     }  
     
-    public LocalDate getDocumentPublishDate()
+    public LocalDate getReleaseDate()
     {
         return datePicker.getValue();
     }  
     
-    public String getDocumentLanguage()
+    public String getLanguage()
     {
         return jTextField4.getText().trim();
     }    
@@ -238,6 +234,8 @@ public class DocumentVisualPanel extends javax.swing.JPanel
 
         jPanel1.setPreferredSize(new java.awt.Dimension(234, 25));
         jPanel1.setLayout(new javax.swing.BoxLayout(jPanel1, javax.swing.BoxLayout.LINE_AXIS));
+        panel = new JFXPanel();
+        jPanel1.add(panel);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 10;
@@ -268,7 +266,7 @@ public class DocumentVisualPanel extends javax.swing.JPanel
     private void category(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_category
         // TODO add your handling code here:
         documentTypes.removeAllElements();
-        Document.Category category = getDocumentCategory();
+        Document.Category category = getCategory();
         if(category != null)
         {
             for(Document.Type type : Document.Type.values())

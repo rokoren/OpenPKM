@@ -10,8 +10,8 @@ import openpkm.base.DisplayNameProvider;
 import openpkm.base.FilterTagsProvider;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
-import openpkm.base.Link;
 import openpkm.base.Source;
+import openpkm.base.SourceFactory;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.SourceProviders;
 import openpkm.base.TagsProvider;
@@ -61,9 +61,9 @@ public class LinkSearchProvider implements SearchProvider
                             SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                             if(sourceProvider != null)
                             {
-                                Source source = sourceProvider.getSource();  
-                                if(source instanceof Link)
+                                if(sourceProvider.isDataGroup(SourceFactory.DataGroup.LINKS))
                                 {
+                                    Source source = sourceProvider.getSource(); 
                                     DisplayNameProvider provider = source.getLookup().lookup(DisplayNameProvider.class);
                                     if(provider != null)
                                     {                                         

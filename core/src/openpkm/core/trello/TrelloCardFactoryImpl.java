@@ -53,4 +53,9 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             LOG.info("Trello Card Link saved");            
         }
     }     
+
+    @Override
+    public DataGroup getDataGroup(TrelloCard source) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

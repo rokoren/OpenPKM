@@ -12,23 +12,19 @@ import java.util.Optional;
  *
  * @author Rok Koren
  */
-public interface Document extends TitleProviderExt, LanguageProviderExt
+public interface Document extends TitleProvider, LanguageProvider
 {
     String PROP_TITLE             = "document.title"; 
-    String PROP_PUBLISH_DATE      = "document.publish.date";  
+    String PROP_RELEASE_DATE      = "document.release.date";  
     String PROP_LANGUAGE          = "document.language";  
     String PROP_ORGANIZATION      = "document.organization"; 
     String PROP_DOCUMENT_NUMBER   = "document.number"; 
     String PROP_DOCUMENT_TYPE     = "document.type"; 
     
+    String getNumber(); 
+    Type getType();      
     String getOrganization();
-    void setOrganization(String organization);
-    LocalDate getPublishDate();
-    void setPublishDate(LocalDate date);    
-    String getDocumentNUmber(String number);
-    void setDocumentNumber(String number);    
-    Type getDocumentType();
-    void setDocumentType(Type type);    
+    LocalDate getReleaseDate();      
     
     public enum Category
     {

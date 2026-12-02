@@ -8,7 +8,6 @@ import com.google.api.client.util.DateTime;
 import com.google.api.services.youtube.YouTube;
 import com.google.api.services.youtube.model.VideoListResponse;
 import java.awt.Image;
-import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.math.BigInteger;
@@ -76,6 +75,12 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
     {
         return new YouTubeVideoImpl(props);
     }
+    
+    @Override
+    public DataGroup getDataGroup(YouTubeVideo video)
+    {
+        return DataGroup.VIDEOS;
+    }    
     
     @Override
     public YouTubeVideo getVideo(GooglePasswordProvider provider, String videoID)
@@ -292,16 +297,14 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
     
     private static class YouTubeVideoBase implements YouTubeVideo, IconProvider, VisibilityProvider, WorkflowProvider, MultiViewDescription
     {    
-        protected final Properties props; 
-        protected final PropertyChangeSupport propertyChangeSupport;       
+        protected final Properties props;       
         
         private Lookup lkp;  
         private State state;  
 
         public YouTubeVideoBase(Properties props)
         {
-            this.props = props;
-            propertyChangeSupport = new PropertyChangeSupport(this);         
+            this.props = props;        
         }
         
         @Override
@@ -324,8 +327,7 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         public void markModified()
         {
             State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;     
         } 
         
         @Override
@@ -338,15 +340,14 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         public void notifyDeleted()
         {
             State oldValue = state;
-            state = State.DELETED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.DELETED;      
         }        
         
         @Override
         public Properties getProperties()
         {
             return props;
-        }  
+        }                
         
         @Override
         public boolean merge(PropertiesProvider provider)

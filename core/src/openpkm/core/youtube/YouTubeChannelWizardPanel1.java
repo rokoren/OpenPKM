@@ -17,7 +17,10 @@ import java.security.GeneralSecurityException;
 import java.util.List;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
+import openpkm.base.FileTypeProvider;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeChannel;
 import openpkm.youtube.YouTubeService;
@@ -34,6 +37,10 @@ public class YouTubeChannelWizardPanel1 implements WizardDescriptor.ValidatingPa
 {
     private static final Logger LOG = Logger.getLogger(YouTubeChannelWizardPanel1.class.getName());
     
+    private final DefaultComboBoxModel<FileTypeProvider> fileTypes = new DefaultComboBoxModel<>();
+
+    private JComboBox<FileTypeProvider> comboBox;        
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
@@ -46,8 +53,13 @@ public class YouTubeChannelWizardPanel1 implements WizardDescriptor.ValidatingPa
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public YouTubeChannelVisualPanel1 getComponent() {
-        if (component == null) {
+    public YouTubeChannelVisualPanel1 getComponent() 
+    {
+        if (component == null) 
+        {
+            comboBox = new javax.swing.JComboBox<>();
+            comboBox.setModel(fileTypes); 
+            fileTypes.addAll(FileTypeProvider.getAll());              
             component = new YouTubeChannelVisualPanel1();
         }
         return component;
@@ -115,13 +127,17 @@ public class YouTubeChannelWizardPanel1 implements WizardDescriptor.ValidatingPa
     @Override
     public void readSettings(WizardDescriptor descriptor) 
     {
-        // use wiz.getProperty to retrieve previous panel state          
+        Object[] options = {comboBox};
+        descriptor.setAdditionalOptions(options);        
     }
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
         // use wiz.putProperty to remember current panel state
+        
+        FileTypeProvider fileType = (FileTypeProvider)fileTypes.getSelectedItem();
+        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, fileType);           
         
         String channelID = response.getItems().get(0).getId();
         String title = response.getItems().get(0).getSnippet().getTitle();

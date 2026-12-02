@@ -1,10 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
+import java.util.Arrays;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
+import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -15,6 +15,10 @@ import org.openide.util.HelpCtx;
  */
 public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor> 
 {
+    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilityModifiers = new DefaultComboBoxModel<>();  
+    
+    private JComboBox<VisibilityProvider.Modifier> comboBox;        
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
@@ -26,8 +30,13 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public DomainVisualPanel1 getComponent() {
-        if (component == null) {
+    public DomainVisualPanel1 getComponent() 
+    {
+        if (component == null) 
+        {
+            comboBox = new javax.swing.JComboBox<>();
+            comboBox.setModel(visibilityModifiers);                                
+            visibilityModifiers.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));              
             component = new DomainVisualPanel1();
         }
         return component;
@@ -71,12 +80,16 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     @Override
     public void readSettings(WizardDescriptor wiz) 
     {
-        // use wiz.getProperty to retrieve previous panel state
+        Object[] options = {comboBox};
+        wiz.setAdditionalOptions(options);  
     }
 
     @Override
     public void storeSettings(WizardDescriptor wiz) 
     {
+        VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
+        wiz.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier);           
+        
         // use wiz.putProperty to remember current panel state
         String name = getComponent().getDomainName();
         String tag = getComponent().getDomainTag();

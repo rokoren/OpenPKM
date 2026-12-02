@@ -58,18 +58,17 @@ public class TrelloLabelFactoryImpl implements TrelloLabelFactory
         return new TrelloLabelImpl(props);
     }    
     
-    private static final class TrelloLabelImpl implements TrelloLabel
+    private static final class TrelloLabelImpl extends PropertyChangeSupport implements TrelloLabel
     {        
         private final Properties props;
-        private final PropertyChangeSupport propertyChangeSupport; 
         
         private Lookup lkp;  
         private State state; 
         
         public TrelloLabelImpl(Properties props)
         {
+            super(props);
             this.props = props;
-            propertyChangeSupport = new PropertyChangeSupport(this);
         }
         
 // TODO TrelloLabel
@@ -96,7 +95,7 @@ public class TrelloLabelFactoryImpl implements TrelloLabelFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LABEL_NAME, oldValue, name);
+                firePropertyChange(PROP_LABEL_NAME, oldValue, name);
             }
             else
             {
@@ -105,18 +104,18 @@ public class TrelloLabelFactoryImpl implements TrelloLabelFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LABEL_NAME, oldValue, name);                
+                firePropertyChange(PROP_LABEL_NAME, oldValue, name);                
             }            
         }
         
         public void addLabelNameListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_LABEL_NAME, listener);
+            addPropertyChangeListener(PROP_LABEL_NAME, listener);
         }
         
         public void removeLabelNameListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.removePropertyChangeListener(PROP_LABEL_NAME, listener);
+            removePropertyChangeListener(PROP_LABEL_NAME, listener);
         }                  
         
         @Override
@@ -135,7 +134,7 @@ public class TrelloLabelFactoryImpl implements TrelloLabelFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LABEL_COLOR, oldValue, color);
+                firePropertyChange(PROP_LABEL_COLOR, oldValue, color);
             }
             else
             {
@@ -144,18 +143,18 @@ public class TrelloLabelFactoryImpl implements TrelloLabelFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LABEL_COLOR, oldValue, color);                
+                firePropertyChange(PROP_LABEL_COLOR, oldValue, color);                
             }            
         }
         
         public void addLabelColorListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_LABEL_COLOR, listener);
+            addPropertyChangeListener(PROP_LABEL_COLOR, listener);
         }
         
         public void removeLabelColorListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.removePropertyChangeListener(PROP_LABEL_COLOR, listener);
+            removePropertyChangeListener(PROP_LABEL_COLOR, listener);
         }         
         
 // TODO PropertiesProvider        
@@ -187,8 +186,7 @@ public class TrelloLabelFactoryImpl implements TrelloLabelFactory
         public void markModified()
         {
             State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;     
         }   
 
         @Override

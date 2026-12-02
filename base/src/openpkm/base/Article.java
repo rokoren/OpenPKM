@@ -4,11 +4,13 @@
  */
 package openpkm.base;
 
+import java.time.LocalDate;
+
 /**
  *
  * @author Rok Koren
  */
-public interface Article extends TitleProviderExt, LanguageProviderExt
+public interface Article
 {     
     String PROP_TITLE        = "article.title"; 
     String PROP_AUTHOR       = "article.author";  
@@ -17,5 +19,9 @@ public interface Article extends TitleProviderExt, LanguageProviderExt
     String PROP_LANGUAGE     = "article.language";   
     
     String getAuthor(); 
-    void setAuthor(String author);    
+    void setAuthor(String author);   
+    String getPublisher();
+    void setPublisher(String publisher);
+    LocalDate getPublishDate();
+    void setPublishDate(LocalDate date);    
 }

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package openpkm.utils;
 
 import java.awt.EventQueue;
@@ -13,7 +9,6 @@ import java.util.StringJoiner;
 import java.util.TreeSet;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
-import openpkm.utils.GoalNode;
 import org.openide.explorer.ExplorerManager;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;

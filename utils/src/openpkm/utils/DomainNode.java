@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
 import java.awt.Component;
@@ -38,7 +34,7 @@ import org.openide.util.lookup.ProxyLookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class DomainNode extends AbstractNode
 {
@@ -204,8 +200,7 @@ public class DomainNode extends AbstractNode
         public void actionPerformed(ActionEvent evt) 
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-            panels.add(new DomainWizardPanel1());
-            panels.add(new VisibilityWizardPanel());            
+            panels.add(new DomainWizardPanel1());          
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
                 Component c = panels.get(i).getComponent();

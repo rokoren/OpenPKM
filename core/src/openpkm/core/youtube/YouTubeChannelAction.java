@@ -27,7 +27,6 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.utils.DomainWizardPanel;
-import openpkm.utils.FileTypeWizardPanel;
 import openpkm.youtube.YouTubeChannel;
 import openpkm.youtube.YouTubeChannelProvider;
 import org.openide.DialogDisplayer;
@@ -71,7 +70,6 @@ public class YouTubeChannelAction implements ActionListener
     {                     
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
         panels.add(new YouTubeChannelWizardPanel1());
-        panels.add(new FileTypeWizardPanel());
         panels.add(new DomainWizardPanel());        
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
@@ -96,7 +94,7 @@ public class YouTubeChannelAction implements ActionListener
         wiz.putProperty("provider", provider.getProvider());
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
-            LocalDateTime now = LocalDateTime.now();            
+            LocalDateTime now = LocalDateTime.now();
             
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
             

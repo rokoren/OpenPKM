@@ -53,21 +53,20 @@ public class TrelloListFactoryImpl implements TrelloListFactory
         return new TrelloListImpl(props);
     } 
     
-    private static final class TrelloListImpl implements TrelloList, IconProvider
+    private static final class TrelloListImpl extends PropertyChangeSupport implements TrelloList, IconProvider
     { 
         @StaticResource()
         private static final String ICON = "openpkm/core/resources/application_view_list.png";  
         
         private final Properties props; 
-        private final PropertyChangeSupport propertyChangeSupport; 
 
         private Lookup lkp; 
         private State state;          
         
         public TrelloListImpl(Properties props)
         {
+            super(props);
             this.props = props;  
-            propertyChangeSupport = new PropertyChangeSupport(this); 
         }     
 
 // TODO TrelloList        
@@ -100,7 +99,7 @@ public class TrelloListFactoryImpl implements TrelloListFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LIST_NAME, oldValue, name);
+                firePropertyChange(PROP_LIST_NAME, oldValue, name);
             }
             else
             {
@@ -109,18 +108,18 @@ public class TrelloListFactoryImpl implements TrelloListFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LIST_NAME, oldValue, name);                
+                firePropertyChange(PROP_LIST_NAME, oldValue, name);                
             }            
         }
         
         public void addListNameListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_LIST_NAME, listener);
+            addPropertyChangeListener(PROP_LIST_NAME, listener);
         }
         
         public void removeListNameListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.removePropertyChangeListener(PROP_LIST_NAME, listener);
+            removePropertyChangeListener(PROP_LIST_NAME, listener);
         }          
 
         @Override
@@ -170,8 +169,7 @@ public class TrelloListFactoryImpl implements TrelloListFactory
         public void markModified()
         {
             State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;     
         }   
 
         @Override

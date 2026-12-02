@@ -21,9 +21,8 @@ import java.math.BigInteger;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.security.GeneralSecurityException;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -40,16 +39,16 @@ import javax.swing.event.ChangeListener;
 import openpkm.base.ActionProvider;
 import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
-import openpkm.base.Channel;
 import openpkm.base.CloseSupport;
+import openpkm.base.DisplayNameProvider;
+import openpkm.base.DisplayNameProvider.TextFormat;
 import openpkm.base.DomainsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.OpenSupport;
 import openpkm.base.PropertiesProvider;
-import openpkm.utils.DisplayNameProviderImpl;
+import openpkm.base.ShortDescriptionProvider;
 import openpkm.utils.NumberIcon;
-import openpkm.utils.ShortDescriptionProviderImpl;
 import openpkm.utils.Utils;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeCefClientProvider;
@@ -82,6 +81,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
     {
         return new YouTubeChannelImpl(props);
     }
+    
+    @Override
+    public DataGroup getDataGroup(YouTubeChannel channel)
+    {
+        return DataGroup.CHANNELS;
+    }    
 
     @Override
     public YouTubeChannel getChannel(GooglePasswordProvider provider, String channelID) throws GeneralSecurityException, IOException
@@ -151,18 +156,17 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         LOG.info("YouTube Channel saved");
     }
     
-    private static final class YouTubeChannelImpl implements YouTubeChannel, Channel, DomainsProvider, MultiViewDescription, ActionProvider<YouTubeChannelProvider>
+    private static final class YouTubeChannelImpl extends PropertyChangeSupport implements YouTubeChannel, DisplayNameProvider, ShortDescriptionProvider, DomainsProvider, MultiViewDescription, ActionProvider<YouTubeChannelProvider>
     {
-        private final Properties props; 
-        private final PropertyChangeSupport propertyChangeSupport;        
+        private final Properties props;        
         
         private Lookup lkp;  
         private State state;
 
         public YouTubeChannelImpl(Properties props)
         {
-            this.props = props;
-            propertyChangeSupport = new PropertyChangeSupport(this);            
+            super(props);            
+            this.props = props;          
         } 
         
     // TODO Source
@@ -172,17 +176,23 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         {
             return props.getProperty(PROP_APP_ID);
         } 
+        
+        @Override
+        public LocalDateTime getTimeCreated() 
+        {
+            String created = props.getProperty(PROP_TIME_CREATED);
+            if(created != null)
+            {
+                return LocalDateTime.parse(created, DateTimeFormatter.ISO_DATE_TIME);
+            }
+            // return Instant.ofEpochMilli(getPublishedAt().getValue()).atZone(ZoneId.systemDefault()).toLocalDateTime();
+            return null;
+        }         
 
         @Override
         public String getSourceID()
         {
             return getChannelID();
-        } 
-        
-        @Override
-        public LocalDateTime getTimeCreated() 
-        {
-            return Instant.ofEpochMilli(getPublishedAt().getValue()).atZone(ZoneId.systemDefault()).toLocalDateTime();
         }           
 
         @Override
@@ -190,7 +200,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         {
             if (lkp == null) 
             {
-                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl(), new BulletIconProviderImpl());              
+                lkp = Lookups.fixed(this, new IconProviderImpl(), new BulletIconProviderImpl());              
             }
             return lkp;
         }  
@@ -207,8 +217,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         public void markModified()
         {
             State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;       
         }   
 
         @Override
@@ -221,8 +230,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         public void notifyDeleted()
         {
             State oldValue = state;
-            state = State.DELETED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.DELETED;      
         }                 
         
     // TODO TitleProvider  
@@ -231,34 +239,17 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         public String getTitle() 
         {
             return props.getProperty(PROP_TITLE);
-        }
-
+        }  
+        
         @Override
-        public void setTitle(String title) 
+        public String getDisplayName(TextFormat format) 
         {
-            if(title == null)
+            if(format == TextFormat.PLAIN)
             {
-                Object oldValue = props.remove(PROP_TITLE);
-                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
+                return getTitle();
             }
-            else        
-            {
-                Object oldValue = props.setProperty(PROP_TITLE, title);  
-                propertyChangeSupport.firePropertyChange(PROP_TITLE, oldValue, title);
-            } 
-        } 
-
-        @Override
-        public void addTitleListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
-        }
-
-        @Override
-        public void removeTitleListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
-        }   
+            return null;        
+        }           
 
     // TODO DescriptionProvider  
 
@@ -266,34 +257,13 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         public String getDescription() 
         {
             return props.getProperty(PROP_DESCRIPTION);
+        }  
+        
+        @Override
+        public String getShortDescription()
+        {
+            return getDescription();
         }
-
-        @Override
-        public void setDescription(String desc) 
-        {
-            if(desc == null)
-            {
-                Object oldValue = props.remove(PROP_DESCRIPTION);
-                propertyChangeSupport.firePropertyChange(PROP_DESCRIPTION, oldValue, desc);
-            }
-            else        
-            {
-                Object oldValue = props.setProperty(PROP_DESCRIPTION, desc);  
-                propertyChangeSupport.firePropertyChange(PROP_DESCRIPTION, oldValue, desc);
-            }   
-        } 
-
-        @Override
-        public void addDescriptionListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(PROP_DESCRIPTION, listener);
-        }
-
-        @Override
-        public void removeDescriptionListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(PROP_DESCRIPTION, listener);
-        }      
 
     // TODO PropertiesProvider
 
@@ -301,7 +271,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         public Properties getProperties()
         {
             return props;
-        } 
+        }                
 
         @Override
         public boolean merge(PropertiesProvider provider)
@@ -334,12 +304,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(thumbnail == null)
             {
                 Object oldValue = props.remove(PROP_THUMBNAIL);
-                propertyChangeSupport.firePropertyChange(PROP_THUMBNAIL, oldValue, thumbnail);
+                firePropertyChange(PROP_THUMBNAIL, oldValue, thumbnail);
             }
             else        
             {
                 Object oldValue = props.setProperty(PROP_THUMBNAIL, thumbnail);  
-                propertyChangeSupport.firePropertyChange(PROP_THUMBNAIL, oldValue, thumbnail);
+                firePropertyChange(PROP_THUMBNAIL, oldValue, thumbnail);
             } 
         }
 
@@ -364,7 +334,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = new DateTime(oldValue.toString());
                 }            
-                propertyChangeSupport.firePropertyChange(PROP_PUBLISHED_AT, oldValue, time);            
+                firePropertyChange(PROP_PUBLISHED_AT, oldValue, time);            
             }
             else
             {
@@ -373,7 +343,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = new DateTime(oldValue.toString());
                 }
-                propertyChangeSupport.firePropertyChange(PROP_PUBLISHED_AT, oldValue, time);
+                firePropertyChange(PROP_PUBLISHED_AT, oldValue, time);
             }
         } 
 
@@ -389,12 +359,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(url == null)
             {
                 Object oldValue = props.remove(PROP_CUSTOM_URL);
-                propertyChangeSupport.firePropertyChange(PROP_CUSTOM_URL, oldValue, url);
+                firePropertyChange(PROP_CUSTOM_URL, oldValue, url);
             }
             else        
             {
                 Object oldValue = props.setProperty(PROP_CUSTOM_URL, url);  
-                propertyChangeSupport.firePropertyChange(PROP_CUSTOM_URL, oldValue, url);
+                firePropertyChange(PROP_CUSTOM_URL, oldValue, url);
             } 
         } 
 
@@ -410,12 +380,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(country == null)
             {
                 Object oldValue = props.remove(PROP_COUNTRY);
-                propertyChangeSupport.firePropertyChange(PROP_COUNTRY, oldValue, country);
+                firePropertyChange(PROP_COUNTRY, oldValue, country);
             }
             else        
             {
                 Object oldValue = props.setProperty(PROP_COUNTRY, country);  
-                propertyChangeSupport.firePropertyChange(PROP_COUNTRY, oldValue, country);
+                firePropertyChange(PROP_COUNTRY, oldValue, country);
             } 
         }  
 
@@ -431,12 +401,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(localizedTitle == null)
             {
                 Object oldValue = props.remove(PROP_LOCALIZED_TITLE);
-                propertyChangeSupport.firePropertyChange(PROP_LOCALIZED_TITLE, oldValue, localizedTitle);
+                firePropertyChange(PROP_LOCALIZED_TITLE, oldValue, localizedTitle);
             }
             else        
             {
                 Object oldValue = props.setProperty(PROP_LOCALIZED_TITLE, localizedTitle);  
-                propertyChangeSupport.firePropertyChange(PROP_LOCALIZED_TITLE, oldValue, localizedTitle);
+                firePropertyChange(PROP_LOCALIZED_TITLE, oldValue, localizedTitle);
             } 
         } 
 
@@ -452,12 +422,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(localizedDescription == null)
             {
                 Object oldValue = props.remove(PROP_LOCALIZED_DESCRIPTION);
-                propertyChangeSupport.firePropertyChange(PROP_LOCALIZED_DESCRIPTION, oldValue, localizedDescription);
+                firePropertyChange(PROP_LOCALIZED_DESCRIPTION, oldValue, localizedDescription);
             }
             else        
             {
                 Object oldValue = props.setProperty(PROP_LOCALIZED_DESCRIPTION, localizedDescription);  
-                propertyChangeSupport.firePropertyChange(PROP_LOCALIZED_DESCRIPTION, oldValue, localizedDescription);
+                firePropertyChange(PROP_LOCALIZED_DESCRIPTION, oldValue, localizedDescription);
             } 
         } 
 
@@ -478,7 +448,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(viewCount == null)
             {
                 Object oldValue = props.remove(PROP_VIDEO_COUNT);
-                propertyChangeSupport.firePropertyChange(PROP_VIDEO_COUNT, oldValue, viewCount);            
+                firePropertyChange(PROP_VIDEO_COUNT, oldValue, viewCount);            
             }
             else
             {
@@ -487,7 +457,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Long.getLong(oldValue.toString());
                 }
-                propertyChangeSupport.firePropertyChange(PROP_VIDEO_COUNT, oldValue, viewCount);
+                firePropertyChange(PROP_VIDEO_COUNT, oldValue, viewCount);
             }
         }  
 
@@ -508,7 +478,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(subscriberCount == null)
             {
                 Object oldValue = props.remove(PROP_SUBSCRIBER_COUNT);
-                propertyChangeSupport.firePropertyChange(PROP_SUBSCRIBER_COUNT, oldValue, subscriberCount);            
+                firePropertyChange(PROP_SUBSCRIBER_COUNT, oldValue, subscriberCount);            
             }
             else
             {
@@ -517,7 +487,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Long.getLong(oldValue.toString());
                 }            
-                propertyChangeSupport.firePropertyChange(PROP_SUBSCRIBER_COUNT, oldValue, subscriberCount);
+                firePropertyChange(PROP_SUBSCRIBER_COUNT, oldValue, subscriberCount);
             }
         }  
 
@@ -542,7 +512,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Long.getLong(oldValue.toString());
                 }             
-                propertyChangeSupport.firePropertyChange(PROP_VIDEO_COUNT, oldValue, videoCount);            
+                firePropertyChange(PROP_VIDEO_COUNT, oldValue, videoCount);            
             }
             else
             {
@@ -551,7 +521,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Long.getLong(oldValue.toString());
                 }              
-                propertyChangeSupport.firePropertyChange(PROP_VIDEO_COUNT, oldValue, videoCount);
+                firePropertyChange(PROP_VIDEO_COUNT, oldValue, videoCount);
             }
         }  
         
@@ -576,7 +546,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Integer.parseInt(oldValue.toString());
                 }             
-                propertyChangeSupport.firePropertyChange(PROP_VIDEO_COUNT_NEW, oldValue, videoCount);            
+                firePropertyChange(PROP_VIDEO_COUNT_NEW, oldValue, videoCount);            
             }
             else
             {
@@ -585,7 +555,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Integer.parseInt(oldValue.toString());
                 }              
-                propertyChangeSupport.firePropertyChange(PROP_VIDEO_COUNT_NEW, oldValue, videoCount);
+                firePropertyChange(PROP_VIDEO_COUNT_NEW, oldValue, videoCount);
             }
         }  
 
@@ -621,7 +591,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(commentCount == null)
             {
                 Object oldValue = props.remove(PROP_COMMENT_COUNT);
-                propertyChangeSupport.firePropertyChange(PROP_COMMENT_COUNT, oldValue, commentCount);            
+                firePropertyChange(PROP_COMMENT_COUNT, oldValue, commentCount);            
             }
             else
             {
@@ -630,7 +600,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = Long.getLong(oldValue.toString());
                 }             
-                propertyChangeSupport.firePropertyChange(PROP_COMMENT_COUNT, oldValue, commentCount);
+                firePropertyChange(PROP_COMMENT_COUNT, oldValue, commentCount);
             }
         }  
 
@@ -651,7 +621,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(topicCategories == null)
             {
                 Object oldValue = props.remove(PROP_TOPIC_CATEGORIES);
-                propertyChangeSupport.firePropertyChange(PROP_TOPIC_CATEGORIES, oldValue, topicCategories);            
+                firePropertyChange(PROP_TOPIC_CATEGORIES, oldValue, topicCategories);            
             }
             else
             {
@@ -665,7 +635,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = List.of(oldValue.toString().split(","));
                 }             
-                propertyChangeSupport.firePropertyChange(PROP_TOPIC_CATEGORIES, oldValue, topicCategories);
+                firePropertyChange(PROP_TOPIC_CATEGORIES, oldValue, topicCategories);
             }        
         }
 
@@ -681,12 +651,12 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             if(privacyStatus == null)
             {
                 Object oldValue = props.remove(PROP_PRIVACY_STATUS);
-                propertyChangeSupport.firePropertyChange(PROP_PRIVACY_STATUS, oldValue, privacyStatus);
+                firePropertyChange(PROP_PRIVACY_STATUS, oldValue, privacyStatus);
             }
             else        
             {
                 Object oldValue = props.setProperty(PROP_PRIVACY_STATUS, privacyStatus);  
-                propertyChangeSupport.firePropertyChange(PROP_PRIVACY_STATUS, oldValue, privacyStatus);
+                firePropertyChange(PROP_PRIVACY_STATUS, oldValue, privacyStatus);
             } 
         }  
         
@@ -711,7 +681,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = new DateTime(oldValue.toString());
                 }            
-                propertyChangeSupport.firePropertyChange(PROP_LAST_UPLOAD_TIME, oldValue, time);            
+                firePropertyChange(PROP_LAST_UPLOAD_TIME, oldValue, time);            
             }
             else
             {
@@ -720,7 +690,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
                 {
                     oldValue = new DateTime(oldValue.toString());
                 }
-                propertyChangeSupport.firePropertyChange(PROP_LAST_UPLOAD_TIME, oldValue, time);            
+                firePropertyChange(PROP_LAST_UPLOAD_TIME, oldValue, time);            
             }
         }  
         
@@ -858,7 +828,7 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
             public BulletIconProviderImpl()
             {
                 changeSupport = new ChangeSupport(this); 
-                propertyChangeSupport.addPropertyChangeListener(PROP_VIDEO_COUNT_NEW, this);
+                addPropertyChangeListener(PROP_VIDEO_COUNT_NEW, this);
             }              
 
             @Override

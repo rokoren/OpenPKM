@@ -65,28 +65,7 @@ import org.openide.windows.TopComponent;
 @ServiceProvider(service=RaindropFactory.class)
 public class RaindropFactoryImpl implements RaindropFactory
 {
-    private static final Logger LOG = Logger.getLogger(RaindropFactory.class.getName());              
-    
-    private static final String PROP_RAINDROP_ID            = "raindrop.id";
-    private static final String PROP_RAINDROP_TYPE          = "raindrop.type";
-    private static final String PROP_RAINDROP_TITLE         = "raindrop.title";
-    private static final String PROP_RAINDROP_USER_ID       = "raindrop.user.id";
-    private static final String PROP_RAINDROP_CREATOR_ID    = "raindrop.creator.id";
-    private static final String PROP_RAINDROP_COLLECTION_ID = "raindrop.collection.id";    
-    private static final String PROP_RAINDROP_LINK          = "raindrop.link";
-    private static final String PROP_RAINDROP_EXCERPT       = "raindrop.excerpt";
-    private static final String PROP_RAINDROP_NOTE          = "raindrop.note";
-    private static final String PROP_RAINDROP_COVER         = "raindrop.cover";
-    private static final String PROP_RAINDROP_IMPORTANT     = "raindrop.important";
-    private static final String PROP_RAINDROP_REMOVED       = "raindrop.removed";
-    private static final String PROP_RAINDROP_REMINDER      = "raindrop.reminder";
-    private static final String PROP_RAINDROP_CREATED       = "raindrop.created";
-    private static final String PROP_RAINDROP_LAST_UPDATE   = "raindrop.last.update";
-    private static final String PROP_RAINDROP_HIGHLIGHTS    = "raindrop.highlights";
-    private static final String PROP_RAINDROP_DOMAIN        = "raindrop.domain";
-    private static final String PROP_RAINDROP_FILE_NAME     = "raindrop.file.name";
-    private static final String PROP_RAINDROP_FILE_SIZE     = "raindrop.file.size";
-    private static final String PROP_RAINDROP_FILE_TYPE     = "raindrop.file.type"; 
+    private static final Logger LOG = Logger.getLogger(RaindropFactory.class.getName());                  
     
     private static final String CATEGORY_LINK    = "Link-Category-Name";
     private static final String CATEGORY_ARTICLE = "Article-Category-Name";
@@ -218,36 +197,36 @@ public class RaindropFactoryImpl implements RaindropFactory
         }             
 
         Properties props = new Properties();
-        props.setProperty(PROP_RAINDROP_ID, raindropID + "");
-        props.setProperty(PROP_RAINDROP_TYPE, type);         
-        props.setProperty(PROP_RAINDROP_USER_ID, account.getUser().getUserID() + "");
-        props.setProperty(PROP_RAINDROP_CREATOR_ID, creator.getUserID() + "");
-        props.setProperty(PROP_RAINDROP_COLLECTION_ID, collection.getCollectionID() + "");
-        props.setProperty(PROP_RAINDROP_LINK, link);
-        props.setProperty(PROP_RAINDROP_TITLE, title);
-        props.setProperty(PROP_RAINDROP_REMOVED, Boolean.toString(removed));
-        props.setProperty(PROP_RAINDROP_EXCERPT, excerpt);
-        props.setProperty(PROP_RAINDROP_COVER, cover); 
-        props.setProperty(PROP_RAINDROP_NOTE, note); 
+        props.setProperty(Raindrop.PROP_ID, raindropID + "");
+        props.setProperty(Raindrop.PROP_TYPE, type);         
+        props.setProperty(Raindrop.PROP_USER_ID, account.getUser().getUserID() + "");
+        props.setProperty(Raindrop.PROP_CREATOR_ID, creator.getUserID() + "");
+        props.setProperty(Raindrop.PROP_COLLECTION_ID, collection.getCollectionID() + "");
+        props.setProperty(Raindrop.PROP_LINK, link);
+        props.setProperty(Raindrop.PROP_TITLE, title);
+        props.setProperty(Raindrop.PROP_REMOVED, Boolean.toString(removed));
+        props.setProperty(Raindrop.PROP_EXCERPT, excerpt);
+        props.setProperty(Raindrop.PROP_COVER, cover); 
+        props.setProperty(Raindrop.PROP_NOTE, note); 
         if(!tags.isEmpty())
         {
             props.setProperty(TagsProvider.PROP_TAGS, String.join(",", tags));                        
         }
         if(important != null)
         {
-            props.setProperty(PROP_RAINDROP_IMPORTANT, important.toString());                    
+            props.setProperty(Raindrop.PROP_IMPORTANT, important.toString());                    
         }
         if(reminder != null)
         {
-            props.setProperty(PROP_RAINDROP_REMINDER, reminder);                        
+            props.setProperty(Raindrop.PROP_REMINDER, reminder);                        
         }
-        props.setProperty(PROP_RAINDROP_CREATED, created);                  
-        props.setProperty(PROP_RAINDROP_LAST_UPDATE, lastUpdate);
+        props.setProperty(Raindrop.PROP_CREATED, created);                  
+        props.setProperty(Raindrop.PROP_LAST_UPDATE, lastUpdate);
         if(!highlights.isEmpty())
         {
-            props.setProperty(PROP_RAINDROP_HIGHLIGHTS, String.join(",", highlights));                    
+            props.setProperty(Raindrop.PROP_HIGHLIGHTS, String.join(",", highlights));                    
         }
-        props.setProperty(PROP_RAINDROP_DOMAIN, domain); 
+        props.setProperty(Raindrop.PROP_DOMAIN, domain); 
 
         if(type.equals(Raindrop.TYPE_DOCUMENT))
         {
@@ -256,28 +235,27 @@ public class RaindropFactoryImpl implements RaindropFactory
             long fileSize = file.getLong("size");
             String fileType = file.getString("type");                   
 
-            props.setProperty(PROP_RAINDROP_FILE_NAME, fileName);
-            props.setProperty(PROP_RAINDROP_FILE_SIZE, fileSize + "");
-            props.setProperty(PROP_RAINDROP_FILE_TYPE, fileType); 
+            props.setProperty(Raindrop.PROP_FILE_NAME, fileName);
+            props.setProperty(Raindrop.PROP_FILE_SIZE, fileSize + "");
+            props.setProperty(Raindrop.PROP_FILE_TYPE, fileType); 
         }
 
         return props;
     }  
 
-    private static class RaindropImpl implements Raindrop, LinkProvider, IconProvider, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription
+    private static class RaindropImpl extends PropertyChangeSupport implements Raindrop, LinkProvider, IconProvider, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription
     {   
         private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX");     
 
         protected final Properties props;    
-        protected final PropertyChangeSupport propertyChangeSupport;
 
         protected Lookup lkp; 
         protected State state;    
 
         public RaindropImpl(Properties props) 
         {
+            super(props);
             this.props = props;
-            propertyChangeSupport = new PropertyChangeSupport(this);
         }
     
         @Override
@@ -288,19 +266,7 @@ public class RaindropFactoryImpl implements RaindropFactory
                 lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new BulletIconProviderImpl());              
             }
             return lkp;
-        }  
-
-        @Override
-        public void addListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(listener);
-        }
-        
-        @Override
-        public void removeListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.removePropertyChangeListener(listener);
-        }        
+        }         
 
         @Override
         public boolean isModified() 
@@ -311,9 +277,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public void markModified()
         {
-            State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;    
         }   
 
         @Override
@@ -325,9 +289,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public void notifyDeleted()
         {
-            State oldValue = state;
-            state = State.DELETED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.DELETED;       
         } 
     
         @Override
@@ -355,23 +317,23 @@ public class RaindropFactoryImpl implements RaindropFactory
                 {
                     oldValue = oldValue.toString();
                 }
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_TYPE, oldValue, workflow);                
+                firePropertyChange(Raindrop.PROP_TYPE, oldValue, workflow);                
             }
             else
             {
-                Object oldValue = props.setProperty(PROP_RAINDROP_TYPE, workflow.toString());
+                Object oldValue = props.setProperty(Raindrop.PROP_TYPE, workflow.toString());
                 if(oldValue != null)
                 {
                     oldValue = oldValue.toString();
                 }                
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_TYPE, oldValue, workflow.toString());                
+                firePropertyChange(Raindrop.PROP_TYPE, oldValue, workflow.toString());                
             }                      
         }    
     
         @Override
         public String getSourceID()
         {
-            return props.getProperty(PROP_RAINDROP_ID);
+            return props.getProperty(Raindrop.PROP_ID);
         }
     
         @Override
@@ -383,7 +345,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public LocalDateTime getTimeCreated() 
         {
-            String created = props.getProperty(PROP_RAINDROP_CREATED);
+            String created = props.getProperty(Raindrop.PROP_CREATED);
             if(created != null)
             {
                 return LocalDateTime.parse(created, FORMATTER);
@@ -411,7 +373,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public RaindropUser getUser() 
         {
-            String userID = props.getProperty(PROP_RAINDROP_USER_ID);
+            String userID = props.getProperty(Raindrop.PROP_USER_ID);
             if(userID != null)
             {
                 RaindropAccount account = RaindropService.getDefault().getAccount(Integer.parseInt(userID));   
@@ -423,7 +385,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public RaindropUser getCreator() 
         {
-            String creatorID = props.getProperty(PROP_RAINDROP_CREATOR_ID);
+            String creatorID = props.getProperty(Raindrop.PROP_CREATOR_ID);
             if(creatorID != null)
             {
                 RaindropAccount account = RaindropService.getDefault().getAccount(Integer.parseInt(creatorID));   
@@ -435,8 +397,8 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public RaindropCollection getCollection() 
         {
-            String userID = props.getProperty(PROP_RAINDROP_USER_ID);        
-            String collectionID = props.getProperty(PROP_RAINDROP_COLLECTION_ID);
+            String userID = props.getProperty(Raindrop.PROP_USER_ID);        
+            String collectionID = props.getProperty(Raindrop.PROP_COLLECTION_ID);
             if(userID != null && collectionID != null)
             {
                 RaindropAccount account = RaindropService.getDefault().getAccount(Integer.parseInt(userID)); 
@@ -457,18 +419,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(collection == null)
             {
-                props.remove(PROP_RAINDROP_COLLECTION_ID);
+                props.remove(Raindrop.PROP_COLLECTION_ID);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_COLLECTION_ID, collection.getCollectionID() + "");
+                props.setProperty(Raindrop.PROP_COLLECTION_ID, collection.getCollectionID() + "");
             }
         }
 
         @Override
         public String getLink() 
         {
-            return props.getProperty(PROP_RAINDROP_LINK);
+            return props.getProperty(Raindrop.PROP_LINK);
         }
 
         @Override
@@ -476,18 +438,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(link == null)
             {
-                props.remove(PROP_RAINDROP_LINK);
+                props.remove(Raindrop.PROP_LINK);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_LINK, link);
+                props.setProperty(Raindrop.PROP_LINK, link);
             }
         }
         
         @Override
         public String getType()
         {
-            return props.getProperty(PROP_RAINDROP_TYPE);
+            return props.getProperty(Raindrop.PROP_TYPE);
         }
         
         @Override
@@ -495,20 +457,20 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(type == null)
             {
-                Object oldValue = props.remove(PROP_RAINDROP_TYPE);
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_TYPE, oldValue, type);                
+                Object oldValue = props.remove(Raindrop.PROP_TYPE);
+                firePropertyChange(Raindrop.PROP_TYPE, oldValue, type);                
             }
             else
             {
-                Object oldValue = props.setProperty(PROP_RAINDROP_TYPE, type);
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_TYPE, oldValue, type);                
+                Object oldValue = props.setProperty(Raindrop.PROP_TYPE, type);
+                firePropertyChange(Raindrop.PROP_TYPE, oldValue, type);                
             }
         }
 
         @Override
         public String getTitle()
         {
-            return props.getProperty(PROP_RAINDROP_TITLE);
+            return props.getProperty(Raindrop.PROP_TITLE);
         }
 
         @Override
@@ -516,32 +478,32 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(title == null)
             {
-                Object oldValue = props.remove(PROP_RAINDROP_TITLE);
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_TITLE, oldValue, title);
+                Object oldValue = props.remove(Raindrop.PROP_TITLE);
+                firePropertyChange(Raindrop.PROP_TITLE, oldValue, title);
             }
             else
             {
-                Object oldValue = props.setProperty(PROP_RAINDROP_TITLE, title);
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_TITLE, oldValue, title);
+                Object oldValue = props.setProperty(Raindrop.PROP_TITLE, title);
+                firePropertyChange(Raindrop.PROP_TITLE, oldValue, title);
             }
         }  
     
         @Override
         public void addTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_RAINDROP_TITLE, listener);
+            addPropertyChangeListener(Raindrop.PROP_TITLE, listener);
         }
 
         @Override
         public void removeTitleListener(PropertyChangeListener listener)
         {
-            propertyChangeSupport.addPropertyChangeListener(PROP_RAINDROP_TITLE, listener);
+            addPropertyChangeListener(Raindrop.PROP_TITLE, listener);
         }  
 
         @Override
         public String getExcerpt() 
         {
-            return props.getProperty(PROP_RAINDROP_EXCERPT);
+            return props.getProperty(Raindrop.PROP_EXCERPT);
         }
 
         @Override
@@ -549,18 +511,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(excerpt == null)
             {
-                props.remove(PROP_RAINDROP_EXCERPT);
+                props.remove(Raindrop.PROP_EXCERPT);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_EXCERPT, excerpt);
+                props.setProperty(Raindrop.PROP_EXCERPT, excerpt);
             }
         }
 
         @Override
         public String getNote() 
         {
-            return props.getProperty(PROP_RAINDROP_NOTE);
+            return props.getProperty(Raindrop.PROP_NOTE);
         }
 
         @Override
@@ -568,18 +530,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(note == null)
             {
-                props.remove(PROP_RAINDROP_NOTE);
+                props.remove(Raindrop.PROP_NOTE);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_NOTE, note);
+                props.setProperty(Raindrop.PROP_NOTE, note);
             }
         }
 
         @Override
         public String getCover() 
         {
-            return props.getProperty(PROP_RAINDROP_COVER);
+            return props.getProperty(Raindrop.PROP_COVER);
         }
 
         @Override
@@ -587,11 +549,11 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(cover == null)
             {
-                props.remove(PROP_RAINDROP_COVER);
+                props.remove(Raindrop.PROP_COVER);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_COVER, cover);
+                props.setProperty(Raindrop.PROP_COVER, cover);
             }
         }
 
@@ -642,7 +604,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public boolean isImportant() 
         {
-            String important = props.getProperty(PROP_RAINDROP_IMPORTANT);
+            String important = props.getProperty(Raindrop.PROP_IMPORTANT);
             if(important != null)
             {
                 return Boolean.parseBoolean(important);
@@ -653,18 +615,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public void setImportant(boolean important) 
         {
-            Object oldValue = props.setProperty(PROP_RAINDROP_IMPORTANT, Boolean.toString(important));
+            Object oldValue = props.setProperty(Raindrop.PROP_IMPORTANT, Boolean.toString(important));
             if(oldValue != null)
             {
                 oldValue = Boolean.parseBoolean(oldValue.toString());
             }
-            propertyChangeSupport.firePropertyChange(PROP_RAINDROP_IMPORTANT, oldValue, important);
+            firePropertyChange(Raindrop.PROP_IMPORTANT, oldValue, important);
         }
 
         @Override
         public LocalDateTime getReminder() 
         {
-            String reminder = props.getProperty(PROP_RAINDROP_REMINDER);
+            String reminder = props.getProperty(Raindrop.PROP_REMINDER);
             if(reminder != null)
             {
                 return LocalDateTime.parse(reminder, FORMATTER);
@@ -677,18 +639,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(reminder == null)
             {
-                props.remove(PROP_RAINDROP_REMINDER);
+                props.remove(Raindrop.PROP_REMINDER);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_REMINDER, reminder.format(FORMATTER));
+                props.setProperty(Raindrop.PROP_REMINDER, reminder.format(FORMATTER));
             }
         }
 
         @Override
         public LocalDateTime getLastUpdate() 
         {
-            String lastUpdate = props.getProperty(PROP_RAINDROP_LAST_UPDATE);
+            String lastUpdate = props.getProperty(Raindrop.PROP_LAST_UPDATE);
             if(lastUpdate != null)
             {
                 return LocalDateTime.parse(lastUpdate, FORMATTER);
@@ -701,28 +663,28 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(lastUpdate == null)
             {
-                Object oldValue = props.remove(PROP_RAINDROP_LAST_UPDATE);
+                Object oldValue = props.remove(Raindrop.PROP_LAST_UPDATE);
                 if(oldValue != null)
                 {
                     oldValue = LocalDateTime.parse(oldValue.toString(), FORMATTER);
                 }
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_LAST_UPDATE, oldValue, lastUpdate);
+                firePropertyChange(Raindrop.PROP_LAST_UPDATE, oldValue, lastUpdate);
             }
             else
             {
-                Object oldValue = props.setProperty(PROP_RAINDROP_LAST_UPDATE, lastUpdate.format(FORMATTER));
+                Object oldValue = props.setProperty(Raindrop.PROP_LAST_UPDATE, lastUpdate.format(FORMATTER));
                 if(oldValue != null)
                 {
                     oldValue = LocalDateTime.parse(oldValue.toString(), FORMATTER);
                 } 
-                propertyChangeSupport.firePropertyChange(PROP_RAINDROP_LAST_UPDATE, oldValue, lastUpdate);
+                firePropertyChange(Raindrop.PROP_LAST_UPDATE, oldValue, lastUpdate);
             }
         }
 
         @Override
         public List<String> getHighlights() 
         {
-            String highlights = props.getProperty(PROP_RAINDROP_HIGHLIGHTS);
+            String highlights = props.getProperty(Raindrop.PROP_HIGHLIGHTS);
             if(highlights != null)
             {
                 return List.of(highlights.split(","));                   
@@ -733,7 +695,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public String getDomain() 
         {
-            return props.getProperty(PROP_RAINDROP_DOMAIN);
+            return props.getProperty(Raindrop.PROP_DOMAIN);
         }
 
         @Override
@@ -741,18 +703,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             if(domain == null)
             {
-                props.remove(PROP_RAINDROP_DOMAIN);
+                props.remove(Raindrop.PROP_DOMAIN);
             }
             else
             {
-                props.setProperty(PROP_RAINDROP_DOMAIN, domain);
+                props.setProperty(Raindrop.PROP_DOMAIN, domain);
             }
         }
 
         @Override
         public boolean isRemoved() 
         {
-            String removed = props.getProperty(PROP_RAINDROP_REMOVED);
+            String removed = props.getProperty(Raindrop.PROP_REMOVED);
             if(removed != null)
             {
                 return Boolean.parseBoolean(removed);
@@ -763,7 +725,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public void setRemoved(boolean removed) 
         {
-            props.setProperty(PROP_RAINDROP_REMOVED, Boolean.toString(removed));
+            props.setProperty(Raindrop.PROP_REMOVED, Boolean.toString(removed));
         } 
 
         @Override
@@ -834,7 +796,7 @@ public class RaindropFactoryImpl implements RaindropFactory
             public BulletIconProviderImpl()
             {
                 changeSupport = new ChangeSupport(this); 
-                propertyChangeSupport.addPropertyChangeListener(PROP_RAINDROP_IMPORTANT, this);
+                addPropertyChangeListener(Raindrop.PROP_IMPORTANT, this);
             }          
 
             @Override

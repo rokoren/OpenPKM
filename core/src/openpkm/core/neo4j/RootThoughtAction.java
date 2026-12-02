@@ -19,6 +19,7 @@ import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
+import openpkm.utils.GoalWizardPanel;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.ActionID;

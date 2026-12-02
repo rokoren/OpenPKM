@@ -107,6 +107,6 @@ public class CreateRaindropWizardPanel1 implements WizardDescriptor.ValidatingPa
         {
             wiz.putProperty("collection", collection);        
         }
-        wiz.putProperty(Raindrop.PROPS_IMPORTANT, Boolean.valueOf(getComponent().isRaindropImportant()));              
+        wiz.putProperty(Raindrop.PROP_IMPORTANT, Boolean.valueOf(getComponent().isRaindropImportant()));              
     }
 }

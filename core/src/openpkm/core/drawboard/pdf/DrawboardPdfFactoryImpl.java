@@ -7,7 +7,6 @@ package openpkm.core.drawboard.pdf;
 import java.awt.BorderLayout;
 import java.awt.Image;
 import java.beans.BeanInfo;
-import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDate;
@@ -21,10 +20,13 @@ import javax.swing.JPanel;
 import javax.swing.JToolBar;
 import openpkm.base.Article;
 import openpkm.base.Book;
+import openpkm.base.DescriptionProvider;
 import openpkm.base.Document;
 import openpkm.base.DrawboardPdf;
 import openpkm.base.DrawboardPdfFactory;
+import openpkm.base.FileNameProvider;
 import openpkm.base.IconProvider;
+import openpkm.base.LanguageProvider;
 import openpkm.jcef.CefClientProvider;
 import org.cef.browser.CefBrowser;
 import org.netbeans.core.spi.multiview.CloseOperationState;
@@ -39,7 +41,7 @@ import org.openide.windows.TopComponent;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 @ServiceProvider(service=DrawboardPdfFactory.class)
 public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
@@ -73,13 +75,31 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
     }
     
     @Override
+    public DataGroup getDataGroup(DrawboardPdf pdf)
+    {
+        if(pdf instanceof Article)
+        {
+            return DataGroup.ARTICLES;
+        }
+        else if(pdf instanceof Book)
+        {
+            return DataGroup.BOOKS;
+        }
+        else if(pdf instanceof Document)
+        {
+            return DataGroup.DOCUMENTS;
+        }        
+        return null;
+    }    
+    
+    @Override
     public void save(DrawboardPdf pdf, OutputStream os, String comments) throws IOException
     {
         pdf.getProperties().store(os, comments);
         LOG.info("Drawboard PDF saved");      
     } 
     
-    private static final class BookImpl extends AbstractDrawboardPdf implements Book, MultiViewDescription
+    private static final class BookImpl extends AbstractDrawboardPdf implements Book, DescriptionProvider, LanguageProvider, MultiViewDescription
     { 
         private static final String PROP_WEB_PAGE = "web.page";         
         private static final String PROP_GITHUB   = "github";            
@@ -127,6 +147,12 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
             {
                 props.setProperty(PROP_GITHUB, url);
             }            
+        }  
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
         }        
         
         @Override
@@ -217,19 +243,6 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         }
 
         @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        }
-
-        @Override
         public String getISBN() 
         {
             return props.getProperty(PROP_ISBN);
@@ -252,33 +265,6 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         public String getDescription()
         {
             return props.getProperty(PROP_DESCRIPTION);
-        } 
-        
-        @Override
-        public void setDescription(String description)
-        {
-            if(description == null)
-            {
-                Object oldValue = props.remove(PROP_DESCRIPTION);
-                propertyChangeSupport.firePropertyChange(PROP_DESCRIPTION, oldValue, description);
-            }
-            else
-            {
-                Object oldValue = props.setProperty(PROP_DESCRIPTION, description);
-                propertyChangeSupport.firePropertyChange(PROP_DESCRIPTION, oldValue, description);
-            }
-        } 
-
-        @Override
-        public void addDescriptionListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(PROP_DESCRIPTION, listener);
-        }
-
-        @Override
-        public void removeDescriptionListener(PropertyChangeListener listener)
-        {
-            propertyChangeSupport.addPropertyChangeListener(PROP_DESCRIPTION, listener);
         }          
         
         @Override
@@ -319,7 +305,7 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         }
     }
     
-    private static final class ArticleImpl extends AbstractDrawboardPdf implements Article, MultiViewDescription
+    private static final class ArticleImpl extends AbstractDrawboardPdf implements Article, LanguageProvider, FileNameProvider, MultiViewDescription
     {                      
         public ArticleImpl(Properties props)
         {
@@ -329,8 +315,39 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
-        }                
+            return getFileName();
+        } 
+        
+        @Override
+        public String getFileName()
+        {
+            return props.getProperty(PROP_FILE_NAME);
+        } 
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
+        }        
+        
+        @Override
+        public String getAuthor() 
+        {
+            return props.getProperty(PROP_AUTHOR);
+        }
+
+        @Override
+        public void setAuthor(String author) 
+        {
+            if(author == null)
+            {
+                props.remove(PROP_AUTHOR);
+            }
+            else
+            {
+                props.setProperty(PROP_AUTHOR, author);
+            }
+        }        
 
         @Override
         public String getPublisher() 
@@ -350,25 +367,36 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
                 props.setProperty(PROP_PUBLISHER, publisher);
             }
         }
+        
+        @Override
+        public LocalDate getPublishDate() 
+        {
+            String string = props.getProperty(PROP_PUBLISH_DATE);
+            if(string != null)
+            {
+                return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
+            }
+            return null;
+        }
+
+        @Override
+        public void setPublishDate(LocalDate date) 
+        {
+            if(date == null)
+            {
+                props.remove(PROP_PUBLISH_DATE);
+            }
+            else
+            {
+                props.setProperty(PROP_PUBLISH_DATE, date.format(DateTimeFormatter.ISO_DATE));
+            }
+        }          
 
         @Override
         public String getLanguage() 
         {
             return props.getProperty(PROP_LANGUAGE);
         }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
-        } 
         
         @Override
         public String preferredID() 
@@ -408,7 +436,7 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         }        
     }    
     
-    private static final class DocumentImpl extends AbstractDrawboardPdf implements Document, MultiViewDescription
+    private static final class DocumentImpl extends AbstractDrawboardPdf implements Document, FileNameProvider, MultiViewDescription
     {                   
         public DocumentImpl(Properties props)
         {
@@ -418,70 +446,52 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         @Override
         public String getSourceID()
         {
-            return getTimeCreated().getNano() + "";
-        }                   
+            return getFileName();
+        } 
         
         @Override
-        public String getSubtitle() 
+        public String getFileName()
         {
-            return props.getProperty(PROP_SUBTITLE);
+            return props.getProperty(PROP_FILE_NAME);
+        }                  
+        
+        @Override
+        public String getNumber()
+        {
+            return props.getProperty(PROP_DOCUMENT_NUMBER);
+        }
+        
+        @Override
+        public String getTitle()
+        {
+            return props.getProperty(PROP_TITLE);
         }
 
         @Override
-        public void setSubtitle(String subtitle)
+        public Type getType()
         {
-            if(subtitle == null)
+            String string = props.getProperty(PROP_DOCUMENT_TYPE);
+            if(string != null)
             {
-                props.remove(PROP_SUBTITLE);
+                Optional<Type> type = Type.get(string);
+                if(type.isPresent())
+                {
+                    return type.get();
+                }
             }
-            else
-            {
-                props.setProperty(PROP_SUBTITLE, subtitle);
-            }
+            return null;
         }
 
         @Override
-        public String getAuthors() 
+        public String getOrganization() 
         {
-            return props.getProperty(PROP_AUTHORS);
+            return props.getProperty(PROP_ORGANIZATION);
         }
 
         @Override
-        public void setAuthors(String authors) 
+        public LocalDate getReleaseDate() 
         {
-            if(authors == null)
-            {
-                props.remove(PROP_AUTHORS);
-            }
-            else
-            {
-                props.setProperty(PROP_AUTHORS, authors);
-            }
-        }
-
-        @Override
-        public String getInstitution() 
-        {
-            return props.getProperty(PROP_INSTITUTION);
-        }
-
-        @Override
-        public void setInstitution(String institution) 
-        {
-            if(institution == null)
-            {
-                props.remove(PROP_INSTITUTION);
-            }
-            else
-            {
-                props.setProperty(PROP_INSTITUTION, institution);
-            }
-        }
-
-        @Override
-        public LocalDate getPublishDate() 
-        {
-            String string = props.getProperty(PROP_PUBLISH_DATE);
+            String string = props.getProperty(PROP_RELEASE_DATE);
             if(string != null)
             {
                 return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
@@ -490,35 +500,9 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         }
 
         @Override
-        public void setPublishDate(LocalDate date) 
-        {
-            if(date == null)
-            {
-                props.remove(PROP_PUBLISH_DATE);
-            }
-            else
-            {
-                props.setProperty(PROP_PUBLISH_DATE, date.format(DateTimeFormatter.ISO_DATE));
-            }
-        }
-
-        @Override
         public String getLanguage() 
         {
             return props.getProperty(PROP_LANGUAGE);
-        }
-
-        @Override
-        public void setLanguage(String lang)
-        {
-            if(lang == null)
-            {
-                props.remove(PROP_LANGUAGE);
-            }
-            else
-            {
-                props.setProperty(PROP_LANGUAGE, lang);
-            }
         }  
         
         @Override

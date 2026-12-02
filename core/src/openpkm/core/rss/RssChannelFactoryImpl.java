@@ -8,6 +8,7 @@ import com.rometools.rome.feed.synd.SyndCategory;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import java.awt.Image;
+import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.logging.Logger;
 import openpkm.base.Article;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DisplayNameProvider.TextFormat;
@@ -25,6 +27,9 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.TagsProvider;
+import openpkm.base.TitleProvider;
+import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.base.WebPage;
 import openpkm.base.WorkflowProvider;
@@ -35,6 +40,7 @@ import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import openpkm.rss.RssChannelFactory;
+import org.netbeans.core.spi.multiview.MultiViewDescription;
 
 /**
  *
@@ -48,6 +54,12 @@ public class RssChannelFactoryImpl implements RssChannelFactory
     {
         return new RssChannelImpl(props);
     }
+    
+    @Override
+    public DataGroup getDataGroup(RssChannel channel)
+    {
+        return DataGroup.CHANNELS;
+    }      
     
     @Override
     public Properties getProperties(String feedUrl, SyndFeed feed, String fileName) 
@@ -147,7 +159,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         LOG.info("RSS Channel saved");      
     }     
     
-    private static final class RssChannelImpl implements RssChannel, Channel, DisplayNameProvider, IconProvider, DomainsProvider
+    private static final class RssChannelImpl implements RssChannel, DisplayNameProvider, IconProvider, DomainsProvider
     {                 
         private final Properties props; 
         private final PropertyChangeSupport propertyChangeSupport;
@@ -282,7 +294,19 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         public Properties getProperties()
         {
             return props;
-        }  
+        } 
+        
+        @Override
+        public void addListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.addPropertyChangeListener(listener);
+        }
+        
+        @Override
+        public void removeListener(PropertyChangeListener listener)
+        {
+            propertyChangeSupport.removePropertyChangeListener(listener);
+        }           
         
         @Override
         public boolean merge(PropertiesProvider provider)
@@ -322,9 +346,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         @Override
         public void notifyDeleted()
         {
-            State oldValue = state;
-            state = State.DELETED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.DELETED;     
         } 
         
         @Override
@@ -371,11 +393,18 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         }               
     } 
 
-    private static final class WebPageImpl extends AbstractWebPage implements Article, WorkflowProvider, VisibilityProvider
-    {             
+    private static final class WebPageImpl implements WebPage, TitleProvider, DisplayNameProvider, TagsProvider, DomainsProvider, TopicsProvider, MultiViewDescription, WorkflowProvider, VisibilityProvider
+    { 
+        private static final Logger LOG = Logger.getLogger(WebPageImpl.class.getName());     
+
+        private final Properties props;   
+
+        private Lookup lkp;  
+        private State state;          
+        
         public WebPageImpl(Properties props)
         {
-            super(props);
+            this.props = props;  
         }        
         
         @Override

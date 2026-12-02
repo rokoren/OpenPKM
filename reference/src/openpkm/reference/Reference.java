@@ -20,9 +20,9 @@ public interface Reference extends Source, StateSupport, PropertiesProvider
     @StaticResource()
     String ICON = "openpkm/reference/resources/link.png";        
     
-    String PROP_FILE_NAME = "file.name";
-    String PROP_FILE_EXT  = "file.ext";
-    String PROP_FILE_PATH = "file.path";    
+    String PROP_FILE_NAME = "reference.file.name";
+    String PROP_FILE_EXT  = "reference.file.ext";
+    String PROP_FILE_PATH = "reference.file.path";    
 
     FileObject getFile() throws IOException;
     void setFile(FileObject file) throws IOException; 

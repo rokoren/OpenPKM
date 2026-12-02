@@ -1,23 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package openpkm.utils;
 
 import java.io.IOException;
-import java.util.HashSet;
 import java.util.logging.Logger;
 import javax.swing.event.ChangeListener;
-import openpkm.base.FileTypeProvider;
-import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
-import openpkm.base.VisibilityProvider;
 import openpkm.reference.AbstractFilesProvider;
 import openpkm.reference.Reference;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
@@ -80,19 +70,11 @@ public class FileWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     
     @Override
     public void validate() throws WizardValidationException 
-    { 
-        if (getComponent().getReferenceFileType() == null) 
-        {
-            throw new WizardValidationException(null, "File Type can not be empty", null);
-        }          
+    {         
         if (getComponent().getReferenceFileName() == null) 
         {
             throw new WizardValidationException(getComponent(), "File can not be empty", null);
         }        
-        if (getComponent().getReferenceTitle().equals("")) 
-        {
-            throw new WizardValidationException(getComponent(), "Title can not be empty", null);
-        }
     }     
 
     @Override
@@ -105,27 +87,14 @@ public class FileWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     
     @Override
     public void readSettings(WizardDescriptor descriptor) 
-    {
-        Lookup.Provider lookupProvider = (Lookup.Provider)descriptor.getProperty("provider");
-        if(lookupProvider != null)
-        {
-            TagsProvider tagsProvider = lookupProvider.getLookup().lookup(TagsProvider.class);
-            if(tagsProvider != null)
-            {
-                getComponent().setTags(tagsProvider.getTags());                                 
-            }            
-        }         
+    {        
     }
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
-    {
-        descriptor.putProperty(FileTypeProvider.PROP_FILE_TYPE, getComponent().getReferenceFileType()); 
-        descriptor.putProperty(TitleProvider.PROP_TITLE, getComponent().getReferenceTitle());        
-        descriptor.putProperty(TagsProvider.PROP_TAGS, new HashSet<String>(getComponent().getReferenceTags()));        
+    {    
         descriptor.putProperty(Reference.PROP_FILE_NAME, getComponent().getReferenceFileName());        
         descriptor.putProperty(Reference.PROP_FILE_PATH, getComponent().getReferenceFileRelativePath());        
-        descriptor.putProperty(Reference.PROP_FILE_EXT, getComponent().getReferenceFileExt()); 
-        descriptor.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, getComponent().getReferenceVisibilityModifier());          
+        descriptor.putProperty(Reference.PROP_FILE_EXT, getComponent().getReferenceFileExt());          
     }    
 }

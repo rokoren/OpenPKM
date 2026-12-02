@@ -4,6 +4,7 @@
  */
 package openpkm.base;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -13,6 +14,22 @@ import java.util.Optional;
  */
 public interface Video 
 {
+    String PROP_TITLE        = "video.title";   
+    String PROP_DESCRIPTION  = "video.description";
+    String PROP_RESOLUTION   = "video.resolution";     
+    String PROP_AUTHOR       = "video.author";  
+    String PROP_PUBLISHER    = "video.publisher";  
+    String PROP_PUBLISH_DATE = "video.publish.date";      
+
+    Resolution getResolution();
+    void setResolution(Resolution resolution);
+    String getAuthor(); 
+    void setAuthor(String author);   
+    String getPublisher();
+    void setPublisher(String publisher);
+    LocalDate getPublishDate();
+    void setPublishDate(LocalDate date);    
+    
     public enum Resolution 
     {
         LOWEST("Lowest"),

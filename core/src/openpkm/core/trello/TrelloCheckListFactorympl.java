@@ -237,8 +237,7 @@ public class TrelloCheckListFactorympl implements TrelloCheckListFactory
         public void markModified()
         {
             State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;     
         }   
 
         @Override

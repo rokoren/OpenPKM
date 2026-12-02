@@ -10,6 +10,7 @@ import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -19,17 +20,20 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.logging.Logger;
 import javax.swing.JComponent;
+import openpkm.base.Domain;
+import openpkm.base.DomainsGraphProvider;
+import openpkm.base.DomainsProvider;
+import openpkm.base.FileNameProvider;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.Picture;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
-import openpkm.core.neo4j.GoalWizardPanel;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.reference.AbstractFilesProvider;
 import openpkm.reference.Reference;
@@ -49,6 +53,11 @@ import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
 import openpkm.reference.ReferenceFactory;
 import openpkm.base.TopicsGraphProvider;
+import openpkm.utils.DescriptionWizardPanel;
+import openpkm.utils.DomainWizardPanel;
+import openpkm.utils.FileUtils;
+import openpkm.utils.GoalWizardPanel;
+import openpkm.utils.TagsWizardPanel;
 
 /**
  *
@@ -78,9 +87,13 @@ public class PictureAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new FileWizardPanel1(AbstractFilesProvider.PICTURES));
+        panels.add(new FileWizardPanel1(AbstractFilesProvider.PICTURES));        
+        panels.add(new PictureWizardPanel());  
+        panels.add(new DescriptionWizardPanel());          
+        panels.add(new TagsWizardPanel());
+        panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
+        panels.add(new GoalWizardPanel());          
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -105,26 +118,52 @@ public class PictureAction implements ActionListener
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
             LocalDateTime now = LocalDateTime.now();
+         
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);   
+            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
             
             String fileName = (String)wiz.getProperty(Reference.PROP_FILE_NAME);
             String fileExt = (String)wiz.getProperty(Reference.PROP_FILE_EXT);
-            String filePath = (String)wiz.getProperty(Reference.PROP_FILE_PATH);
-            String title = (String)wiz.getProperty(TitleProvider.PROP_TITLE);
-            Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);   
+            String filePath = (String)wiz.getProperty(Reference.PROP_FILE_PATH);            
+            
+            String title = (String) wiz.getProperty(Picture.PROP_TITLE);   
+            String author = (String)wiz.getProperty(Picture.PROP_AUTHOR);
+            String description = (String)wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);  
+            
+            String publisher = (String)wiz.getProperty(Picture.PROP_PUBLISHER);
+            LocalDate publishDate = (LocalDate)wiz.getProperty(Picture.PROP_PUBLISH_DATE);               
+            
+            Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
+            Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
             Properties props = new Properties();
             props.setProperty(Reference.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ReferenceFactory.PROP_TYPE, ReferenceFactory.Type.PICTURE.getName());
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            props.setProperty(Reference.PROP_APP_ID, Utils.getAppID());             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());            
-            props.setProperty(TitleProvider.PROP_TITLE, title);  
+            props.setProperty(Reference.PROP_APP_ID, Utils.getAppID());          
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
+            
             props.setProperty(Reference.PROP_FILE_NAME, fileName); 
             props.setProperty(Reference.PROP_FILE_EXT, fileExt);
-            props.setProperty(Reference.PROP_FILE_PATH, filePath);         
+            props.setProperty(Reference.PROP_FILE_PATH, filePath);               
+            props.setProperty(Picture.PROP_TITLE, title);          
+            if(author != null)
+            {
+                props.setProperty(Picture.PROP_AUTHOR, author);
+            }
+            if(publisher != null)
+            {
+                props.setProperty(Picture.PROP_PUBLISHER, publisher);
+            }            
+            if(publishDate != null)
+            {
+                props.setProperty(Picture.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
+            }  
+            if(description != null)
+            {
+                props.setProperty(Picture.PROP_DESCRIPTION, description);                
+            }
 
             if(tags != null)
             {
@@ -136,68 +175,80 @@ public class PictureAction implements ActionListener
                 props.setProperty(TagsProvider.PROP_TAGS, joiner.toString());
             } 
             
-            if(topics != null)
+            if(!domains.isEmpty())
             {
-                TopicsGraphProvider knowledgeGraphProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
-                if(knowledgeGraphProvider != null)
+                DomainsGraphProvider domainsProvider = provider.getProvider().getLookup().lookup(DomainsGraphProvider.class);
+                if(domainsProvider != null)
+                {
+                    StringJoiner joiner = new StringJoiner(",");
+                    for(Domain domain : domains)
+                    {
+                        joiner.add(domainsProvider.getTreeID(domain));
+                    }
+                    props.setProperty(DomainsProvider.PROP_DOMAINS, joiner.toString());                    
+                }
+            }             
+            
+            if(!topics.isEmpty())
+            {
+                TopicsGraphProvider topicsProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
+                if(topicsProvider != null)
                 {
                     StringJoiner joiner = new StringJoiner(",");
                     for(Topic topic : topics)
                     {
-                        joiner.add(knowledgeGraphProvider.getTreeID(topic));
+                        joiner.add(topicsProvider.getTreeID(topic));
                     }
                     props.setProperty(TopicsProvider.PROP_TOPICS, joiner.toString());                    
                 }
-            } 
+            }   
             
-            if(goals != null)
+            if(!goals.isEmpty())
             {
-                GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
-                if(goalsGraphProvider != null)
+                GoalsGraphProvider goalsProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
+                if(goalsProvider != null)
                 {
                     StringJoiner joiner = new StringJoiner(",");
                     for(Goal goal : goals)
                     {
-                        joiner.add(goalsGraphProvider.getTreeID(goal));
+                        joiner.add(goalsProvider.getTreeID(goal));
                     }
                     props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
                 }
             }             
 
-            FileObject root = provider.getRootFolder();
-            if(root != null)
-            {
-                Reference reference = provider.getFactory().getReference(props);
-                try
-                {
-                    FileObject file = provider.createData(reference, fileType); 
-                    OutputStream os = root.createAndOpen(reference.getSourceID() + "." + PropertiesProvider.EXTENSION); 
-                    provider.getFactory().save(reference, os, "New Picture Reference created by Wizard");
-                    os.close();  
+            String filename = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);
+            props.setProperty(FileNameProvider.PROP_FILE_NAME, filename);  
 
-                    StatusDisplayer.getDefault().setStatusText("Picture reference saved with title: " + title);   
-                    
-                    NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to open picture in editor?", title, NotifyDescriptor.YES_NO_OPTION);
-                    if(DialogDisplayer.getDefault().notify(d) == NotifyDescriptor.YES_OPTION)
-                    {
-                        try
-                        {
-                            DataObject data = DataObject.find(file);
-                            OpenCookie open = data.getCookie(OpenCookie.class);
-                            open.open();                            
-                        }
-                        catch(DataObjectNotFoundException e)
-                        {
-                            LOG.warning(e.getMessage());
-                        }
-                    }                                             
-                }                   
-                catch(IOException e)
+            Reference reference = provider.getFactory().getReference(props);
+            try
+            {
+                FileObject file = provider.createData(reference, fileType); 
+                OutputStream os = provider.getRootFolder().createAndOpen(reference.getSourceID() + "." + PropertiesProvider.EXTENSION);  
+                provider.getFactory().save(reference, os, "New Picture reference created by Wizard");
+                os.close();  
+
+                StatusDisplayer.getDefault().setStatusText("Picture reference saved with title: " + title); 
+
+                NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to open picture in editor?", title, NotifyDescriptor.YES_NO_OPTION);
+                if(DialogDisplayer.getDefault().notify(d) == NotifyDescriptor.YES_OPTION)
                 {
-                    LOG.warning(e.getMessage());
-                }                                      
-            }             
-                                             
+                    try
+                    {
+                        DataObject data = DataObject.find(file);
+                        OpenCookie open = data.getCookie(OpenCookie.class);
+                        open.open();                            
+                    }
+                    catch(DataObjectNotFoundException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }                                            
+            }                      
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }                                                                                               
         }        
     }     
 }

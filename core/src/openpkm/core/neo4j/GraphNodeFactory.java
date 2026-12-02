@@ -49,6 +49,13 @@ import org.openide.util.ImageUtilities;
 import org.openide.util.lookup.Lookups;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.core.raindrop.DomainRaindropWizardPanel1;
+import openpkm.utils.GoalWizardPanel1;
+import openpkm.utils.GoalWizardPanel2;
+import openpkm.utils.GoalWizardPanel3;
+import openpkm.utils.GoalWizardPanel4;
+import openpkm.utils.GoalWizardPanel5;
+import openpkm.utils.GoalWizardPanel6;
+import openpkm.utils.GoalWizardPanel7;
 
 /**
  *

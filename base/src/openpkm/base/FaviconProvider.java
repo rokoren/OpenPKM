@@ -13,5 +13,5 @@ import java.io.IOException;
  */
 public interface FaviconProvider 
 {
-    BufferedImage getFavicon(String domain, int size) throws IOException;
+    BufferedImage getFavicon(String link, int size) throws IOException;
 }

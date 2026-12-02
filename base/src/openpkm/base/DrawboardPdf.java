@@ -10,7 +10,7 @@ package openpkm.base;
  */
 public interface DrawboardPdf extends Source, StateSupport, PropertiesProvider
 {
-    String PROP_LINK = "drawboard.pdf.link";
+    String PROP_LINK  = "drawboard.pdf.link";
     
     String getLink();
 }

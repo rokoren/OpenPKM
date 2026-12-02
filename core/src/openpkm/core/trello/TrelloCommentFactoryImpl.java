@@ -6,7 +6,6 @@ package openpkm.core.trello;
 
 import com.julienvey.trello.Trello;
 import java.awt.Image;
-import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
@@ -52,12 +51,16 @@ public class TrelloCommentFactoryImpl implements TrelloCommentFactory
         comment.getProperties().store(os, comments); 
         LOG.info("Trello comment saved");
     }    
+
+    @Override
+    public DataGroup getDataGroup(TrelloComment source) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
     
     private static final class TrelloCommentImpl implements TrelloComment, RemoteDataProvider, DisplayNameProvider, IconProvider
     {
         private static final Logger LOG = Logger.getLogger(TrelloCommentImpl.class.getName());        
         
-        private final PropertyChangeSupport propertyChangeSupport; 
         private final AbstractTrelloAction.CommentCard comment;
         private final Trello trello;
         private final TrelloAccount account;
@@ -69,8 +72,7 @@ public class TrelloCommentFactoryImpl implements TrelloCommentFactory
         {
             this.comment = comment;
             this.trello = trello;
-            this.account = account;
-            propertyChangeSupport = new PropertyChangeSupport(this);                       
+            this.account = account;                     
         } 
         
         @Override
@@ -110,8 +112,7 @@ public class TrelloCommentFactoryImpl implements TrelloCommentFactory
         public void markModified()
         {
             State oldValue = state;
-            state = State.MODIFIED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.MODIFIED;      
         }   
 
         @Override
@@ -124,8 +125,7 @@ public class TrelloCommentFactoryImpl implements TrelloCommentFactory
         public void notifyDeleted()
         {
             State oldValue = state;
-            state = State.DELETED;
-            propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+            state = State.DELETED;       
         } 
         
         @Override

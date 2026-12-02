@@ -5,8 +5,6 @@
 package openpkm.core.reference;
 
 import java.awt.Image;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -15,6 +13,7 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import openpkm.base.BacklinksProvider;
+import openpkm.base.DisplayNameProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
@@ -26,16 +25,14 @@ import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.reference.AbstractFilesProvider;
 import openpkm.reference.Reference;
-import openpkm.utils.DisplayNameProviderImpl;
 import org.openide.filesystems.FileObject;
 import org.openide.util.Lookup;
-import org.openide.util.lookup.Lookups;
 
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
-public abstract class AbstractReference implements Reference, TitleProvider, IconProvider, ShortDescriptionProvider, TagsProvider, BacklinksProvider, TopicsProvider, GoalsProvider, VisibilityProvider
+public abstract class AbstractReference implements Reference, TitleProvider, DisplayNameProvider, IconProvider, ShortDescriptionProvider, TagsProvider, BacklinksProvider, TopicsProvider, GoalsProvider, VisibilityProvider
 {
     public static final String EXT_GIF = "gif";
     public static final String EXT_JPG = "jpg";
@@ -44,32 +41,26 @@ public abstract class AbstractReference implements Reference, TitleProvider, Ico
     public static final String EXT_MP4 = "mp4";        
 
     protected final Properties props; 
-    protected final PropertyChangeSupport propertyChangeSupport;
 
     protected Lookup lkp;  
     protected State state;
 
     public AbstractReference(Properties props) 
     {
-        this.props = props;
-        propertyChangeSupport = new PropertyChangeSupport(this);
+        this.props = props;        
     }
-
+    
     @Override
-    public Lookup getLookup() 
+    public String getDisplayName(TextFormat format)
     {
-        if (lkp == null) 
-        {
-            lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this));              
-        }
-        return lkp;
-    }         
+        return getTitle();
+    }            
 
     @Override
     public Properties getProperties()
     {
         return props;
-    }  
+    }     
 
     @Override
     public boolean merge(PropertiesProvider provider)
@@ -97,9 +88,7 @@ public abstract class AbstractReference implements Reference, TitleProvider, Ico
     @Override
     public void markModified()
     {
-        State oldValue = state;
-        state = State.MODIFIED;
-        propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+        state = State.MODIFIED;  
     }   
     
     @Override
@@ -111,9 +100,7 @@ public abstract class AbstractReference implements Reference, TitleProvider, Ico
     @Override
     public void notifyDeleted()
     {
-        State oldValue = state;
-        state = State.DELETED;
-        propertyChangeSupport.firePropertyChange(PROP_STATE, oldValue, state);        
+        state = State.DELETED;      
     }      
 
     @Override
@@ -125,40 +112,7 @@ public abstract class AbstractReference implements Reference, TitleProvider, Ico
             return LocalDateTime.parse(created, DateTimeFormatter.ISO_DATE_TIME);
         }
         return null;
-    } 
-    
-    @Override
-    public String getTitle()
-    {
-        return props.getProperty(TitleProvider.PROP_TITLE);
-    }
-
-    @Override
-    public void setTitle(String title)
-    {
-        if(title == null)
-        {
-            Object oldValue = props.remove(TitleProvider.PROP_TITLE);
-            propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
-        }
-        else
-        {
-            Object oldValue = props.setProperty(TitleProvider.PROP_TITLE, title);
-            propertyChangeSupport.firePropertyChange(TitleProvider.PROP_TITLE, oldValue, title);
-        }
-    }  
-    
-    @Override
-    public void addTitleListener(PropertyChangeListener listener)
-    {
-        propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
-    }
-    
-    @Override
-    public void removeTitleListener(PropertyChangeListener listener)
-    {
-        propertyChangeSupport.addPropertyChangeListener(PROP_TITLE, listener);
-    }     
+    }    
 
     @Override
     public Set<String> getTags() 

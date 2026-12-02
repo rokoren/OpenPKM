@@ -6,6 +6,7 @@ package openpkm.core.raindrop;
 
 import java.awt.Component;
 import java.awt.EventQueue;
+import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import javax.swing.Action;
 import javax.swing.JComponent;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import openpkm.base.IconsProvider;
 import openpkm.raindrop.RaindropAccount;
 import openpkm.raindrop.RaindropService;
 import openpkm.raindrop.RaindropUser;
@@ -31,6 +33,7 @@ import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
 import org.openide.util.ImageUtilities;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -48,8 +51,25 @@ public class RaindropNode extends AbstractNode
         setName("raindrop");
         setDisplayName("Raindrop.io");
         setShortDescription("All-in-one bookmark manager");
-        setIconBaseWithExtension(AbstractRaindrop.ICON);
     } 
+    
+    private Image getIcon(boolean opened) 
+    {
+        IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+        return provider.getImage(IconsProvider.ICON.RAINDROP);   
+    }    
+    
+    @Override
+    public Image getIcon(int type) 
+    {
+        return getIcon(false);   
+    }
+
+    @Override
+    public Image getOpenedIcon(int type) 
+    {
+        return getIcon(true);
+    }     
         
     @Override
     public Action[] getActions(boolean context) 

@@ -10,7 +10,7 @@ import java.time.LocalDate;
  *
  * @author Rok Koren
  */
-public interface Book extends TitleProviderExt, DescriptionProviderExt, LanguageProviderExt
+public interface Book
 {  
     String PROP_TITLE        = "book.title"; 
     String PROP_SUBTITLE     = "book.subtitle"; 

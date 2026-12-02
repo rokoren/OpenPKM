@@ -22,17 +22,10 @@ import javax.swing.JComponent;
 import openpkm.base.Content;
 import openpkm.base.ContentFactory;
 import openpkm.base.FileTypeProvider;
-import openpkm.base.Goal;
-import openpkm.base.GoalsGraphProvider;
-import openpkm.base.GoalsProvider;
 import openpkm.base.Note;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.Topic;
-import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
-import openpkm.core.neo4j.GoalWizardPanel;
-import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.utils.ContentProvider;
 import openpkm.utils.FileUtils;
 import openpkm.utils.Utils;
@@ -48,7 +41,7 @@ import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
-import openpkm.base.TopicsGraphProvider;
+import openpkm.utils.TagsWizardPanel;
 
 /**
  *
@@ -81,9 +74,8 @@ public class DailyJotAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new DailyJotWizardPanel1());
-        panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
+        panels.add(new DailyJotWizardPanel());
+        panels.add(new TagsWizardPanel());
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -107,10 +99,10 @@ public class DailyJotAction implements ActionListener
         wiz.putProperty("provider", provider.getProvider());
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         {  
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);      
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
+            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);  
+            String creator = (String) wiz.getProperty(Content.PROP_CONTENT_CREATOR); 
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-            Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
-            Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
             LocalDateTime now = LocalDateTime.now();
 
@@ -118,11 +110,12 @@ public class DailyJotAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.DAILY_JOT.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID());           
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            if(visibiltyModifier != null)
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());   
+            
+            if(creator != null)
             {
-                props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-            }          
+                props.setProperty(Content.PROP_CONTENT_CREATOR, creator);
+            }              
 
             if(tags != null)
             {
@@ -132,35 +125,7 @@ public class DailyJotAction implements ActionListener
                     joiner.add(tag);
                 }
                 props.setProperty(TagsProvider.PROP_TAGS, joiner.toString());
-            }  
-            
-            if(topics != null)
-            {
-                TopicsGraphProvider knowledgeGraphProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
-                if(knowledgeGraphProvider != null)
-                {
-                    StringJoiner joiner = new StringJoiner(",");
-                    for(Topic topic : topics)
-                    {
-                        joiner.add(knowledgeGraphProvider.getTreeID(topic));
-                    }
-                    props.setProperty(TopicsProvider.PROP_TOPICS, joiner.toString());                    
-                }
-            }      
-            
-            if(goals != null)
-            {
-                GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
-                if(goalsGraphProvider != null)
-                {
-                    StringJoiner joiner = new StringJoiner(",");
-                    for(Goal goal : goals)
-                    {
-                        joiner.add(goalsGraphProvider.getTreeID(goal));
-                    }
-                    props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
-                }
-            }    
+            }                
             
             String fileName = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);
             props.setProperty(Note.PROP_FILE_NAME, fileName);             

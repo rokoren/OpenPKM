@@ -12,13 +12,14 @@ import java.util.Optional;
  *
  * @author Rok Koren
  */
-public interface WebPage extends Source, StateSupport, PropertiesProvider
+public interface WebPage extends Source, StateSupport, PropertiesProvider, FileNameProvider
 {
-    String PROP_TYPE      = "web.page.type"; 
-    String PROP_FILE_NAME = "file.name";      
+    String PROP_TITLE     = "web.page.title"; 
+    String PROP_URL       = "web.page.url"; 
+    String PROP_TYPE      = "web.page.type";     
     
     String getUrl();
-    String getFileName();    
+    Type getType();
     org.jsoup.nodes.Document getDocument(String userAgent) throws IOException;
     
     public enum Type 

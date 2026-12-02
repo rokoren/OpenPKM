@@ -53,11 +53,9 @@ import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.utils.DocumentWizardPanel;
 import openpkm.utils.DomainWizardPanel;
-import openpkm.utils.FileTypeWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.VisibilityWizardPanel;
 
 /**
  *
@@ -88,8 +86,6 @@ public class DocumentAction implements ActionListener
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
         panels.add(new DocumentWizardPanel());
-        panels.add(new FileTypeWizardPanel());
-        panels.add(new VisibilityWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
@@ -119,12 +115,13 @@ public class DocumentAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
             String number = (String) wiz.getProperty(Document.PROP_DOCUMENT_NUMBER); 
             String title = (String) wiz.getProperty(Document.PROP_TITLE);  
             Document.Type type = (Document.Type) wiz.getProperty(Document.PROP_DOCUMENT_TYPE);  
             String organization = (String)wiz.getProperty(Document.PROP_ORGANIZATION);
-            LocalDate publishDate = (LocalDate)wiz.getProperty(Document.PROP_PUBLISH_DATE);  
+            LocalDate releaseDate = (LocalDate)wiz.getProperty(Document.PROP_RELEASE_DATE);  
             String language = (String)wiz.getProperty(Document.PROP_LANGUAGE);                 
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
@@ -135,11 +132,7 @@ public class DocumentAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.DOCUMENT.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID());           
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            if(visibiltyModifier != null)
-            {
-                props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-            }  
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
             
             if(number != null)
             {
@@ -151,9 +144,9 @@ public class DocumentAction implements ActionListener
             {
                 props.setProperty(Document.PROP_ORGANIZATION, organization);                
             }
-            if(publishDate != null)
+            if(releaseDate != null)
             {
-                props.setProperty(Document.PROP_PUBLISH_DATE, publishDate.format(DateTimeFormatter.ISO_DATE));                
+                props.setProperty(Document.PROP_RELEASE_DATE, releaseDate.format(DateTimeFormatter.ISO_DATE));                
             }
             if(language != null)
             {

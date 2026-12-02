@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package openpkm.utils;
 
 import java.awt.EventQueue;
@@ -20,7 +16,7 @@ import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class DomainVisualPanel extends javax.swing.JPanel implements ExplorerManager.Provider
 {

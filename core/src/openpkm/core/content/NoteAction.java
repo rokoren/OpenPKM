@@ -52,11 +52,8 @@ import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.utils.DomainWizardPanel;
-import openpkm.utils.FileTypeWizardPanel;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.TitleWizardPanel;
-import openpkm.utils.VisibilityWizardPanel;
 
 /**
  *
@@ -89,9 +86,7 @@ public class NoteAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new TitleWizardPanel());       
-        panels.add(new FileTypeWizardPanel());
-        panels.add(new VisibilityWizardPanel());
+        panels.add(new NoteWizardPanel());       
         panels.add(new TagsWizardPanel());
         panels.add(new DomainWizardPanel());
         panels.add(new TopicWizardPanel());
@@ -119,8 +114,10 @@ public class NoteAction implements ActionListener
         wiz.putProperty("provider", provider.getProvider());
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         {  
+            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
             FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
-            String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);      
+            String title = (String) wiz.getProperty(Note.PROP_TITLE);      
+            String creator = (String) wiz.getProperty(Content.PROP_CONTENT_CREATOR); 
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
@@ -132,12 +129,14 @@ public class NoteAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.NOTE.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID());          
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            if(visibiltyModifier != null)
-            {
-                props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-            }          
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());    
+            
             props.setProperty(Note.PROP_TITLE, title);
+            
+            if(creator != null)
+            {
+                props.setProperty(Content.PROP_CONTENT_CREATOR, creator);
+            }
 
             if(tags != null)
             {

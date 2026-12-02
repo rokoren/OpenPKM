@@ -33,7 +33,6 @@ import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.Video;
 import openpkm.base.VisibilityProvider;
-import openpkm.core.neo4j.GoalWizardPanel;
 import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.reference.AbstractFilesProvider;
 import openpkm.reference.Reference;
@@ -57,10 +56,11 @@ import org.openide.util.NbBundle.Messages;
 import org.openide.util.RequestProcessor;
 import openpkm.reference.ReferenceFactory;
 import openpkm.base.TopicsGraphProvider;
+import openpkm.utils.GoalWizardPanel;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 @ActionID(
         category = "OpenPKM/Video",
@@ -244,7 +244,7 @@ public class YouTubeVideoDownloadAction implements ActionListener
             
             Video.Resolution resolution = (Video.Resolution) wiz.getProperty(YouTubeDownloadWizardPanel.PROP_DOWNLOAD_RESOLUTION);
             props.setProperty(ReferenceFactory.PROP_TYPE, ReferenceFactory.Type.VIDEO.getName());                    
-            props.setProperty(TitleProvider.PROP_TITLE, title);                     
+            props.setProperty(Video.PROP_TITLE, title);                     
             props.setProperty(Reference.PROP_FILE_NAME, videoID); 
             props.setProperty(Reference.PROP_FILE_EXT, "mp4");
             props.setProperty(Reference.PROP_FILE_PATH, videoID + ".mp4");   

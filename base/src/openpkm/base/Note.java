@@ -10,5 +10,5 @@ package openpkm.base;
  */
 public interface Note extends FileNameProvider
 {
-    String PROP_TITLE = "note.title";     
+    String PROP_TITLE = "note.title";
 }
