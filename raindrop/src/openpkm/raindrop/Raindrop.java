@@ -7,22 +7,23 @@ package openpkm.raindrop;
 import java.time.LocalDateTime;
 import java.util.List;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.RecycleBinProvider;
 import openpkm.base.Source;
 import openpkm.base.StateSupport;
 import openpkm.base.TitleProviderExt;
-import openpkm.base.WorkflowProvider;
 
 /**
  *
  * @author Rok Koren
  */
-public interface Raindrop extends Source, TitleProviderExt, StateSupport, PropertiesProvider, WorkflowProvider
+public interface Raindrop extends Source, TitleProviderExt, StateSupport, PropertiesProvider, RecycleBinProvider
 { 
-    String TYPE_LINK     = "link";
-    String TYPE_ARTICLE  = "article";
-    String TYPE_DOCUMENT = "document";    
-    String TYPE_BOOK     = "book";
-    String TYPE_VIDEO    = "video";    
+    String TYPE_LINK        = "link";
+    String TYPE_ARTICLE     = "article";
+    String TYPE_DOCUMENT    = "document";    
+    String TYPE_BOOK        = "book";
+    String TYPE_VIDEO       = "video";    
+    String TYPE_RECYCLE_BIN = "Recycle Bin"; 
     
     String PROP_ID            = "raindrop.id";
     String PROP_TYPE          = "raindrop.type";

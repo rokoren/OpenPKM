@@ -12,7 +12,7 @@ import java.util.Properties;
 import java.util.StringJoiner;
 import openpkm.base.SourceFactory;
 import openpkm.base.VisibilityProvider;
-import openpkm.base.WorkflowProvider;
+import openpkm.base.WatchLaterProviderExt;
 
 /**
  *
@@ -28,7 +28,7 @@ public interface YouTubeVideoFactory extends SourceFactory<YouTubeVideo>
     {
         Properties props = new Properties();
 
-        props.setProperty(WorkflowProvider.PROP_WORKFLOW, WorkflowProvider.Workflow.WATCH_LATER.toString());
+        props.setProperty(WatchLaterProviderExt.PROP_WATCH_LATER, Boolean.toString(true));
         props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.PROTECTED.toString());            
 
         String videoID = response.getItems().get(0).getId();

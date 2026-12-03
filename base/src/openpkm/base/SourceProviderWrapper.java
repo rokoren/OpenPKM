@@ -16,6 +16,7 @@ public interface SourceProviderWrapper extends TagsProvider, ThoughtsProvider, B
 {
     Source getSource();
     boolean isDataGroup(SourceFactory.DataGroup group);
+    void archive(boolean recycleBin);
     void deleteSource() throws IOException;
     void addBacklink(String link);
     void removeBacklink(String link);    

@@ -8,7 +8,7 @@ package openpkm.base;
  *
  * @author Rok Koren
  */
-public interface RecycleBinProvider extends DataGroupProvider
+public interface RecycleBinProvider 
 {
-    boolean isNotEmpty();     
+    boolean isRecycleBin();
 }

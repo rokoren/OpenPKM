@@ -6,10 +6,9 @@ package openpkm.base;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
-public interface WatchLaterProvider extends DataGroupProvider
+public interface WatchLaterProvider 
 {
-    boolean isNotEmpty();
-    void fireChange();
+    boolean isWatchLater();
 }

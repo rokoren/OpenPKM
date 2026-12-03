@@ -33,11 +33,14 @@ import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.ReadLaterProvider;
+import openpkm.base.RecycleBinProvider;
+import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
-import openpkm.base.WorkflowProvider;
+import openpkm.base.WatchLaterProviderExt;
 import openpkm.utils.DateTimeUtils;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeCefClientProvider;
@@ -80,17 +83,22 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
     @Override
     public DataGroup getDataGroup(YouTubeVideo video)
     {
-        if(video instanceof WorkflowProvider provider)
+        if(video instanceof RecycleBinProvider provider)
         {
-            if(provider.getWorkflow() == WorkflowProvider.Workflow.WATCH_LATER)
-            {
-                return DataGroup.WATCH_LATER;
-            }
-            else if(provider.getWorkflow() == WorkflowProvider.Workflow.RECYCLE_BIN)
+            if(provider.isRecycleBin())
             {
                 return DataGroup.RECYCLE_BIN;
             }
-        }
+        }  
+
+        if(video instanceof ReadLaterProvider provider)
+        {
+            if(provider.isReadLater())
+            {
+                return DataGroup.READ_LATER;
+            }
+        }  
+        
         return DataGroup.VIDEOS;
     }    
     
@@ -307,7 +315,7 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         } 
     }
     
-    private static class YouTubeVideoBase implements YouTubeVideo, IconProvider, VisibilityProvider, WorkflowProvider, MultiViewDescription
+    private static class YouTubeVideoBase implements YouTubeVideo, IconProvider, VisibilityProvider, WatchLaterProviderExt, RecycleBinProviderExt, MultiViewDescription
     {    
         protected final Properties props;       
         
@@ -353,7 +361,41 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         {
             State oldValue = state;
             state = State.DELETED;      
-        }        
+        } 
+        
+        @Override
+        public boolean isWatchLater()
+        {
+            String string = props.getProperty(PROP_WATCH_LATER);
+            if(string != null)
+            {
+                return Boolean.parseBoolean(string);
+            }
+            return false;
+        }
+        
+        @Override
+        public void setWatchLater(boolean watchLater)
+        {
+            props.setProperty(PROP_WATCH_LATER, Boolean.toString(watchLater));
+        }
+        
+        @Override
+        public boolean isRecycleBin()
+        {
+            String string = props.getProperty(PROP_RECYCLE_BIN);
+            if(string != null)
+            {
+                return Boolean.parseBoolean(string);
+            }
+            return false;
+        }
+        
+        @Override
+        public void setRecycleBin(boolean recycleBin)
+        {
+            props.setProperty(PROP_RECYCLE_BIN, Boolean.toString(recycleBin));
+        }         
         
         @Override
         public Properties getProperties()
@@ -517,35 +559,7 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
             {
                 props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, modifier.toString());  
             }
-        } 
-        
-        @Override
-        public Workflow getWorkflow()
-        {
-            String name = props.getProperty(WorkflowProvider.PROP_WORKFLOW);
-            if(name != null)
-            {
-                Optional<WorkflowProvider.Workflow> optional = WorkflowProvider.Workflow.get(name);
-                if(optional.isPresent())
-                {
-                    return optional.get();
-                }
-            }
-            return WorkflowProvider.Workflow.DEFAULT;
-        }
-        
-        @Override
-        public void setWorkflow(Workflow workflow)
-        {
-            if(workflow == null)
-            {
-                props.remove(WorkflowProvider.PROP_WORKFLOW);         
-            }
-            else
-            {
-                props.setProperty(WorkflowProvider.PROP_WORKFLOW, workflow.toString());  
-            }            
-        }
+        }         
 
         @Override
         public List<String> getYouTubeTags() 

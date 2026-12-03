@@ -23,13 +23,16 @@ import openpkm.base.DisplayNameProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.ReadLaterProvider;
+import openpkm.base.ReadLaterProviderExt;
+import openpkm.base.RecycleBinProvider;
+import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TitleProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.WebPage;
 import openpkm.base.WebPageFactory;
-import openpkm.base.WorkflowProvider;
 import openpkm.jcef.CefClientProvider;
 import openpkm.utils.IconProviderImpl;
 import org.cef.browser.CefBrowser;
@@ -64,15 +67,19 @@ public class WebPageFactoryImpl implements WebPageFactory
     @Override
     public DataGroup getDataGroup(WebPage page)
     {
-        if(page instanceof WorkflowProvider provider)
+        if(page instanceof RecycleBinProvider provider)
         {
-            if(provider.getWorkflow() == WorkflowProvider.Workflow.READ_LATER)
-            {
-                return DataGroup.READ_LATER;
-            }
-            else if(provider.getWorkflow() == WorkflowProvider.Workflow.RECYCLE_BIN)
+            if(provider.isRecycleBin())
             {
                 return DataGroup.RECYCLE_BIN;
+            }
+        }  
+
+        if(page instanceof ReadLaterProvider provider)
+        {
+            if(provider.isReadLater())
+            {
+                return DataGroup.READ_LATER;
             }
         }        
                 
@@ -110,7 +117,7 @@ public class WebPageFactoryImpl implements WebPageFactory
         LOG.info("Web Page saved");
     }  
     
-    private static class WebPageImpl implements WebPage, TitleProvider, DisplayNameProvider, TagsProvider, DomainsProvider, TopicsProvider, WorkflowProvider, MultiViewDescription
+    private static class WebPageImpl implements WebPage, TitleProvider, DisplayNameProvider, TagsProvider, DomainsProvider, TopicsProvider, ReadLaterProviderExt, RecycleBinProviderExt, MultiViewDescription
     {
         private static final Logger LOG = Logger.getLogger(WebPageImpl.class.getName());     
 
@@ -183,7 +190,41 @@ public class WebPageFactoryImpl implements WebPageFactory
         public String getTitle()
         {
             return props.getProperty(PROP_TITLE);
-        }    
+        } 
+        
+        @Override
+        public boolean isReadLater()
+        {
+            String string = props.getProperty(PROP_READ_LATER);
+            if(string != null)
+            {
+                return Boolean.parseBoolean(string);
+            }
+            return false;
+        }
+        
+        @Override
+        public void setReadLater(boolean readLater)
+        {
+            props.setProperty(PROP_READ_LATER, Boolean.toString(readLater));
+        }
+        
+        @Override
+        public boolean isRecycleBin()
+        {
+            String string = props.getProperty(PROP_RECYCLE_BIN);
+            if(string != null)
+            {
+                return Boolean.parseBoolean(string);
+            }
+            return false;
+        }
+        
+        @Override
+        public void setRecycleBin(boolean recycleBin)
+        {
+            props.setProperty(PROP_RECYCLE_BIN, Boolean.toString(recycleBin));
+        }        
 
         @Override
         public Properties getProperties()
@@ -274,35 +315,7 @@ public class WebPageFactoryImpl implements WebPageFactory
                 return Set.of(topics.split(","));                   
             }                
             return Collections.EMPTY_SET;
-        }  
-        
-        @Override
-        public Workflow getWorkflow()
-        {
-            String name = props.getProperty(WorkflowProvider.PROP_WORKFLOW);
-            if(name != null)
-            {
-                Optional<WorkflowProvider.Workflow> optional = WorkflowProvider.Workflow.get(name);
-                if(optional.isPresent())
-                {
-                    return optional.get();
-                }
-            }
-            return WorkflowProvider.Workflow.DEFAULT;
-        }
-        
-        @Override
-        public void setWorkflow(Workflow workflow)
-        {
-            if(workflow == null)
-            {
-                props.remove(WorkflowProvider.PROP_WORKFLOW);         
-            }
-            else
-            {
-                props.setProperty(WorkflowProvider.PROP_WORKFLOW, workflow.toString());  
-            }            
-        }         
+        }                 
 
         @Override
         public String preferredID() 

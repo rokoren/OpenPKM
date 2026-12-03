@@ -22,10 +22,10 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.ReadLaterProviderExt;
 import openpkm.base.Source;
 import openpkm.base.VisibilityProvider;
 import openpkm.base.WebPage;
-import openpkm.base.WorkflowProvider;
 import openpkm.rss.RssChannel;
 import openpkm.utils.DateTimeUtils;
 import org.openide.util.Lookup;
@@ -142,7 +142,7 @@ public class RssChannelFactoryImpl implements RssChannelFactory
         props.setProperty(RssChannelFactory.PROP_FEED_ENTRY_AUTHOR, entry.getAuthor());                             
                                                                                                                                      
         props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.PRIVATE.toString()); 
-        props.setProperty(WorkflowProvider.PROP_WORKFLOW, WorkflowProvider.Workflow.READ_LATER.toString()); 
+        props.setProperty(ReadLaterProviderExt.PROP_READ_LATER, Boolean.toString(true)); 
         return props;
     }     
     

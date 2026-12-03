@@ -6,10 +6,9 @@ package openpkm.base;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
-public interface ReadLaterProvider extends DataGroupProvider
+public interface ReadLaterProvider 
 {
-    boolean isNotEmpty();
-    void fireChange();
+    boolean isReadLater();
 }

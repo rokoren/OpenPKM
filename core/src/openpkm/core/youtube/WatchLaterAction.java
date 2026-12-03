@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.logging.Logger;
 import javax.swing.JComponent;
 import openpkm.base.SourceProviderWrapper;
-import openpkm.base.WatchLaterProvider;
-import openpkm.base.WorkflowProvider;
 import openpkm.utils.SourceWizardPanel;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
@@ -27,6 +25,7 @@ import org.openide.loaders.DataFolder;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
+import openpkm.base.WatchLaterDataGroupProvider;
 
 /**
  *
@@ -40,7 +39,7 @@ import org.openide.util.NbBundle.Messages;
         iconBase = "openpkm/core/resources/eye.png",
         displayName = "#CTL_WatchLaterAction",
         enabledOn = @ActionState(
-        type = WatchLaterProvider.class,
+        type = WatchLaterDataGroupProvider.class,
         property = "notEmpty"
     )
 )
@@ -49,9 +48,9 @@ public class WatchLaterAction implements ActionListener
 {
     private static final Logger LOG = Logger.getLogger(WatchLaterAction.class.getName());     
     
-    private final WatchLaterProvider provider;
+    private final WatchLaterDataGroupProvider provider;
 
-    public WatchLaterAction(WatchLaterProvider provider)
+    public WatchLaterAction(WatchLaterDataGroupProvider provider)
     {
         this.provider = provider;
     }
@@ -87,13 +86,7 @@ public class WatchLaterAction implements ActionListener
                     SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                     if(sourceProvider != null)
                     {
-                        if(sourceProvider.getSource() instanceof WorkflowProvider workflowProvider)
-                        {
-                            if(workflowProvider.getWorkflow() == WorkflowProvider.Workflow.WATCH_LATER)
-                            {
-                                panels.add(new SourceWizardPanel(sourceProvider, WorkflowProvider.Workflow.RECYCLE_BIN));                  
-                            }            
-                        }                          
+                        panels.add(new SourceWizardPanel(sourceProvider));                           
                     }                                                                                
                 }                  
             }              

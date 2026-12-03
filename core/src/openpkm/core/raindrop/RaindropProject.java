@@ -133,7 +133,6 @@ import openpkm.youtube.YouTubeVideoProvider;
 import org.openide.filesystems.FileUtil;
 import org.openide.filesystems.LocalFileSystem;
 import org.openide.util.Utilities;
-import openpkm.base.RecycleBinProvider;
 import openpkm.base.SourceEvent;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.StateSupport;
@@ -144,7 +143,6 @@ import org.netbeans.api.progress.ProgressHandleFactory;
 import openpkm.youtube.YouTubeVideoFactory;
 import openpkm.reference.ReferenceFactory;
 import openpkm.base.SourceEventListener;
-import openpkm.base.WorkflowProvider;
 import openpkm.utils.SourceEventImpl;
 import org.openide.loaders.DataFolder;
 import org.openide.loaders.DataObjectNotFoundException;
@@ -170,14 +168,12 @@ import openpkm.base.DrawboardPdfFactory;
 import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteProvider;
 import openpkm.base.OpenSupport;
-import openpkm.base.ReadLaterProvider;
 import openpkm.base.SourceFactory;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
 import openpkm.base.ThoughtsProvider;
 import openpkm.base.TitleProviderExt;
 import openpkm.base.TopicsGraphProvider;
-import openpkm.base.WatchLaterProvider;
 import openpkm.base.WebPage;
 import openpkm.base.WebPageFactory;
 import openpkm.core.drawboard.pdf.AbstractDrawboardPdf;
@@ -193,6 +189,9 @@ import openpkm.utils.NotificationUtils;
 import openpkm.utils.WebPageProvider;
 import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeService;
+import openpkm.base.WatchLaterDataGroupProvider;
+import openpkm.base.ReadLaterDataGroupProvider;
+import openpkm.base.RecycleBinDataGroupProvider;
 
 /**
  *
@@ -1209,13 +1208,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                 return false;
                             }
                         }
-                        if(source instanceof WorkflowProvider provider)
-                        {
-                            if(provider.getWorkflow() == WorkflowProvider.Workflow.RECYCLE_BIN)
-                            {
-                                return false;                                
-                            }
-                        } 
                         return true;
                     }            
                 }                                                                                  
@@ -1244,7 +1236,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
 // TODO DataGroup    
 
-    private final class ReadLaterProviderImpl implements ReadLaterProvider, BulletIconProvider, SourceEventListener
+    private final class ReadLaterProviderImpl implements ReadLaterDataGroupProvider, BulletIconProvider, SourceEventListener
     {        
         private final ChangeSupport changeSupport; 
 
@@ -1428,7 +1420,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         } 
     }      
     
-    private final class WatchLaterProviderImpl implements WatchLaterProvider, BulletIconProvider, SourceEventListener
+    private final class WatchLaterProviderImpl implements WatchLaterDataGroupProvider, BulletIconProvider, SourceEventListener
     {        
         private final ChangeSupport changeSupport; 
 
@@ -1612,7 +1604,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
     }     
     
-    private final class RecycleBinProviderImpl implements RecycleBinProvider, SourceEventListener
+    private final class RecycleBinProviderImpl implements RecycleBinDataGroupProvider, SourceEventListener
     {        
         private final ChangeSupport changeSupport; 
 
@@ -3948,13 +3940,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     for(String key : keys)
                     {
                         Raindrop raindrop = getRaindropsById().get(key);
-                        Source oldSource = raindrop.clone(null);
-                        raindrop.setWorkflow(WorkflowProvider.Workflow.RECYCLE_BIN);  
-                        if(raindrop.isModified())
-                        {
-                            sourceModified(new SourceEventImpl(this, oldSource));
-                            sourceModified(new SourceEventImpl(this, raindrop));                             
-                        }                       
+                        raindrop.notifyDeleted();
                     }
                 } 
 

@@ -29,6 +29,8 @@ import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteFactory;
 import openpkm.base.Note;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.ReadLaterProviderExt;
+import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Source;
 import openpkm.base.SourceFactory;
 import openpkm.base.SourceProvider;
@@ -44,6 +46,7 @@ import openpkm.base.Topic;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
+import openpkm.base.WatchLaterProviderExt;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
 import org.openide.WizardDescriptor;
@@ -106,6 +109,48 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
             }              
         }          
     }
+    
+    @Override
+    public void archive(boolean recycleBin) 
+    {
+        Source source = getSource();
+        
+        if(source instanceof ReadLaterProviderExt provider)
+        {
+            if(provider.isReadLater())
+            {
+                provider.setReadLater(false);                
+                if(source instanceof StateSupport state)
+                {
+                    state.markModified();
+                }
+            }
+        }
+        
+        if(source instanceof WatchLaterProviderExt provider)
+        {
+            if(provider.isWatchLater())
+            {
+                provider.setWatchLater(false);                
+                if(source instanceof StateSupport state)
+                {
+                    state.markModified();
+                }
+            }            
+        }
+        
+        if(source instanceof RecycleBinProviderExt provider)
+        {
+            if(provider.isRecycleBin() != recycleBin)
+            {
+                provider.setRecycleBin(recycleBin);                
+                if(source instanceof StateSupport state)
+                {
+                    state.markModified();
+                }                
+            }
+        }
+    }    
 
     @Override
     public SourceProvider getProvider() 

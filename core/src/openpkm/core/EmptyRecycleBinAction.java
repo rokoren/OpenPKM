@@ -17,7 +17,7 @@ import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
-import openpkm.base.RecycleBinProvider;
+import openpkm.base.RecycleBinDataGroupProvider;
 
 /**
  *
@@ -31,7 +31,7 @@ import openpkm.base.RecycleBinProvider;
         iconBase = "openpkm/core/resources/bin_empty.png",
         displayName = "#CTL_EmptyRecycleBinAction",
         enabledOn = @ActionState(
-        type = RecycleBinProvider.class,
+        type = RecycleBinDataGroupProvider.class,
         property = "notEmpty"
     )
 )
@@ -40,9 +40,9 @@ public class EmptyRecycleBinAction implements ActionListener
 {
     private static final Logger LOG = Logger.getLogger(EmptyRecycleBinAction.class.getName());     
     
-    private final RecycleBinProvider provider;
+    private final RecycleBinDataGroupProvider provider;
 
-    public EmptyRecycleBinAction(RecycleBinProvider provider)
+    public EmptyRecycleBinAction(RecycleBinDataGroupProvider provider)
     {
         this.provider = provider;
     }

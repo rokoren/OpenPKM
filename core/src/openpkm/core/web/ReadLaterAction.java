@@ -13,9 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import javax.swing.JComponent;
-import openpkm.base.ReadLaterProvider;
 import openpkm.base.SourceProviderWrapper;
-import openpkm.base.WorkflowProvider;
 import openpkm.utils.SourceWizardPanel;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
@@ -27,6 +25,7 @@ import org.openide.loaders.DataFolder;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.NbBundle.Messages;
+import openpkm.base.ReadLaterDataGroupProvider;
 
 /**
  *
@@ -40,7 +39,7 @@ import org.openide.util.NbBundle.Messages;
         iconBase = "openpkm/core/resources/watch_window.png",
         displayName = "#CTL_ReadLaterAction",
         enabledOn = @ActionState(
-        type = ReadLaterProvider.class,
+        type = ReadLaterDataGroupProvider.class,
         property = "notEmpty"
     )
 )
@@ -49,9 +48,9 @@ public class ReadLaterAction implements ActionListener
 {
     private static final Logger LOG = Logger.getLogger(ReadLaterAction.class.getName());     
     
-    private final ReadLaterProvider provider;
+    private final ReadLaterDataGroupProvider provider;
 
-    public ReadLaterAction(ReadLaterProvider provider)
+    public ReadLaterAction(ReadLaterDataGroupProvider provider)
     {
         this.provider = provider;
     }
@@ -84,17 +83,14 @@ public class ReadLaterAction implements ActionListener
                 
                 if(data != null)
                 {
-                    SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                    if(sourceProvider != null)
+                    if(provider.contains(data))
                     {
-                        if(sourceProvider.getSource() instanceof WorkflowProvider workflowProvider)
+                        SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                        if(sourceProvider != null)
                         {
-                            if(workflowProvider.getWorkflow() == WorkflowProvider.Workflow.READ_LATER)
-                            {
-                                panels.add(new SourceWizardPanel(sourceProvider, WorkflowProvider.Workflow.RECYCLE_BIN));                  
-                            }            
-                        }                          
-                    }                                                                                                                        
+                            panels.add(new SourceWizardPanel(sourceProvider));                          
+                        }                           
+                    }                                                                                                                     
                 }                  
             }              
         } 

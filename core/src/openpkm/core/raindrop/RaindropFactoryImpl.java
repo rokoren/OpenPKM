@@ -17,7 +17,6 @@ import java.time.temporal.UnsupportedTemporalTypeException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -37,7 +36,6 @@ import openpkm.base.PropertiesProvider;
 import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
-import openpkm.base.WorkflowProvider;
 import openpkm.jcef.CefAppProvider;
 import openpkm.raindrop.Raindrop;
 import openpkm.raindrop.RaindropAccount;
@@ -85,7 +83,7 @@ public class RaindropFactoryImpl implements RaindropFactory
     
     @Override
     public DataGroup getDataGroup(Raindrop raindrop) 
-    {
+    {              
         String type = raindrop.getType();
         if(type.equals(Raindrop.TYPE_ARTICLE))
         {
@@ -107,6 +105,10 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             return DataGroup.VIDEOS;          
         }
+        else if(type.equals(Raindrop.TYPE_RECYCLE_BIN))
+        {
+            return DataGroup.RECYCLE_BIN;          
+        }        
         return null;
     }  
     
@@ -320,44 +322,16 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             state = State.DELETED;       
         } 
-    
+        
         @Override
-        public Workflow getWorkflow()
+        public boolean isRecycleBin()
         {
-            String name = props.getProperty(WorkflowProvider.PROP_WORKFLOW);
-            if(name != null)
+            if(getType().equals(TYPE_RECYCLE_BIN))
             {
-                Optional<WorkflowProvider.Workflow> optional = WorkflowProvider.Workflow.get(name);
-                if(optional.isPresent())
-                {
-                    return optional.get();
-                }
+                return true;
             }
-            return WorkflowProvider.Workflow.DEFAULT;
+            return false;
         }
-
-        @Override
-        public void setWorkflow(Workflow workflow)
-        {
-            if(workflow == null)
-            {
-                Object oldValue = props.remove(PROP_WORKFLOW);
-                if(oldValue != null)
-                {
-                    oldValue = oldValue.toString();
-                }
-                firePropertyChange(Raindrop.PROP_TYPE, oldValue, workflow);                
-            }
-            else
-            {
-                Object oldValue = props.setProperty(Raindrop.PROP_TYPE, workflow.toString());
-                if(oldValue != null)
-                {
-                    oldValue = oldValue.toString();
-                }                
-                firePropertyChange(Raindrop.PROP_TYPE, oldValue, workflow.toString());                
-            }                      
-        }    
     
         @Override
         public String getSourceID()
