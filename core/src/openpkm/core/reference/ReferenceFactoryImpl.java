@@ -52,6 +52,8 @@ import openpkm.base.IconProvider;
 import openpkm.base.LanguageProvider;
 import openpkm.base.PageProvider;
 import openpkm.base.Picture;
+import openpkm.base.PropertiesProvider;
+import openpkm.base.Source;
 import openpkm.base.Video;
 import openpkm.javafx.TextProvider;
 import openpkm.reference.AbstractFilesProvider;
@@ -506,6 +508,17 @@ public class ReferenceFactoryImpl implements ReferenceFactory
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
         }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new BookImpl(properties);
+        }          
     }
     
     private static final class ArticleImpl extends AbstractReference implements Article, LanguageProvider, FileNameProvider, PageProvider, MultiViewDescription
@@ -703,7 +716,19 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
-        }        
+        } 
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new ArticleImpl(properties);
+        }          
     }    
     
     private static final class DocumentImpl extends AbstractReference implements Document, FileNameProvider, PageProvider, MultiViewDescription
@@ -878,6 +903,18 @@ public class ReferenceFactoryImpl implements ReferenceFactory
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
         }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new DocumentImpl(properties);
+        }          
     }  
     
     public static final class PictureImpl extends AbstractReference implements Picture, DescriptionProvider, FileNameProvider, MultiViewDescription
@@ -1030,7 +1067,19 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
-        }        
+        }   
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new PictureImpl(properties);
+        }          
     }   
     
     private static final class VideoImpl extends AbstractReference implements Video, DescriptionProvider, FileNameProvider, MultiViewDescription
@@ -1211,7 +1260,19 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         {
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
-        }        
+        }   
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new VideoImpl(properties);
+        }          
     }  
     
     private static final class PdfMultiViewElement extends JFXPanel implements MultiViewElement, ItemListener

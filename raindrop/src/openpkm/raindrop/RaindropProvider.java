@@ -5,7 +5,6 @@
 package openpkm.raindrop;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import openpkm.base.Domain;
@@ -21,6 +20,6 @@ public interface RaindropProvider extends SourceProvider<Raindrop>
 {    
     Map<String, Raindrop> getRaindropsById();
     Collection<Raindrop> getRaindrops();
-    FileObject createRaindrop(String link, boolean important, String note, List<String> tags, Set<Domain> domains, Set<Topic> topics);
-    FileObject createRaindrop(RaindropCollection collection, String link, boolean important, String note, List<String> tags, Set<Domain> domains, Set<Topic> topics);
+    FileObject createRaindrop(String link, boolean important, String note, Set<String> tags, Set<Domain> domains, Set<Topic> topics);
+    FileObject createRaindrop(RaindropCollection collection, String link, boolean important, String note, Set<String> tags, Set<Domain> domains, Set<Topic> topics);
 }

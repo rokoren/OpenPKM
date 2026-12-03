@@ -23,6 +23,7 @@ import openpkm.base.DisplayNameProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TitleProvider;
 import openpkm.base.TopicsProvider;
@@ -339,6 +340,18 @@ public class WebPageFactoryImpl implements WebPageFactory
         {
             return TopComponent.PERSISTENCE_NEVER;
         } 
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new WebPageImpl(properties);
+        }
     }
     
     public static final class MultiViewElementImpl extends JPanel implements MultiViewElement

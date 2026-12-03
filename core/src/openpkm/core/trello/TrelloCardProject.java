@@ -219,6 +219,18 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
     } 
     
     @Override
+    public Source clone(PropertiesProvider provider)
+    {
+        Properties properties = new Properties();
+        properties.putAll(props);
+        if(provider != null)
+        {
+            properties.putAll(provider.getProperties());      
+        }
+        return new TrelloCardProject(projectDir, state, properties);
+    }      
+    
+    @Override
     public void notifyDeleted()
     {
         state.notifyDeleted();

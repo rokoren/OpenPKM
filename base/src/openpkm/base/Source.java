@@ -20,4 +20,5 @@ public interface Source extends Lookup.Provider
     String getAppID();
     LocalDateTime getTimeCreated();   
     void notifyDeleted(); 
+    Source clone(PropertiesProvider provider);
 }

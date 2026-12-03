@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openide.DialogDisplayer;
@@ -509,7 +510,7 @@ public class RaindropUtils
         return raindrops;
     }  
 
-    public static Properties createRaindrop(RaindropAccount account, RaindropCollection collection, String link, boolean important, List<String> tags, String note, RaindropFactory factory)
+    public static Properties createRaindrop(RaindropAccount account, RaindropCollection collection, String link, boolean important, Set<String> tags, String note, RaindropFactory factory)
     {
         // Construct the URL for the Raindrop.io API endpoint
         String apiUrl = "https://api.raindrop.io/rest/v1/raindrop";

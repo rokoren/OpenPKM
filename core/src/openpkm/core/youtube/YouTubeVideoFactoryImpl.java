@@ -33,6 +33,7 @@ import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
@@ -638,7 +639,19 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         {    
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             return provider.getImage(IconsProvider.ICON.YOUTUBE_VIDEO);
-        }     
+        } 
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new YouTubeVideoBase(properties);
+        }          
         
         @Override
         public String preferredID() 

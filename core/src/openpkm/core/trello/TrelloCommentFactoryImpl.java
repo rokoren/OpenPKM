@@ -17,6 +17,7 @@ import openpkm.base.DisplayNameProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.RemoteDataProvider;
+import openpkm.base.Source;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAction;
 import openpkm.trello.TrelloComment;
@@ -206,5 +207,10 @@ public class TrelloCommentFactoryImpl implements TrelloCommentFactory
         {
             return comment.getIcon(type);
         }
+
+        @Override
+        public Source clone(PropertiesProvider provider) {
+            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        }               
     }      
 }

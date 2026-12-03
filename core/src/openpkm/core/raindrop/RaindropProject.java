@@ -1350,7 +1350,13 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }            
             
             return false;
-        }                 
+        }  
+        
+        @Override
+        public void fireChange()
+        {
+            changeSupport.fireChange();
+        }
                 
         @Override
         public String getName() 
@@ -1528,7 +1534,13 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }            
             
             return false;
-        }                 
+        }  
+        
+        @Override
+        public void fireChange()
+        {
+            changeSupport.fireChange();
+        }        
                 
         @Override
         public String getName() 
@@ -1694,7 +1706,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }            
             
             return false;
-        }          
+        }               
         
         @Override
         public Comparator<DataObject> getComparator() 
@@ -3556,7 +3568,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }          
     }       
     
-    private final class RaindropProviderImpl extends AbstractAction implements RaindropProvider, PropertyChangeListener, FileChangeListener, ActionsProvider, OpenSupport, CloseSupport, Runnable 
+    private final class RaindropProviderImpl extends AbstractAction implements RaindropProvider, FileChangeListener, ActionsProvider, OpenSupport, CloseSupport, Runnable 
     { 
         private static final String PROP_RAINDROP_SYNC = "raindrop.sync";         
         
@@ -3675,7 +3687,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 
                 for(Raindrop raindrop : getRaindrops())
                 {
-                    raindrop.removeTitleListener(this);
                     FileObject file = rootDir.getFileObject(raindrop.getSourceID(), PropertiesProvider.EXTENSION);
                     if(file != null)
                     {
@@ -3716,10 +3727,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         {
                             Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
                             raindrops.put(raindrop.getSourceID(), raindrop);
-                            if(raindrop instanceof PropertyChangeSupport support)
-                            {
-                                support.addPropertyChangeListener(this);
-                            }
                         }
                         catch(IOException e)
                         {
@@ -3896,10 +3903,16 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         }
                         */
                         Raindrop oldRaindrop = getRaindropsById().get(raindrop.getSourceID()); 
+                        Source oldSource = oldRaindrop.clone(null);
                         oldRaindrop.setType(raindrop.getType());
                         oldRaindrop.setTitle(raindrop.getTitle());   
                         oldRaindrop.setImportant(raindrop.isImportant());
-                        oldRaindrop.setLastUpdate(raindrop.getLastUpdate());                      
+                        oldRaindrop.setLastUpdate(raindrop.getLastUpdate()); 
+                        if(oldRaindrop.isModified())
+                        {
+                            sourceModified(new SourceEventImpl(this, oldSource));
+                            sourceModified(new SourceEventImpl(this, oldRaindrop));
+                        }
                     }
                     else
                     {                                
@@ -3935,7 +3948,13 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     for(String key : keys)
                     {
                         Raindrop raindrop = getRaindropsById().get(key);
-                        raindrop.setWorkflow(WorkflowProvider.Workflow.RECYCLE_BIN);                  
+                        Source oldSource = raindrop.clone(null);
+                        raindrop.setWorkflow(WorkflowProvider.Workflow.RECYCLE_BIN);  
+                        if(raindrop.isModified())
+                        {
+                            sourceModified(new SourceEventImpl(this, oldSource));
+                            sourceModified(new SourceEventImpl(this, raindrop));                             
+                        }                       
                     }
                 } 
 
@@ -3987,13 +4006,13 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         } 
 
         @Override
-        public FileObject createRaindrop(String link, boolean important, String note, List<String> tags, Set<Domain> domains, Set<Topic> topics)
+        public FileObject createRaindrop(String link, boolean important, String note, Set<String> tags, Set<Domain> domains, Set<Topic> topics)
         {
             return createRaindrop(getRaindropCollection(), link, important, note, tags, domains, topics);
         }
         
         @Override
-        public FileObject createRaindrop(RaindropCollection collection, String link, boolean important, String note, List<String> tags, Set<Domain> domains, Set<Topic> topics)
+        public FileObject createRaindrop(RaindropCollection collection, String link, boolean important, String note, Set<String> tags, Set<Domain> domains, Set<Topic> topics)
         {
             FileObject root = getRootFolder();
             MarkdownSupport markdown = Lookup.getDefault().lookup(MarkdownSupport.class);  
@@ -4108,11 +4127,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             try
             {
                 Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
-                getRaindropsById().put(raindrop.getSourceID(), raindrop);   
-                if(raindrop instanceof PropertyChangeSupport support)
-                {
-                    support.addPropertyChangeListener(this);
-                }                
+                getRaindropsById().put(raindrop.getSourceID(), raindrop);                  
                 sourceAdded(new SourceEventImpl(this, raindrop));                             
             }           
             catch(IOException e)
@@ -4140,11 +4155,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             FileObject file = evt.getFile();
             Raindrop raindrop = getRaindropsById().remove(file.getName());  
             if(raindrop != null)
-            {
-                if(raindrop instanceof PropertyChangeSupport support)
-                {
-                    support.removePropertyChangeListener(this);
-                }                
+            {              
                 raindrop.notifyDeleted();
                 sourceDeleted(new SourceEventImpl(this, raindrop));
             }
@@ -4172,18 +4183,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             List<Action> actions = new ArrayList<>();
             actions.add(this);
             return actions;
-        }
-
-        @Override
-        public void propertyChange(PropertyChangeEvent evt) 
-        {
-            Properties props = (Properties)evt.getSource();
-            Raindrop raindrop = getRaindropsById().get(getFactory().getRaindrop(props).getSourceID());
-            if(raindrop instanceof StateSupport stateSupport)
-            {
-                stateSupport.markModified();
-                sourceModified(new SourceEventImpl(this, raindrop));
-            }
         }
     }  
     

@@ -11,4 +11,5 @@ package openpkm.base;
 public interface ReadLaterProvider extends DataGroupProvider
 {
     boolean isNotEmpty();
+    void fireChange();
 }

@@ -20,6 +20,7 @@ import openpkm.base.ActionProvider;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.Source;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
@@ -351,6 +352,18 @@ public class TrelloCardLinkImpl extends PropertyChangeSupport implements TrelloC
         props.putAll(provider.getProperties());        
         return true;
     } 
+    
+    @Override
+    public Source clone(PropertiesProvider provider)
+    {
+        Properties properties = new Properties();
+        properties.putAll(props);
+        if(provider != null)
+        {
+            properties.putAll(provider.getProperties());      
+        }
+        return new TrelloCardLinkImpl(properties);
+    }      
 
     private final class DisplayNameProviderImpl implements DisplayNameProvider, ChangeSupportProvider, PropertyChangeListener
     {

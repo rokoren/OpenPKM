@@ -48,6 +48,7 @@ import openpkm.base.IconsProvider;
 import openpkm.base.OpenSupport;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.ShortDescriptionProvider;
+import openpkm.base.Source;
 import openpkm.utils.NumberIcon;
 import openpkm.utils.Utils;
 import openpkm.youtube.GooglePasswordProvider;
@@ -752,7 +753,19 @@ public class YouTubeChannelFactoryImpl implements YouTubeChannelFactory
         {
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             return provider.getImage(IconsProvider.ICON.YOUTUBE_CHANNEL);
-        }         
+        }  
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new YouTubeChannelImpl(properties);
+        }          
         
         private final class IconProviderImpl implements IconProvider, OpenSupport, CloseSupport, ChangeSupportProvider, Runnable
         {        

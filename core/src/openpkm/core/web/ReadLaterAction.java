@@ -126,7 +126,11 @@ public class ReadLaterAction implements ActionListener
         boolean isFinish = DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION;
         for(SourceWizardPanel panel : panels)
         {
-            panel.finish(isFinish);          
+            panel.finish(isFinish);  
+            if(isFinish)
+            {
+                provider.fireChange();
+            }
         }                                                                  
     }     
 }

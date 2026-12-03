@@ -27,6 +27,8 @@ import openpkm.base.DrawboardPdfFactory;
 import openpkm.base.FileNameProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.LanguageProvider;
+import openpkm.base.PropertiesProvider;
+import openpkm.base.Source;
 import openpkm.jcef.CefClientProvider;
 import org.cef.browser.CefBrowser;
 import org.netbeans.core.spi.multiview.CloseOperationState;
@@ -303,6 +305,18 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
         }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new BookImpl(properties);
+        }          
     }
     
     private static final class ArticleImpl extends AbstractDrawboardPdf implements Article, LanguageProvider, FileNameProvider, MultiViewDescription
@@ -433,7 +447,19 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
         {
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
-        }        
+        }  
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new ArticleImpl(properties);
+        }          
     }    
     
     private static final class DocumentImpl extends AbstractDrawboardPdf implements Document, FileNameProvider, MultiViewDescription
@@ -541,6 +567,18 @@ public class DrawboardPdfFactoryImpl implements DrawboardPdfFactory
             IconProvider provider = getLookup().lookup(IconProvider.class);
             return provider.getIcon(BeanInfo.ICON_COLOR_16x16);
         }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new DocumentImpl(properties);
+        }          
     }    
     
     private static final class MultiViewElementImpl extends JPanel implements MultiViewElement

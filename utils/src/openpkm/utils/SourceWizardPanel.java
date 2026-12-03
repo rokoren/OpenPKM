@@ -72,15 +72,19 @@ public class SourceWizardPanel implements ActionListener, WizardDescriptor.Finis
             if(source instanceof WorkflowProvider workflowProvider)
             {
                 WorkflowProvider.Workflow workflow = (WorkflowProvider.Workflow)workflows.getSelectedItem();
-                workflowProvider.setWorkflow(workflow);
-                if(source instanceof StateSupport state)
+                if(workflowProvider.getWorkflow() != workflow)
                 {
-                    state.markModified();
-                }
-                SourceProviders sourceProviders = sourceProvider.getProvider().getProvider().getLookup().lookup(SourceProviders.class);
-                if(sourceProviders != null)
-                {
-                    sourceProviders.sourceModified(new SourceEventImpl(sourceProvider.getProvider(), source));
+                    workflowProvider.setWorkflow(workflow);
+                    if(source instanceof StateSupport state)
+                    {
+                        state.markModified();
+                        
+                        SourceProviders sourceProviders = sourceProvider.getProvider().getProvider().getLookup().lookup(SourceProviders.class);
+                        if(sourceProviders != null)
+                        {
+                            sourceProviders.sourceModified(new SourceEventImpl(sourceProvider.getProvider(), source));
+                        }                        
+                    }                    
                 }
             }            
         }            

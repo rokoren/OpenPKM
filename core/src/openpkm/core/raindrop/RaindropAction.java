@@ -151,7 +151,7 @@ public final class RaindropAction extends AbstractAction implements LookupListen
                 String note = (String) wiz.getProperty(Raindrop.PROP_NOTE);
                 Boolean important = (Boolean) wiz.getProperty(Raindrop.PROP_IMPORTANT);  
                 
-                List<String> tags = (List<String>) wiz.getProperty(TagsProvider.PROP_TAGS);  
+                Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);  
                 Set<Domain> domains = (Set<Domain>) wiz.getProperty(DomainsProvider.PROP_DOMAINS);  
                 Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);                
                                                               

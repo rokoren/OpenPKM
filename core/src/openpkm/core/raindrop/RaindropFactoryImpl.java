@@ -34,6 +34,7 @@ import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.LinkProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.WorkflowProvider;
@@ -272,17 +273,18 @@ public class RaindropFactoryImpl implements RaindropFactory
         return dateTime.format(DateTimeFormatter.ISO_DATE_TIME);
     }
 
-    private static class RaindropImpl extends PropertyChangeSupport implements Raindrop, LinkProvider, IconProvider, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription
+    private static class RaindropImpl extends PropertyChangeSupport implements Raindrop, LinkProvider, IconProvider, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription, PropertyChangeListener
     {   
-        protected final Properties props;    
+        private final Properties props;    
 
-        protected Lookup lkp; 
-        protected State state;    
+        private Lookup lkp; 
+        private State state;    
 
         public RaindropImpl(Properties props) 
         {
             super(props);
             this.props = props;
+            addPropertyChangeListener(this);
         }
     
         @Override
@@ -796,6 +798,27 @@ public class RaindropFactoryImpl implements RaindropFactory
         {
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             return provider.getImage(IconsProvider.ICON.RAINDROP);
+        }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new RaindropImpl(properties);
+        }          
+
+        @Override
+        public void propertyChange(PropertyChangeEvent evt) 
+        {
+            if(state != State.DELETED)
+            {
+                markModified();
+            }
         }
     
         /*

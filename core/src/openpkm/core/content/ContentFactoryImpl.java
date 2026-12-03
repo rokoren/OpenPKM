@@ -44,6 +44,7 @@ import openpkm.base.GoalsProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.LanguageProviderExt;
 import openpkm.base.LiteratureNote;
+import openpkm.base.Source;
 import openpkm.base.TitleProviderExt;
 import openpkm.utils.ShortDescriptionProviderImpl;
 
@@ -310,7 +311,7 @@ public class ContentFactoryImpl implements ContentFactory
             {
                 props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, modifier.toString());  
             }
-        }      
+        }               
     }  
     
     private static final class BookImpl extends AbstractContent implements Book, TitleProviderExt, DescriptionProviderExt, LanguageProviderExt
@@ -538,7 +539,19 @@ public class ContentFactoryImpl implements ContentFactory
         {  
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             return provider.getImage(IconsProvider.ICON.BOOK);             
-        }       
+        }  
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new BookImpl(properties);
+        }          
     }
     
     private static final class ArticleImpl extends AbstractContent implements Article, TitleProviderExt, LanguageProviderExt, FileNameProvider
@@ -704,6 +717,18 @@ public class ContentFactoryImpl implements ContentFactory
         {  
             return ImageUtilities.loadImage(ICON);             
         } 
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new ArticleImpl(properties);
+        }          
     }    
     
     private static final class DocumentImpl extends AbstractContent implements Document, DisplayNameProvider, FileNameProvider
@@ -798,7 +823,19 @@ public class ContentFactoryImpl implements ContentFactory
         public Image getIcon(int type) 
         {  
             return ImageUtilities.loadImage(ICON);             
-        }         
+        }  
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new DocumentImpl(properties);
+        }          
     } 
 
     private static final class NoteImpl extends AbstractContent implements Note, TitleProviderExt
@@ -870,7 +907,19 @@ public class ContentFactoryImpl implements ContentFactory
         public Image getIcon(int type) 
         {  
             return ImageUtilities.loadImage(ICON);             
-        }        
+        } 
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new NoteImpl(properties);
+        }          
     } 
     
     private static final class Idea extends AbstractContent implements Note, TitleProviderExt, SomedayMaybeProvider
@@ -988,6 +1037,18 @@ public class ContentFactoryImpl implements ContentFactory
                 props.setProperty(PROP_TICKLE_DATE, date.format(DateTimeFormatter.ISO_DATE));
             }
         }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new Idea(properties);
+        }          
     }  
     
     private static final class LiteratureNoteImpl extends AbstractContent implements LiteratureNote
@@ -1096,6 +1157,18 @@ public class ContentFactoryImpl implements ContentFactory
         {
             return props.getProperty(PROP_SUMMARY);
         }
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new LiteratureNoteImpl(properties);
+        }          
     }   
     
     private static final class DailyJot extends AbstractContent implements Note
@@ -1134,7 +1207,19 @@ public class ContentFactoryImpl implements ContentFactory
         public Image getIcon(int type) 
         {    
             return ImageUtilities.loadImage(ICON);           
-        }   
+        }  
+        
+        @Override
+        public Source clone(PropertiesProvider provider)
+        {
+            Properties properties = new Properties();
+            properties.putAll(props);
+            if(provider != null)
+            {
+                properties.putAll(provider.getProperties());      
+            }
+            return new DailyJot(properties);
+        }          
         
         private final class DisplayNameProviderImpl implements DisplayNameProvider
         {
