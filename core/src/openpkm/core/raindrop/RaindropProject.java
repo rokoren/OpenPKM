@@ -1199,6 +1199,10 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                 if(sourceProvider != null)
                 {
+                    if(sourceProvider.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
+                    {
+                        return false;
+                    }
                     Source source = sourceProvider.getSource();
                     if(source != null)
                     {  

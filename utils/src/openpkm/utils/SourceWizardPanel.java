@@ -3,7 +3,11 @@ package openpkm.utils;
 import java.awt.Dimension;
 import java.util.logging.Logger;
 import javax.swing.JCheckBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSeparator;
 import javax.swing.event.ChangeListener;
+import openpkm.base.IconsProvider;
 import openpkm.base.Source;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.WebPage;
@@ -35,8 +39,9 @@ public class SourceWizardPanel implements WizardDescriptor.FinishablePanel<Wizar
 
     public SourceWizardPanel(SourceProviderWrapper sourceProvider) 
     {
-        this.sourceProvider = sourceProvider; 
+        this.sourceProvider = sourceProvider;         
         checkBox = new JCheckBox("Move to Recycle Bin", true);
+        checkBox.setFocusable(false);
     }     
     
     public void finish(boolean isFinish)
@@ -133,7 +138,13 @@ public class SourceWizardPanel implements WizardDescriptor.FinishablePanel<Wizar
     @Override
     public void readSettings(WizardDescriptor wiz) 
     {
-        Object[] options = {checkBox};
+        IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+        JLabel label = new JLabel(provider.getIcon(IconsProvider.ICON.BIN));
+        JPanel panel = new JPanel();
+        panel.add(new JSeparator());
+        panel.add(label);
+        panel.add(checkBox);
+        Object[] options = {panel};
         wiz.setAdditionalOptions(options);        
     }
 
