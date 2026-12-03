@@ -23,7 +23,6 @@ public interface Raindrop extends Source, TitleProviderExt, StateSupport, Proper
     String TYPE_DOCUMENT    = "document";    
     String TYPE_BOOK        = "book";
     String TYPE_VIDEO       = "video";    
-    String TYPE_RECYCLE_BIN = "Recycle Bin"; 
     
     String PROP_ID            = "raindrop.id";
     String PROP_TYPE          = "raindrop.type";

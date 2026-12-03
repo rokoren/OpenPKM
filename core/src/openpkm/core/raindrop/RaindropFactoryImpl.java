@@ -33,6 +33,8 @@ import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.LinkProvider;
 import openpkm.base.PropertiesProvider;
+import openpkm.base.RecycleBinProvider;
+import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
@@ -83,7 +85,15 @@ public class RaindropFactoryImpl implements RaindropFactory
     
     @Override
     public DataGroup getDataGroup(Raindrop raindrop) 
-    {              
+    {
+        if(raindrop instanceof RecycleBinProvider provider)
+        {
+            if(provider.isRecycleBin())
+            {
+                return DataGroup.RECYCLE_BIN;
+            }
+        }          
+        
         String type = raindrop.getType();
         if(type.equals(Raindrop.TYPE_ARTICLE))
         {
@@ -104,11 +114,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         else if(type.equals(Raindrop.TYPE_VIDEO))
         {
             return DataGroup.VIDEOS;          
-        }
-        else if(type.equals(Raindrop.TYPE_RECYCLE_BIN))
-        {
-            return DataGroup.RECYCLE_BIN;          
-        }        
+        }      
         return null;
     }  
     
@@ -275,7 +281,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         return dateTime.format(DateTimeFormatter.ISO_DATE_TIME);
     }
 
-    private static class RaindropImpl extends PropertyChangeSupport implements Raindrop, LinkProvider, IconProvider, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription, PropertyChangeListener
+    private static class RaindropImpl extends PropertyChangeSupport implements Raindrop, LinkProvider, IconProvider, RecycleBinProviderExt, TagsProvider, BacklinksProvider, DomainsProvider, TopicsProvider, MultiViewDescription, PropertyChangeListener
     {   
         private final Properties props;    
 
@@ -326,12 +332,21 @@ public class RaindropFactoryImpl implements RaindropFactory
         @Override
         public boolean isRecycleBin()
         {
-            if(getType().equals(TYPE_RECYCLE_BIN))
+            String string = props.getProperty(PROP_RECYCLE_BIN);
+            if(string != null)
             {
-                return true;
+                return Boolean.parseBoolean(string);
             }
             return false;
         }
+        
+        @Override
+        public void setRecycleBin(boolean recycleBin)
+        {
+            boolean oldValue = isRecycleBin();
+            props.setProperty(PROP_RECYCLE_BIN, Boolean.toString(recycleBin));
+            firePropertyChange(PROP_RECYCLE_BIN, oldValue, recycleBin);
+        }  
     
         @Override
         public String getSourceID()

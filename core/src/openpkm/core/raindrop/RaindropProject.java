@@ -192,6 +192,7 @@ import openpkm.youtube.YouTubeService;
 import openpkm.base.WatchLaterDataGroupProvider;
 import openpkm.base.ReadLaterDataGroupProvider;
 import openpkm.base.RecycleBinDataGroupProvider;
+import openpkm.base.RecycleBinProviderExt;
 
 /**
  *
@@ -3940,7 +3941,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     for(String key : keys)
                     {
                         Raindrop raindrop = getRaindropsById().get(key);
-                        raindrop.notifyDeleted();
+                        if(raindrop instanceof RecycleBinProviderExt provider)
+                        {
+                            Source oldRaindrop = raindrop.clone(null);
+                            provider.setRecycleBin(true);   
+                            if(raindrop.isModified())
+                            {
+                                sourceModified(new SourceEventImpl(this, oldRaindrop));
+                                sourceModified(new SourceEventImpl(this, raindrop));                                
+                            }
+                        }
+                        else
+                        {
+                            raindrop.notifyDeleted();                            
+                        }
                     }
                 } 
 
