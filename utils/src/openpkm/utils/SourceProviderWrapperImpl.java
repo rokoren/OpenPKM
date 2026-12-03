@@ -35,6 +35,7 @@ import openpkm.base.Source;
 import openpkm.base.SourceFactory;
 import openpkm.base.SourceProvider;
 import openpkm.base.SourceProviderWrapper;
+import openpkm.base.SourceProviders;
 import openpkm.base.StateSupport;
 import openpkm.base.SummaryProvider;
 import openpkm.base.TagsProvider;
@@ -150,6 +151,18 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
                 }                
             }
         }
+        
+        if(source instanceof StateSupport state)
+        {
+            if(state.isModified())
+            {
+                SourceProviders sourceProviders = provider.getProvider().getLookup().lookup(SourceProviders.class);
+                if(sourceProviders != null)
+                {
+                    sourceProviders.sourceModified(new SourceEventImpl(provider, source));
+                }                  
+            }
+        }                     
     }    
 
     @Override
