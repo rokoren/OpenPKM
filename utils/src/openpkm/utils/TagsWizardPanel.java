@@ -37,7 +37,7 @@ public class TagsWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             button = new JButton(provider.getIcon(IconsProvider.ICON.TAG_HASH));
             button.setToolTipText("Add Tag");
-            field = new JTextField(12);
+            field = new JTextField(13);
             button.addActionListener(this);
             field.addActionListener(this);
             component = new TagsVisualPanel();
