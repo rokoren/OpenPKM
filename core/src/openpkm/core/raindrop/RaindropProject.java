@@ -4083,7 +4083,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         factory.save(raindrop, os, "Created by Raindrop project: " + getTitle()); 
                         os.close();
                         FileObject file = createData(raindrop, markdown);                         
-                        LOG.info("Raindrop saved: " + raindrop.getSourceID());                             
+                        LOG.info("Raindrop saved: " + raindrop.getSourceID()); 
+                        RP.post(this, 4000);                                 
                         return file;
                     }
                     catch(IOException e)
