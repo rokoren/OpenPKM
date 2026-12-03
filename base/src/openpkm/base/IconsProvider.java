@@ -61,6 +61,7 @@ public interface IconsProvider
         BULLET_DELETE,
         BULLET_MAGNIFY,
         TAG_YELLOW,
+        TAG_HASH,
         TAG_PURPLE,
         TAG_BLUE,
         TAG_RED,

@@ -3899,12 +3899,22 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             }                            
                         }
                         */
-                        Raindrop oldRaindrop = getRaindropsById().get(raindrop.getSourceID()); 
+                        Raindrop oldRaindrop = getRaindropsById().get(raindrop.getSourceID());
                         Source oldSource = oldRaindrop.clone(null);
+                        
+                        if(oldRaindrop instanceof RecycleBinProviderExt provider)
+                        {
+                            if(provider.isRecycleBin())
+                            {
+                                provider.setRecycleBin(false);
+                            }
+                        }                        
+                        
                         oldRaindrop.setType(raindrop.getType());
                         oldRaindrop.setTitle(raindrop.getTitle());   
                         oldRaindrop.setImportant(raindrop.isImportant());
                         oldRaindrop.setLastUpdate(raindrop.getLastUpdate()); 
+                        
                         if(oldRaindrop.isModified())
                         {
                             sourceModified(new SourceEventImpl(this, oldSource));
@@ -4084,7 +4094,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         os.close();
                         FileObject file = createData(raindrop, markdown);                         
                         LOG.info("Raindrop saved: " + raindrop.getSourceID()); 
-                        RP.post(this, 4000);                                 
+                        RP.post(this, 10000);                                 
                         return file;
                     }
                     catch(IOException e)

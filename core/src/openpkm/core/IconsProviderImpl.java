@@ -125,6 +125,9 @@ public class IconsProviderImpl implements IconsProvider
     
     @StaticResource()
     public static final String ICON_BULLET_MAGNIFY = "openpkm/core/resources/bullet_magnify.png";       
+
+    @StaticResource()
+    public static final String ICON_TAG_HASH = "openpkm/core/resources/tag_hash.png";  
     
     @StaticResource()
     public static final String ICON_TAG_YELLOW = "openpkm/core/resources/tag_yellow.png";    
@@ -282,7 +285,9 @@ public class IconsProviderImpl implements IconsProvider
             case BULLET_DELETE:
             return ICON_BULLET_DELETE;              
             case BULLET_MAGNIFY:
-            return ICON_BULLET_MAGNIFY;                          
+            return ICON_BULLET_MAGNIFY;              
+            case TAG_HASH:
+            return ICON_TAG_HASH;                          
             case TAG_YELLOW:
             return ICON_TAG_YELLOW;                                      
             case TAG_PURPLE:
