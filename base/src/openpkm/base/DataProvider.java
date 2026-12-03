@@ -13,7 +13,7 @@ import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public interface DataProvider 
 {
