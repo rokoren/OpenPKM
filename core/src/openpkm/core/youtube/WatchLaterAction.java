@@ -83,11 +83,14 @@ public class WatchLaterAction implements ActionListener
                 
                 if(data != null)
                 {
-                    SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                    if(sourceProvider != null)
+                    if(provider.contains(data))
                     {
-                        panels.add(new SourceWizardPanel(sourceProvider));                           
-                    }                                                                                
+                        SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                        if(sourceProvider != null)
+                        {
+                            panels.add(new SourceWizardPanel(sourceProvider));                          
+                        }                           
+                    }                                                                                                   
                 }                  
             }              
         } 

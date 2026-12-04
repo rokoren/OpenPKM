@@ -33,13 +33,13 @@ import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
-import openpkm.base.ReadLaterProvider;
 import openpkm.base.RecycleBinProvider;
 import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Source;
 import openpkm.base.TagsProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
+import openpkm.base.WatchLaterProvider;
 import openpkm.base.WatchLaterProviderExt;
 import openpkm.utils.DateTimeUtils;
 import openpkm.youtube.GooglePasswordProvider;
@@ -91,11 +91,11 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
             }
         }  
 
-        if(video instanceof ReadLaterProvider provider)
+        if(video instanceof WatchLaterProvider provider)
         {
-            if(provider.isReadLater())
+            if(provider.isWatchLater())
             {
-                return DataGroup.READ_LATER;
+                return DataGroup.WATCH_LATER;
             }
         }  
         
