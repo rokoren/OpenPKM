@@ -13,7 +13,6 @@ import java.util.Set;
 import openpkm.base.BacklinksProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DrawboardPdf;
-import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
@@ -28,7 +27,7 @@ import org.openide.util.lookup.Lookups;
  *
  * @author Rok Koren
  */
-public abstract class AbstractDrawboardPdf implements DrawboardPdf, TitleProvider, DisplayNameProvider, IconProvider, TagsProvider, BacklinksProvider, TopicsProvider, GoalsProvider
+public abstract class AbstractDrawboardPdf implements DrawboardPdf, TitleProvider, DisplayNameProvider, IconProvider, TagsProvider, BacklinksProvider, TopicsProvider
 {
     @StaticResource()
     public static final String ICON = "openpkm/core/resources/drawboard-pdf.png";     
@@ -154,18 +153,7 @@ public abstract class AbstractDrawboardPdf implements DrawboardPdf, TitleProvide
             return Set.of(topics.split(","));                   
         }                
         return Collections.EMPTY_SET;
-    }
-    
-    @Override
-    public Set<String> getGoals()
-    {
-        String goals = props.getProperty(PROP_GOALS);
-        if(goals != null)
-        {
-            return Set.of(goals.split(","));                   
-        }                
-        return Collections.EMPTY_SET;
-    }        
+    }      
 
     @Override
     public Image getIcon(int type) 

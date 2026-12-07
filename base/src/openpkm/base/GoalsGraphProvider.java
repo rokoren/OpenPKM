@@ -14,8 +14,10 @@ import java.util.Set;
  */
 public interface GoalsGraphProvider  
 {
+    String PROP_NEO4J_INSTANCE_ID = "neo4j.instance.id";
+    
     Goal getGoal(String goalID);
-    List<Goal> getRootGoals();  
+    List<Goal> getRootGoals(String projectID);  
     List<ChildrenGoal> getChildrenGoals(String parentID);
     Goal addRootGoal(String projectID, String name, Goal.Level level, Set<String> tags, Set<Topic> topics);
     ChildrenGoal addChildrenGoal(String projectID, Goal goal, String name, Goal.Level level, Set<String> tags, Set<Topic> topics);

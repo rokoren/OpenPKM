@@ -58,12 +58,7 @@ public interface GroupProvider
     // VIDEOS
     DisplayNameProvider DISPLAY_NAME_PROVIDER_VIDEO = new DisplayNameProviderImpl("Videos");
     IconProvider ICON_PROVIDER_VIDEO = new IconProviderImpl(IconsProvider.ICON.VIDEOS);    
-    ActionsProvider ACTIONS_PROVIDER_VIDEO = new ActionsProviderImpl("Actions/OpenPKM/Video"); 
-
-    // TASKS
-    DisplayNameProvider DISPLAY_NAME_PROVIDER_TASK = new DisplayNameProviderImpl("Tasks");
-    IconProvider ICON_PROVIDER_TASK = new IconProviderImpl(IconsProvider.ICON.TASK);    
-    ActionsProvider ACTIONS_PROVIDER_TASK = new ActionsProviderImpl("Actions/OpenPKM/Task");     
+    ActionsProvider ACTIONS_PROVIDER_VIDEO = new ActionsProviderImpl("Actions/OpenPKM/Video");  
     
     // WATCH LATER
     DisplayNameProvider DISPLAY_NAME_PROVIDER_WATCH_LATER = new DisplayNameProviderImpl("Watch Later");

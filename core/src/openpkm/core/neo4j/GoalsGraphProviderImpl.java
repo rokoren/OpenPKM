@@ -26,6 +26,7 @@ import openpkm.neo4j.Neo4jProvider;
 import org.neo4j.driver.Session;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
+import org.openide.util.NbPreferences;
 import org.openide.util.lookup.ServiceProvider;
 
 /**
@@ -38,7 +39,7 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     private static final Logger LOG = Logger.getLogger(GoalsGraphProviderImpl.class.getName());      
     
     private Neo4jInstance neo4jInstance; 
-    private List<Goal> rootGoals; 
+    private Map<String, List<Goal>> rootGoals; 
 
     private final Map<String, Goal> goals = new HashMap<>();        
     private final Map<String, List<ChildrenGoal>> childrenGoals = new HashMap<>();        
@@ -49,7 +50,7 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     {
         if(neo4jInstance == null)
         {
-            String instanceID = props.getProperty(PROP_NEO4J_INSTANCE_ID);
+            String instanceID = NbPreferences.forModule(GoalsGraphProvider.class).get(PROP_NEO4J_INSTANCE_ID, null); 
             if(instanceID != null)
             {
                 Neo4jProvider provider = Lookup.getDefault().lookup(Neo4jProvider.class);
@@ -82,17 +83,22 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }
 
     @Override
-    public List<Goal> getRootGoals()
+    public List<Goal> getRootGoals(String projectID)
     {
         if(rootGoals == null)
         {
-            rootGoals = getNeo4jInstance().getRootGoals(getProjectDirectory().getName());
-            for(Goal goal : rootGoals)
+            rootGoals = new HashMap<>();
+        }
+        List<Goal> projectGoals = rootGoals.get(projectID);
+        if(projectGoals == null)
+        {
+            projectGoals = getNeo4jInstance().getRootGoals(projectID);
+            for(Goal goal : projectGoals)
             {
                 goals.put(goal.getGoalID(), goal);
-            }
+            }            
         }
-        return rootGoals;
+        return projectGoals;
     }
 
     @Override
@@ -120,11 +126,11 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
             session = getNeo4jInstance().getSession();
             Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, level, tags);
 
-            getRootGoals().add(goal);
+            getRootGoals(projectID).add(goal);
 
             for(Topic topic : topics)
             {
-                getNeo4jInstance().thoughtHasTopic(session, goal, topic, VisibilityProvider.Modifier.PUBLIC);
+                getNeo4jInstance().goalHasTopic(session, goal, topic, VisibilityProvider.Modifier.PUBLIC);
             }                             
 
             goals.put(goal.getGoalID(), goal);

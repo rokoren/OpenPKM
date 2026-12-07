@@ -186,6 +186,31 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
         }
         return Collections.EMPTY_SET;
     }  
+
+    @Override
+    public Set<Goal> getGoals()
+    {
+        GoalsGraphProvider goalsProvider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
+        Source source = provider.getSource(sourceID);
+        if(goalsProvider != null && source instanceof PropertiesProvider propsProvider)
+        {
+            String string = propsProvider.getProperties().getProperty(GoalsProvider.PROP_GOALS);
+            if(string != null && !string.isBlank())
+            {
+                List<Goal> goals = new ArrayList<>();
+                for(String goalID : Set.of(string.split(",")))
+                {
+                    Goal goal = goalsProvider.getGoal(goalID);
+                    if(goal != null)
+                    {
+                        goals.add(goal);
+                    }
+                }
+                return new HashSet<>(goals);
+            }
+        }
+        return Collections.EMPTY_SET;        
+    }
     
     @Override
     public Set<Thought> getThoughts()

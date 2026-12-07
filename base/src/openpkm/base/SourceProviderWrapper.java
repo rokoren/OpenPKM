@@ -10,9 +10,9 @@ import org.openide.loaders.DataObject;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
-public interface SourceProviderWrapper extends TagsProvider, ThoughtsProvider, BacklinksProvider, ActionsProvider
+public interface SourceProviderWrapper extends TagsProvider, GoalsProvider, ThoughtsProvider, BacklinksProvider, ActionsProvider
 {
     Source getSource();
     boolean isDataGroup(SourceFactory.DataGroup group);

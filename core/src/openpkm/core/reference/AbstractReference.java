@@ -14,7 +14,6 @@ import java.util.Properties;
 import java.util.Set;
 import openpkm.base.BacklinksProvider;
 import openpkm.base.DisplayNameProvider;
-import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
@@ -31,7 +30,7 @@ import org.openide.util.Lookup;
  *
  * @author Rok Koren
  */
-public abstract class AbstractReference implements Reference, DisplayNameProvider, IconProvider, ShortDescriptionProvider, TagsProvider, BacklinksProvider, TopicsProvider, GoalsProvider, VisibilityProvider
+public abstract class AbstractReference implements Reference, DisplayNameProvider, IconProvider, ShortDescriptionProvider, TagsProvider, BacklinksProvider, TopicsProvider, VisibilityProvider
 {
     public static final String EXT_GIF = "gif";
     public static final String EXT_JPG = "jpg";
@@ -144,17 +143,6 @@ public abstract class AbstractReference implements Reference, DisplayNameProvide
         if(topics != null)
         {
             return Set.of(topics.split(","));                   
-        }                
-        return Collections.EMPTY_SET;
-    }
-    
-    @Override
-    public Set<String> getGoals()
-    {
-        String goals = props.getProperty(PROP_GOALS);
-        if(goals != null)
-        {
-            return Set.of(goals.split(","));                   
         }                
         return Collections.EMPTY_SET;
     }     

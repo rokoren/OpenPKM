@@ -476,7 +476,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new LinkProviderImpl());                
                 list.add(new PictureProviderImpl()); 
                 list.add(new VideoProviderImpl()); 
-                list.add(new TasksProvider()); 
                 list.add(new ReadLaterProviderImpl()); 
                 list.add(new WatchLaterProviderImpl()); 
                 list.add(new RecycleBinProviderImpl());  
@@ -1769,124 +1768,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }
         } 
     }        
-
-    private final class TasksProvider implements DataGroupProvider, SourceEventListener
-    {                        
-        private final ChangeSupport changeSupport; 
-
-        public TasksProvider()
-        {
-            changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
-        }        
-        
-        @Override
-        public Lookup.Provider getProvider()
-        {
-            return RaindropProject.this;
-        }   
-        
-        @Override
-        public DisplayNameProvider getDisplayNameProvider() 
-        {
-            return DISPLAY_NAME_PROVIDER_TASK;
-        } 
-        
-        @Override
-        public IconProvider getIconProvider()
-        {
-            return ICON_PROVIDER_TASK;
-        }
-        
-        @Override
-        public ActionsProvider getActionsProvider() 
-        {
-            return ACTIONS_PROVIDER_TASK;
-        }          
-        
-        @Override
-        public Integer getPosition() 
-        {
-            return POSITION_TASKS;
-        }                
-
-        @Override
-        public void addChangeListener(ChangeListener listener) 
-        {
-            changeSupport.addChangeListener(listener);
-        }
-
-        @Override
-        public void removeChangeListener(ChangeListener listener) 
-        {
-            changeSupport.removeChangeListener(listener);
-        }   
-
-        @Override
-        public List<FileObject> getFiles() throws IOException
-        {
-            return List.of(getDataDirectory().getChildren());
-        }
-        
-        @Override
-        public Comparator<DataObject> getComparator() 
-        {
-            return DataGroupProvider.displayNameComparator();
-        }  
-        
-        @Override
-        public boolean isReversed()
-        {
-            return false;
-        }        
-
-        @Override
-        public String getName() 
-        {
-            return "task";
-        }
-
-        @Override
-        public boolean contains(DataObject data) 
-        {
-            if(data != null)
-            {
-                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                if(sourceProvider != null)
-                {
-                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.TASKS);         
-                }                                                               
-            }                                    
-            return false;
-        }           
-
-        @Override
-        public void sourceDeleted(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-    } 
     
     private final class ChannelProviderImpl implements DataGroupProvider, SourceEventListener
     {                        

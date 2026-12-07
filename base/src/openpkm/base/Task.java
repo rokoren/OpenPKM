@@ -14,13 +14,18 @@ import java.util.Optional;
  */
 public interface Task extends Source, StateSupport, PropertiesProvider, TitleProviderExt, DescriptionProviderExt
 {
-    String getTaskID(); 
+    String PROP_TITLE       = "task.title";
+    String PROP_DESCRIPTION = "task.description";    
+    String PROP_DONE        = "task.done";
+    String PROP_START_DATE  = "task.date.start";
+    String PROP_DUE_DATE    = "task.date.due";
+    
     boolean isDone();
-    void setDone(boolean achieved);   
+    void setDone(boolean done);   
     LocalDate getStartDate();
     void setStartDate(LocalDate date);  
-    LocalDate getEndDate();
-    void setEndDate(LocalDate date);   
+    LocalDate getDueDate();
+    void setDueDate(LocalDate date);   
     
     public enum Energy 
     {

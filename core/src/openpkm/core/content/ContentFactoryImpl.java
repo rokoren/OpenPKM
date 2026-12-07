@@ -40,7 +40,6 @@ import openpkm.base.ContentFactory;
 import openpkm.base.DescriptionProviderExt;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.FileNameProvider;
-import openpkm.base.GoalsProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.LanguageProviderExt;
 import openpkm.base.LiteratureNote;
@@ -148,7 +147,7 @@ public class ContentFactoryImpl implements ContentFactory
         LOG.info("Content saved");
     }      
     
-    private static abstract class AbstractContent extends PropertyChangeSupport implements Content, IconProvider, TagsProvider, TopicsProvider, GoalsProvider, BacklinksProvider, VisibilityProvider
+    private static abstract class AbstractContent extends PropertyChangeSupport implements Content, IconProvider, TagsProvider, TopicsProvider, BacklinksProvider, VisibilityProvider
     {          
         protected static final Logger LOG = Logger.getLogger(AbstractContent.class.getName());     
 
@@ -272,18 +271,7 @@ public class ContentFactoryImpl implements ContentFactory
                 return Set.of(topics.split(","));                   
             }                
             return Collections.EMPTY_SET;
-        }
-        
-        @Override
-        public Set<String> getGoals()
-        {
-            String goals = props.getProperty(PROP_GOALS);
-            if(goals != null)
-            {
-                return Set.of(goals.split(","));                   
-            }                
-            return Collections.EMPTY_SET;
-        }        
+        }       
 
         @Override
         public VisibilityProvider.Modifier getModifier()

@@ -14,5 +14,5 @@ public interface GoalsProvider
 {
     String PROP_GOALS = "goals";     
     
-    Set<String> getGoals();     
+    Set<Goal> getGoals();     
 }

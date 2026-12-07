@@ -44,7 +44,7 @@ import org.openide.util.lookup.Lookups;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class TreeOfThoughtsNode extends AbstractNode implements ChangeListener
 {

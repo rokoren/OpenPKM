@@ -29,7 +29,6 @@ import javax.swing.JToolBar;
 import openpkm.base.BacklinksProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DomainsProvider;
-import openpkm.base.GoalsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
@@ -242,7 +241,7 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
         LOG.info("YouTube Video saved");
     }       
     
-    private static class YouTubeVideoImpl extends YouTubeVideoBase implements DisplayNameProvider, DomainsProvider, TopicsProvider, GoalsProvider, TagsProvider, BacklinksProvider
+    private static class YouTubeVideoImpl extends YouTubeVideoBase implements DisplayNameProvider, DomainsProvider, TopicsProvider, TagsProvider, BacklinksProvider
     {    
         public YouTubeVideoImpl(Properties props)
         {
@@ -288,17 +287,6 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
             if(topics != null)
             {
                 return Set.of(topics.split(","));                   
-            }                
-            return Collections.EMPTY_SET;
-        } 
-        
-        @Override
-        public Set<String> getGoals()
-        {
-            String goals = props.getProperty(PROP_GOALS);
-            if(goals != null)
-            {
-                return Set.of(goals.split(","));                   
             }                
             return Collections.EMPTY_SET;
         }         
