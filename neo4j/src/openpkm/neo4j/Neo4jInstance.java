@@ -4,13 +4,11 @@
  */
 package openpkm.neo4j;
 
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.Properties;
 import java.util.Set;
 import java.util.prefs.Preferences;
 import openpkm.base.ChildrenDomain;
@@ -18,7 +16,6 @@ import openpkm.base.ChildrenGoal;
 import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
 import openpkm.base.Domain;
-import openpkm.base.DomainChannel;
 import openpkm.base.Goal;
 import openpkm.base.Thought;
 import openpkm.base.Topic;
@@ -79,12 +76,23 @@ public interface Neo4jInstance
     ChildrenTopic addChildrenTopic(String parentID, String topicID, String name, String tag, VisibilityProvider.Modifier modifier);
     void removeChildrenTopic(ChildrenTopic topic);
    
+    /*
     List<Goal> getRootGoals(String projectID);    
     List<ChildrenGoal> getChildrenGoals(String parentID);    
     Goal addRootGoal(String topic, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming);    
     void removeRootGoal(String goalID);    
     ChildrenGoal addChildrenGoal(String parentID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming, VisibilityProvider.Modifier modifier);    
     void removeChildrenGoal(ChildrenGoal goal);   
+    */
+    
+    Goal getGoal(String goalID) throws NoSuchElementException;
+    List<Goal> getRootGoals(String projectID);    
+    List<ChildrenGoal> getChildrenGoals(String parentID);    
+    Goal addRootGoal(Session session, String projectID, String name, Goal.Level level, Set<String> tags) throws Exception;  
+    ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, Goal.Level level, Set<String> tags) throws Exception; 
+    void goalHasTopic(Session session, Goal goal, Topic topic, VisibilityProvider.Modifier visibility) throws Exception;
+    void goalHasParent(Session session, Goal goal, Goal parent, VisibilityProvider.Modifier visibility) throws Exception;  
+    void removeGoal(Session session, String goalID) throws Exception;       
     
     Thought getThought(String thoughtID) throws NoSuchElementException;
     List<Thought> getRootThoughts(String projectID);    
@@ -92,7 +100,6 @@ public interface Neo4jInstance
     Thought addRootThought(Session session, String projectID, String text, Thought.Type type, Set<String> tags) throws Exception;  
     ChildrenThought addChildrenThought(Session session, String projectID, Thought parent, String text, Thought.Type type, Set<String> tags) throws Exception; 
     void thoughtHasTopic(Session session, Thought thought, Topic topic, VisibilityProvider.Modifier visibility) throws Exception;
-    void thoughtHasGoal(Session session, Thought thought, Goal goal, VisibilityProvider.Modifier visibility) throws Exception;
     void thoughtHasParent(Session session, Thought thought, Thought parent, VisibilityProvider.Modifier visibility) throws Exception;  
     void removeThought(Session session, String thoughtID) throws Exception;       
     

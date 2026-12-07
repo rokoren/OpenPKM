@@ -22,6 +22,7 @@ public interface SourceFactory<T extends Source>
         LINKS,
         PICTURES,
         VIDEOS,
+        TASKS,        
         CHANNELS,
         READ_LATER,
         WATCH_LATER,

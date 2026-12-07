@@ -57,6 +57,7 @@ import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
 import org.openide.util.ChangeSupport;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -426,13 +427,13 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
 
                 if(goals != null)
                 {
-                    GoalsGraphProvider goalsGraphProvider = contetntProvider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
+                    GoalsGraphProvider goalsGraphProvider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
                     if(goalsGraphProvider != null)
                     {
                         StringJoiner joiner = new StringJoiner(",");
                         for(Goal goal : goals)
                         {
-                            joiner.add(goalsGraphProvider.getTreeID(goal));
+                            joiner.add(goal.getGoalID());
                         }
                         props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
                     }

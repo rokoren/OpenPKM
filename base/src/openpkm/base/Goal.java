@@ -17,31 +17,13 @@ public interface Goal
 {    
     String getGoalID();
     String getName();
-    void setName(String name); 
-    String getTag();
-    void setTag(String tag);    
+    void setName(String name);  
     Level getLevel();
     void setLevel(Level level);
     boolean isAchieved();
     void setAchieved(boolean achieved);
     LocalDate getAchievedDate();
-    void setAchievedDate(LocalDate date);      
-    LocalDate getStartDate();
-    void setStartDate(LocalDate date);  
-    LocalDate getEndDate();
-    void setEndDate(LocalDate date);
-    String getVision();
-    void setVision(String vision);
-    String getAccountability();
-    void setAccountability(String accountability);
-    String getRewards();
-    void setRewards(String rewards);
-    String getObstacles();
-    void setObstacles(String obstacles);
-    String getSupport();
-    void setSupport(String support);
-    String getBrainstorming();
-    void setBrainstorming(String brainstorming);       
+    void setAchievedDate(LocalDate date);           
     
     public enum Level 
     {

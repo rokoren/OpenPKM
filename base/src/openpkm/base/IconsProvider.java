@@ -48,6 +48,7 @@ public interface IconsProvider
         TWITTER,
         LINKEDIN,
         CHANNEL,
+        TASK,
         WATCH_LATER,
         READ_LATER,
         CHECK,

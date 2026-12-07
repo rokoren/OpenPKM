@@ -28,7 +28,6 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.TitleProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.Video;
@@ -236,7 +235,7 @@ public class YouTubeVideoDownloadAction implements ActionListener
                     StringJoiner joiner = new StringJoiner(",");
                     for(Goal goal : goals)
                     {
-                        joiner.add(goalsGraphProvider.getTreeID(goal));
+                        joiner.add(goal.getGoalID());
                     }
                     props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
                 }

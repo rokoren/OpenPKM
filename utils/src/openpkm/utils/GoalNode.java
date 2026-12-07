@@ -21,24 +21,24 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.VisibilityProvider;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
+import org.openide.explorer.view.CheckableNode;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
 import org.openide.util.lookup.Lookups;
-import org.openide.util.lookup.ProxyLookup;
 
 /**
  *
  * @author Rok Koren
  */
-public class GoalNode extends AbstractNode
+public class GoalNode extends AbstractNode implements CheckableNode
 {
     private final GoalsGraphProvider provider;
     private final Goal goal;
 
     public GoalNode(GoalsGraphProvider provider, Goal goal) 
     {
-        super(new GoalChildren(provider, goal), new ProxyLookup(Lookups.proxy(provider.getProvider()), Lookups.singleton(goal)));
+        super(new GoalChildren(provider, goal), Lookups.singleton(goal));
         setName(goal.getGoalID());
         setDisplayName(goal.getName());
         this.provider = provider;
@@ -71,6 +71,27 @@ public class GoalNode extends AbstractNode
     {
         return getIcon(true);
     }    
+
+    @Override
+    public boolean isCheckable() 
+    {
+        return true;
+    }
+
+    @Override
+    public boolean isCheckEnabled() {
+        return true;
+    }
+
+    @Override
+    public Boolean isSelected() {
+        return true;
+    }
+
+    @Override
+    public void setSelected(Boolean bln) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
     
     static final class GoalChildren extends Children.Keys<Goal> implements ChangeListener 
     {

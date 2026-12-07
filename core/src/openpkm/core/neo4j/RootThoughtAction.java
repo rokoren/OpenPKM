@@ -12,14 +12,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import javax.swing.JComponent;
-import openpkm.base.Goal;
-import openpkm.base.GoalsProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
-import openpkm.utils.GoalWizardPanel;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.ActionID;
@@ -53,7 +50,6 @@ public final class RootThoughtAction implements ActionListener {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
         panels.add(new ThoughtWizardPanel1());
         panels.add(new TopicWizardPanel());
-        panels.add(new GoalWizardPanel());
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -81,8 +77,7 @@ public final class RootThoughtAction implements ActionListener {
             Thought.Type type = (Thought.Type) wiz.getProperty("type");  
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
-            Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);  
-            Thought thought = context.addRootThought(text, type, tags, topics, goals);
+            Thought thought = context.addRootThought(text, type, tags, topics);
             if(thought != null)
             {
                 StatusDisplayer.getDefault().setStatusText("Thought saved with text: " + text);                

@@ -6,10 +6,9 @@ package openpkm.base;
 
 /**
  *
- * @author rokoren
+ * @author Rok Koren
  */
 public interface ChildrenGoal extends Goal
 {
-    String getParentID();
-    void setParentID(String parentID);        
+    String getParentID(); 
 }

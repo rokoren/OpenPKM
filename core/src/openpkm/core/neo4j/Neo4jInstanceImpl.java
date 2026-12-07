@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -583,6 +582,297 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
+    public Goal getGoal(String goalID) throws NoSuchElementException
+    {       
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.name AS name, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID")
+                .withParameters(Map.of("id", goalID))
+                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
+                .execute();    
+        
+        var record = result.records().getFirst();
+        String parentID = record.get("parentID").asString();
+        Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString)); 
+        
+        Goal goal = null;
+        if(parentID == null)
+        {
+            goal = new GoalImpl(record.get("ID").asString(), tags);
+        }
+        else
+        {
+            goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), tags);
+        }
+
+        goal.setName(record.get("name").asString());   
+        goal.setAchieved(record.get("achieved").asBoolean()); 
+        
+        Optional<Goal.Level> level = Goal.Level.get(record.get("level").asString());
+        if(level.isPresent())
+        {
+            goal.setLevel(level.get());
+        }            
+        
+        Value achivedDate = record.get("achivedDate");
+        if(!achivedDate.isNull())
+        {
+            goal.setAchievedDate(LocalDate.parse(achivedDate.asString(), DateTimeFormatter.ISO_DATE));
+        }        
+        
+        return goal;
+    }    
+    
+    @Override
+    public List<Goal> getRootGoals(String projectID)
+    {        
+        List<Goal> goals = new ArrayList<>();
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {project: $project}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
+                .withParameters(Map.of("project", projectID))
+                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
+                .execute();    
+        
+        var records = result.records();
+        records.forEach(record -> {
+            Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));            
+            Goal goal = new GoalImpl(record.get("ID").asString(), tags);
+            
+            goal.setName(record.get("name").asString());   
+            goal.setAchieved(record.get("achieved").asBoolean()); 
+
+            Optional<Goal.Level> level = Goal.Level.get(record.get("level").asString());
+            if(level.isPresent())
+            {
+                goal.setLevel(level.get());
+            }            
+
+            Value achivedDate = record.get("achivedDate");
+            if(!achivedDate.isNull())
+            {
+                goal.setAchievedDate(LocalDate.parse(achivedDate.asString(), DateTimeFormatter.ISO_DATE));
+            }              
+            
+            goals.add(goal);
+        });
+        return goals;
+    }
+    
+    @Override
+    public List<ChildrenGoal> getChildrenGoals(String parentID)
+    {
+        List<ChildrenGoal> goals = new ArrayList<>();
+        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.name AS name, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags")
+                .withParameters(Map.of("id", parentID))
+                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
+                .execute();    
+        
+        var records = result.records();
+        records.forEach(record -> {
+            Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));  
+            ChildrenGoal goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), tags);
+            
+            goal.setName(record.get("name").asString());   
+            goal.setAchieved(record.get("achieved").asBoolean()); 
+
+            Optional<Goal.Level> level = Goal.Level.get(record.get("level").asString());
+            if(level.isPresent())
+            {
+                goal.setLevel(level.get());
+            }            
+
+            Value achivedDate = record.get("achivedDate");
+            if(!achivedDate.isNull())
+            {
+                goal.setAchievedDate(LocalDate.parse(achivedDate.asString(), DateTimeFormatter.ISO_DATE));
+            }               
+                        
+            goals.add(goal);
+        });
+        return goals;
+    }
+    
+    @Override
+    public Goal addRootGoal(Session session, String projectID, String name, Goal.Level level, Set<String> tags) throws Exception
+    {
+        String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, level, tags));
+        Goal goal = new GoalImpl(goalID, tags);
+        goal.setName(name);
+        goal.setLevel(level);
+        return goal;
+    }  
+    
+    @Override
+    public ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, Goal.Level level, Set<String> tags) throws Exception
+    {
+        String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), projectID, name, level, tags));
+        ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, tags);
+        goal.setName(name);
+        goal.setLevel(level);
+        return goal;
+    }      
+    
+    @Override
+    public void goalHasTopic(Session session, Goal goal, Topic topic, VisibilityProvider.Modifier visibility) throws Exception
+    {
+        session.executeWriteWithoutResult(tx -> goalHasTopic(tx, goal.getGoalID(), topic.getTopicID(), visibility));       
+    }
+    
+    @Override
+    public void goalHasParent(Session session, Goal goal, Goal parent, VisibilityProvider.Modifier visibility) throws Exception
+    {
+        session.executeWriteWithoutResult(tx -> goalHasParent(tx, goal.getGoalID(), parent.getGoalID(), visibility)); 
+    }
+    
+    @Override
+    public void removeGoal(Session session, String thoughtID) throws Exception
+    {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }  
+    
+    private static class GoalImpl implements Goal, TagsProvider
+    {
+        private final String goalID;
+        
+        private String name;
+        private LocalDate achievedDate;
+        private Level level;
+        private boolean achieved;
+        
+        private final Set<String> tags; 
+
+        public GoalImpl(String goalID, Set<String> tags) 
+        {
+            this.goalID = goalID;
+            this.tags = tags;            
+        }
+                
+        @Override
+        public String getGoalID() 
+        {
+            return goalID;
+        }
+
+        @Override
+        public String getName() 
+        {
+            return name;
+        }
+
+        @Override
+        public void setName(String name) 
+        {
+            this.name = name;
+        }       
+        
+        @Override
+        public Level getLevel() 
+        {
+            return level;
+        }
+
+        @Override
+        public void setLevel(Level level) 
+        {
+            this.level = level;
+        }
+
+        @Override
+        public boolean isAchieved() 
+        {
+            return achieved;
+        }
+
+        @Override
+        public void setAchieved(boolean achieved) 
+        {
+            this.achieved = achieved;
+        }
+
+        @Override
+        public LocalDate getAchievedDate() 
+        {
+            return achievedDate;
+        }
+
+        @Override
+        public void setAchievedDate(LocalDate date) 
+        {
+            achievedDate = date;
+        } 
+        
+        @Override
+        public Set<String> getTags() 
+        {
+            return Collections.unmodifiableSet(tags);
+        }          
+        
+        @Override
+        public String toString()
+        {
+            return getName();
+        }
+    }     
+    
+    private static final class ChildrenGoalImpl extends GoalImpl implements ChildrenGoal
+    {
+        private String parentID;
+
+        public ChildrenGoalImpl(String parentID, String goalID, Set<String> tags) 
+        {
+            super(goalID, tags);
+            this.parentID = parentID;
+        }
+                
+        @Override
+        public String getParentID() 
+        {
+            return parentID;
+        }     
+    }  
+    
+    private static String createRootGoal(TransactionContext tx, String projectID, String name, Goal.Level level, Set<String> tags) 
+    {
+        var result = tx.run("""
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, level: $level, tags: $tags})
+            RETURN goal.id AS ID
+        """, Map.of("project", projectID, "name", name, "level", level.toString(), "tags", tags));
+        var record = result.single();
+        var goalID = record.get("ID").asString();
+        return goalID;
+    }  
+
+    private static String createChildrenGoal(TransactionContext tx, String parentID, String projectID, String name, Goal.Level level, Set<String> tags) 
+    {
+        var result = tx.run("""
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, level: $level, tags: $tags})
+            RETURN goal.id AS ID
+        """, Map.of("project", projectID, "name", name, "level", level.toString(), "tags", tags));
+        var record = result.single();
+        var goalID = record.get("ID").asString();
+        goalHasParent(tx, goalID, parentID, VisibilityProvider.Modifier.PUBLIC);
+        return goalID;
+    }  
+
+    private static void goalHasParent(TransactionContext tx, String goalID, String parentID, VisibilityProvider.Modifier visibility) 
+    {
+        tx.run("""              
+            MATCH (goal:Goal {id: $goalID})
+            MATCH (parent:Goal {id: $parentID})                
+            MERGE (goal)-[:HAS_PARENT {visibility: $visibility}]->(parent)
+            """, Map.of("goalID", goalID, "parentID", parentID, "visibility", visibility.toString())
+        );
+    }   
+    
+    private static void goalHasTopic(TransactionContext tx, String goalID, String topicID, VisibilityProvider.Modifier visibility) 
+    {
+        tx.run("""
+            MATCH (goal:Goal {id: $goalID})               
+            MATCH (topic:Topic {id: $topicID})
+            MERGE (goal)-[:HAS_TOPIC {visibility: $visibility}]->(topic)
+            """, Map.of("goalID", goalID, "topicID", topicID, "visibility", visibility.toString())
+        );
+    }      
+    
+    /*
+    @Override
     public List<Goal> getRootGoals(String projectID) 
     {
         List<Goal> goals = new ArrayList<>();
@@ -764,7 +1054,8 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public void removeChildrenGoal(ChildrenGoal goal) 
     {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }  
+    } 
+    */
     
     @Override
     public Thought getThought(String thoughtID) throws NoSuchElementException
@@ -871,12 +1162,14 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     {
         session.executeWriteWithoutResult(tx -> thoughtHasTopic(tx, thought.getThoughtID(), topic.getTopicID(), visibility));       
     }
-    
+
+    /*
     @Override
     public void thoughtHasGoal(Session session, Thought thought, Goal goal, VisibilityProvider.Modifier visibility) throws Exception
     {
         session.executeWriteWithoutResult(tx -> thoughtHasGoal(tx, thought.getThoughtID(), goal.getGoalID(), visibility));       
-    }    
+    } 
+    */
     
     @Override
     public void thoughtHasParent(Session session, Thought thought, Thought parent, VisibilityProvider.Modifier visibility) throws Exception
@@ -1316,315 +1609,5 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             MERGE (thought)-[:HAS_PARENT {visibility: $visibility}]->(parent)
             """, Map.of("thoughtID", thoughtID, "parentID", parentID, "visibility", visibility.toString())
         );
-    }      
-    
-    private static class GoalImpl implements Goal
-    {
-        private final String goalID;
-        
-        private String name, tag, vision, accountability, rewards, obstacles, support, brainstorming;
-        private LocalDate startDate, endDate, achievedDate;
-        private Level level;
-        private boolean achieved;
-
-        public GoalImpl(String goalID) 
-        {
-            this.goalID = goalID;
-        }
-                
-        @Override
-        public String getGoalID() 
-        {
-            return goalID;
-        }
-
-        @Override
-        public String getName() 
-        {
-            return name;
-        }
-
-        @Override
-        public void setName(String name) 
-        {
-            this.name = name;
-        }
-        
-        @Override
-        public String getTag() 
-        {
-            return tag;
-        }
-
-        @Override
-        public void setTag(String tag) 
-        {
-            this.tag = tag;
-        } 
-        
-        @Override
-        public Level getLevel() 
-        {
-            return level;
-        }
-
-        @Override
-        public void setLevel(Level level) 
-        {
-            this.level = level;
-        }
-
-        @Override
-        public boolean isAchieved() 
-        {
-            return achieved;
-        }
-
-        @Override
-        public void setAchieved(boolean achieved) 
-        {
-            this.achieved = achieved;
-        }
-
-        @Override
-        public LocalDate getAchievedDate() 
-        {
-            return achievedDate;
-        }
-
-        @Override
-        public void setAchievedDate(LocalDate date) 
-        {
-            achievedDate = date;
-        }
-
-        @Override
-        public LocalDate getStartDate() 
-        {
-            return startDate;
-        }
-
-        @Override
-        public void setStartDate(LocalDate date) 
-        {
-            startDate = date;
-        }
-
-        @Override
-        public LocalDate getEndDate() 
-        {
-            return endDate;
-        }
-
-        @Override
-        public void setEndDate(LocalDate date) 
-        {
-            endDate = date;
-        }        
-        
-        @Override
-        public String getVision() 
-        {
-            return vision;
-        }
-
-        @Override
-        public void setVision(String vision) 
-        {
-            this.vision = vision;
-        } 
-        
-        @Override
-        public String getAccountability() 
-        {
-            return accountability;
-        }
-
-        @Override
-        public void setAccountability(String accountability) 
-        {
-            this.accountability = accountability;
-        }   
-        
-        @Override
-        public String getRewards() 
-        {
-            return rewards;
-        }
-
-        @Override
-        public void setRewards(String rewards) 
-        {
-            this.rewards = rewards;
-        } 
-        
-        @Override
-        public String getObstacles() 
-        {
-            return obstacles;
-        }
-
-        @Override
-        public void setObstacles(String obstacles) 
-        {
-            this.obstacles = obstacles;
-        }  
-        
-        @Override
-        public String getSupport() 
-        {
-            return support;
-        }
-
-        @Override
-        public void setSupport(String support) 
-        {
-            this.support = support;
-        } 
-        
-        @Override
-        public String getBrainstorming() 
-        {
-            return brainstorming;
-        }
-
-        @Override
-        public void setBrainstorming(String brainstorming) 
-        {
-            this.brainstorming = brainstorming;
-        }          
-        
-        @Override
-        public String toString()
-        {
-            return getName();
-        }
-    }  
-    
-    private static final class ChildrenGoalImpl extends GoalImpl implements ChildrenGoal, VisibilityProvider
-    {
-        private String parentID;
-        private VisibilityProvider.Modifier modifier;
-
-        public ChildrenGoalImpl(String goalID) 
-        {
-            super(goalID);
-        }
-                
-        @Override
-        public String getParentID() 
-        {
-            return parentID;
-        }
-
-        @Override
-        public void setParentID(String parentID)
-        {
-            this.parentID = parentID;
-        }
-        
-        @Override
-        public VisibilityProvider.Modifier getModifier() 
-        {
-            return modifier;
-        }
-
-        @Override
-        public void setModifier(VisibilityProvider.Modifier modifier) 
-        {
-            this.modifier = modifier;
-        }        
-    }  
-
-    private static String createRootGoal(TransactionContext tx, String projectID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming) 
-    {
-        Map<String, Object> map = new HashMap<>();
-        map.put("project", projectID);
-        map.put("name", name);
-        map.put("tag", tag);
-        map.put("level", level.toString());           
-        map.put("vision", vision);
-        map.put("accountability", accountability);
-        map.put("rewards", rewards);
-        map.put("obstacles", obstacles); 
-        map.put("support", support);
-        map.put("brainstorming", brainstorming);            
-        
-        if(startDate == null)
-        {
-            map.put("startDate", null);
-        }
-        else
-        {
-            map.put("startDate", startDate.format(DateTimeFormatter.ISO_DATE));            
-        }
-        
-        if(endDate == null)
-        {
-            map.put("endDate", null);
-        } 
-        else
-        {
-            map.put("endDate", endDate.format(DateTimeFormatter.ISO_DATE));
-        }
-        
-        var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, tag: $tag, level: $level, startDate: $startDate, endDate: $endDate, vision: $vision, accountability: $accountability, rewards: $rewards, obstacles: $obstacles, support: $support, brainstorming: $brainstorming})
-            RETURN goal.id AS ID
-        """, map);
-        var goal = result.single();
-        var goalID = goal.get("ID").asString();
-        return goalID;
-    }    
-    
-    private static String createChildrenGoal(TransactionContext tx, String parentID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming, VisibilityProvider.Modifier modifier) 
-    {
-        Map<String, Object> map = new HashMap<>();
-        map.put("name", name);
-        map.put("tag", tag);
-        map.put("level", level.toString());           
-        map.put("vision", vision);
-        map.put("accountability", accountability);
-        map.put("rewards", rewards);
-        map.put("obstacles", obstacles); 
-        map.put("support", support);
-        map.put("brainstorming", brainstorming);            
-        
-        if(startDate == null)
-        {
-            map.put("startDate", null);
-        }
-        else
-        {
-            map.put("startDate", startDate.format(DateTimeFormatter.ISO_DATE));            
-        }
-        
-        if(endDate == null)
-        {
-            map.put("endDate", null);
-        } 
-        else
-        {
-            map.put("endDate", endDate.format(DateTimeFormatter.ISO_DATE));
-        }       
-        
-        var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), name: $name, tag: $tag, level: $level, startDate: $startDate, endDate: $endDate, vision: $vision, accountability: $accountability, rewards: $rewards, obstacles: $obstacles, support: $support, brainstorming: $brainstorming})
-            RETURN goal.id AS ID
-        """, map);
-        var goal = result.single();
-        var goalID = goal.get("ID").asString();
-        addGoalToParent(tx, parentID, goalID, modifier);
-        return goalID;
-    }  
-    
-    private static void addGoalToParent(TransactionContext tx, String parentID, String goalID, VisibilityProvider.Modifier modifier) 
-    {
-        tx.run("""
-            MATCH (goal:Goal {id: $goalID})
-            MATCH (parent:Goal {id: $parentID})
-            MERGE (goal)-[:SUBCLASS {accessibility: $accessibility}]->(parent)
-            """, Map.of("goalID", goalID, "parentID", parentID, "accessibility", modifier.toString())
-        );
-    }  
+    }          
 }

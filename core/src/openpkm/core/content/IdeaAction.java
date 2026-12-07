@@ -195,7 +195,7 @@ public class IdeaAction implements ActionListener
                     StringJoiner joiner = new StringJoiner(",");
                     for(Goal goal : goals)
                     {
-                        joiner.add(goalsGraphProvider.getTreeID(goal));
+                        joiner.add(goal.getGoalID());
                     }
                     props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
                 }

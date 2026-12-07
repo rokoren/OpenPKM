@@ -98,6 +98,9 @@ public class IconsProviderImpl implements IconsProvider
             
     @StaticResource()
     public static final String ICON_CHANNEL = "openpkm/core/resources/feed.png";     
+    
+    @StaticResource()
+    public static final String ICON_TASK = "openpkm/core/resources/date_task.png";     
 
     @StaticResource()
     public static final String ICON_CHECK = "openpkm/core/resources/check_box.png";     
@@ -263,7 +266,9 @@ public class IconsProviderImpl implements IconsProvider
             case LINKEDIN:
             return ICON_LINKEDIN;              
             case CHANNEL:
-            return ICON_CHANNEL;             
+            return ICON_CHANNEL;               
+            case TASK:
+            return ICON_TASK;                         
             case WATCH_LATER:
             return ICON_WATCH_LATER;   
             case READ_LATER:

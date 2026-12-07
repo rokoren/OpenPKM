@@ -12,7 +12,7 @@ import java.util.Set;
  */
 public interface GoalsProvider 
 {
-    String PROP_GOALS = "goals"; 
+    String PROP_GOALS = "goals";     
     
-    Set<String> getGoals();  
+    Set<String> getGoals();     
 }

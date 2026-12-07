@@ -11,7 +11,7 @@ import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public interface ThoughtsGraphProvider
 {
@@ -19,8 +19,8 @@ public interface ThoughtsGraphProvider
     Thought getThought(String thoughtID);
     List<Thought> getRootThoughts();  
     List<ChildrenThought> getChildrenThoughts(String parentID);
-    Thought addRootThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics, Set<Goal> goals);
-    ChildrenThought addChildrenThought(Thought thought, String text, Thought.Type type, Set<String> tags, Set<Topic> topics, Set<Goal> goals);
+    Thought addRootThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics);
+    ChildrenThought addChildrenThought(Thought thought, String text, Thought.Type type, Set<String> tags, Set<Topic> topics);
     void selectThought(Thought thought);
     void clearSelectedThought(Thought thought);
     Collection<Thought> getSelectedThoughts();

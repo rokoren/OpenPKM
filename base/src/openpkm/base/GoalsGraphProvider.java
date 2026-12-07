@@ -4,7 +4,6 @@
  */
 package openpkm.base;
 
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -13,20 +12,16 @@ import java.util.Set;
  *
  * @author Rok Koren
  */
-public interface GoalsGraphProvider extends GraphProvider  
+public interface GoalsGraphProvider  
 {
-    List<Goal> getGoals();
-    List<Goal> getRootGoals();
+    Goal getGoal(String goalID);
+    List<Goal> getRootGoals();  
     List<ChildrenGoal> getChildrenGoals(String parentID);
-    void addRootGoal(String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming);
-    void removeRootGoal(Goal goal);
-    void addChildrenGoal(String parentID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming, VisibilityProvider.Modifier modifier);   
-    void removeChildrenGoal(ChildrenGoal goal);
-    List<String> getTags(Goal goal);
+    Goal addRootGoal(String projectID, String name, Goal.Level level, Set<String> tags, Set<Topic> topics);
+    ChildrenGoal addChildrenGoal(String projectID, Goal goal, String name, Goal.Level level, Set<String> tags, Set<Topic> topics);
+    void selectGoal(Goal goal);
+    void clearSelectedGoal(Goal goal);
     Collection<Goal> getSelectedGoals();
     void clearSelectedGoals();
-    boolean isGoal(GoalsProvider provider);
-    String getTreeID(Goal goal);
-    Set<String> getTags(Collection<Goal> goals);
-    void selectGoal(Goal goal);    
+    boolean isGoal(GoalsProvider provider);     
 }

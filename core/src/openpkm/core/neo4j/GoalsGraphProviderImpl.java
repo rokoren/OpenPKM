@@ -1,0 +1,271 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package openpkm.core.neo4j;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.logging.Logger;
+import javax.swing.event.ChangeListener;
+import openpkm.base.ChangeSupportProvider;
+import openpkm.base.ChildrenGoal;
+import openpkm.base.Goal;
+import openpkm.base.GoalsGraphProvider;
+import openpkm.base.GoalsProvider;
+import openpkm.base.Topic;
+import openpkm.base.VisibilityProvider;
+import openpkm.neo4j.Neo4jInstance;
+import openpkm.neo4j.Neo4jProvider;
+import org.neo4j.driver.Session;
+import org.openide.util.ChangeSupport;
+import org.openide.util.Lookup;
+import org.openide.util.lookup.ServiceProvider;
+
+/**
+ *
+ * @author Rok Koren
+ */
+@ServiceProvider(service = GoalsGraphProvider.class)
+public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupportProvider
+{
+    private static final Logger LOG = Logger.getLogger(GoalsGraphProviderImpl.class.getName());      
+    
+    private Neo4jInstance neo4jInstance; 
+    private List<Goal> rootGoals; 
+
+    private final Map<String, Goal> goals = new HashMap<>();        
+    private final Map<String, List<ChildrenGoal>> childrenGoals = new HashMap<>();        
+    private final ChangeSupport changeSupport = new ChangeSupport(this);     
+    private final List<Goal> selectedGoals = new ArrayList(); 
+    
+    private synchronized Neo4jInstance getNeo4jInstance()
+    {
+        if(neo4jInstance == null)
+        {
+            String instanceID = props.getProperty(PROP_NEO4J_INSTANCE_ID);
+            if(instanceID != null)
+            {
+                Neo4jProvider provider = Lookup.getDefault().lookup(Neo4jProvider.class);
+                if(provider != null)
+                {
+                    neo4jInstance = provider.getInstance(instanceID);
+                }
+            }            
+        }
+        return neo4jInstance;
+    }     
+    
+    @Override
+    public Goal getGoal(String goalID)
+    {
+        Goal goal = goals.get(goalID);
+        if(goal == null)
+        {
+            try
+            {
+                goal = getNeo4jInstance().getGoal(goalID);
+                goals.put(goalID, goal);                   
+            }
+            catch(NoSuchElementException e)
+            {
+                LOG.info(e.getMessage());
+            }
+        }
+        return goal;
+    }
+
+    @Override
+    public List<Goal> getRootGoals()
+    {
+        if(rootGoals == null)
+        {
+            rootGoals = getNeo4jInstance().getRootGoals(getProjectDirectory().getName());
+            for(Goal goal : rootGoals)
+            {
+                goals.put(goal.getGoalID(), goal);
+            }
+        }
+        return rootGoals;
+    }
+
+    @Override
+    public List<ChildrenGoal> getChildrenGoals(String parentID)
+    {
+        List<ChildrenGoal> list = childrenGoals.get(parentID);
+        if(list == null)
+        {
+            list = getNeo4jInstance().getChildrenGoals(parentID);
+            childrenGoals.put(parentID, list);
+            for(Goal goal : list)
+            {
+                goals.put(goal.getGoalID(), goal);
+            }
+        }  
+        return list;
+    }          
+
+    @Override
+    public Goal addRootGoal(String projectID, String name, Goal.Level level, Set<String> tags, Set<Topic> topics)
+    {
+        Session session = null;
+        try
+        {
+            session = getNeo4jInstance().getSession();
+            Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, level, tags);
+
+            getRootGoals().add(goal);
+
+            for(Topic topic : topics)
+            {
+                getNeo4jInstance().thoughtHasTopic(session, goal, topic, VisibilityProvider.Modifier.PUBLIC);
+            }                             
+
+            goals.put(goal.getGoalID(), goal);
+            changeSupport.fireChange();  
+            return goal;
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }  
+        return null;
+    }        
+
+    @Override
+    public ChildrenGoal addChildrenGoal(String projectID, Goal parent, String name, Goal.Level level, Set<String> tags, Set<Topic> topics)
+    {
+        Session session = null;
+        try
+        {
+            session = getNeo4jInstance().getSession();
+            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, projectID, parent, name, level, tags);                
+            getChildrenGoals(parent.getGoalID()).add(goal);
+
+            for(Topic topic : topics)
+            {
+                getNeo4jInstance().goalHasTopic(session, goal, topic, VisibilityProvider.Modifier.PUBLIC);
+            }                               
+
+            goals.put(goal.getGoalID(), goal);
+            return goal;
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }  
+        return null;
+    }        
+
+    @Override
+    public void addChangeListener(ChangeListener listener) 
+    {
+        changeSupport.addChangeListener(listener);
+    }
+
+    @Override
+    public void removeChangeListener(ChangeListener listener) 
+    {
+        changeSupport.removeChangeListener(listener);
+    }
+
+    @Override
+    public void selectGoal(Goal goal)
+    {
+        if(selectedGoals.add(goal))
+        {
+            changeSupport.fireChange();                              
+        }
+    }
+
+    @Override
+    public void clearSelectedGoal(Goal goal)
+    {
+        if(selectedGoals.remove(goal))
+        {
+            changeSupport.fireChange();
+        }
+    }
+
+    @Override
+    public Collection<Goal> getSelectedGoals() 
+    {
+        if(selectedGoals == null)
+        {
+            return Collections.EMPTY_LIST;
+        }
+        return Collections.unmodifiableCollection(selectedGoals);
+    }
+
+    @Override
+    public void clearSelectedGoals()
+    {
+        selectedGoals.clear();
+        changeSupport.fireChange();
+    }   
+
+    private boolean isParent(Goal selectedGoal, ChildrenGoal childrenGoal)
+    {
+        if(selectedGoal.getGoalID().equals(childrenGoal.getParentID()))
+        {
+            return true;
+        }
+        Goal parentGoal = getGoal(childrenGoal.getParentID());
+        if(parentGoal instanceof ChildrenGoal goal)
+        {
+            return isParent(selectedGoal, goal);
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isGoal(GoalsProvider provider)
+    {
+        if(!selectedGoals.isEmpty())
+        {
+            Set<Goal> goals = provider.getGoals();
+            if(!goals.isEmpty())
+            {
+                for(Goal selectedGoal : selectedGoals)
+                {
+                    for(Goal goal : goals)
+                    {
+                        if(selectedGoal.getGoalID().equals(goal.getGoalID()))
+                        {
+                            return true;
+                        }
+                        else if(goal instanceof ChildrenGoal childrenGoal)
+                        {
+                            if(isParent(selectedGoal, childrenGoal))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        return true;
+    }   
+}

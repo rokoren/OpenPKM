@@ -35,6 +35,7 @@ import openpkm.utils.Utils;
 import org.netbeans.api.project.Project;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
+import org.openide.explorer.view.CheckableNode;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
@@ -44,7 +45,7 @@ import org.openide.util.lookup.Lookups;
  *
  * @author rokoren
  */
-public class GoalNode extends AbstractNode
+public class GoalNode extends AbstractNode implements CheckableNode
 {
     private final GoalsGraphProvider provider;
     private final Goal goal;
@@ -83,6 +84,27 @@ public class GoalNode extends AbstractNode
     public Image getOpenedIcon(int type) 
     {
         return getIcon(true);
+    }  
+    
+    @Override
+    public boolean isCheckable() 
+    {
+        return true;
+    }
+
+    @Override
+    public boolean isCheckEnabled() {
+        return true;
+    }
+
+    @Override
+    public Boolean isSelected() {
+        return true;
+    }
+
+    @Override
+    public void setSelected(Boolean bln) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }    
     
     static final class GoalChildren extends Children.Keys<Goal> implements ChangeListener 

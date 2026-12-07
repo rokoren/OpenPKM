@@ -32,7 +32,6 @@ import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.security.GeneralSecurityException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -73,15 +72,11 @@ import openpkm.base.BookProvider;
 import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.ChildrenDomain;
-import openpkm.base.ChildrenGoal;
 import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
 import openpkm.base.CloseSupport;
 import openpkm.base.Content;
 import openpkm.base.ContentFactory;
-import openpkm.base.Goal;
-import openpkm.base.GoalsGraphProvider;
-import openpkm.base.GoalsProvider;
 import openpkm.base.HtmlFilesProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.MarkdownSupport;
@@ -193,6 +188,9 @@ import openpkm.base.WatchLaterDataGroupProvider;
 import openpkm.base.ReadLaterDataGroupProvider;
 import openpkm.base.RecycleBinDataGroupProvider;
 import openpkm.base.RecycleBinProviderExt;
+import openpkm.base.Task;
+import openpkm.utils.TaskProvider;
+import openpkm.base.TaskFactory;
 
 /**
  *
@@ -221,10 +219,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private static final int POSITION_LINKS       = 500;
     private static final int POSITION_PICTURES    = 600;    
     private static final int POSITION_VIDEOS      = 700;
-    private static final int POSITION_READ_LATER  = 800;
-    private static final int POSITION_WATCH_LATER = 900;
-    private static final int POSITION_CHANNELS    = 1000;     
-    private static final int POSITION_RECYCLE_BIN = 1100;           
+    private static final int POSITION_TASKS       = 800;    
+    private static final int POSITION_READ_LATER  = 900;
+    private static final int POSITION_WATCH_LATER = 1000;
+    private static final int POSITION_CHANNELS    = 1100;     
+    private static final int POSITION_RECYCLE_BIN = 1200;           
 
     private static final Logger LOG = Logger.getLogger(RaindropProject.class.getName());        
     
@@ -233,8 +232,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private final Map<String, SourceProvider> sources = new HashMap();  
     private final List<UpdateCookie> cookies = new ArrayList();  
     private final List<Domain> selectedDomains = new ArrayList(); 
-    private final List<Topic> selectedTopics = new ArrayList(); 
-    private final List<Goal> selectedGoals = new ArrayList();     
+    private final List<Topic> selectedTopics = new ArrayList();    
     private final List<Thought> selectedThoughts = new ArrayList();  
     
     private final FileObject projectDir;        
@@ -266,6 +264,13 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             sources.put(provider.getName(), provider);             
         }
 
+        TaskFactory taskFactory = Lookup.getDefault().lookup(TaskFactory.class);
+        if(taskFactory != null)
+        {          
+            SourceProvider provider = new TaskProviderImpl(taskFactory);
+            sources.put(provider.getName(), provider);            
+        }        
+        
         ContentFactory contentFactory = Lookup.getDefault().lookup(ContentFactory.class);
         if(contentFactory != null)
         {          
@@ -458,8 +463,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new ProjectManagementProviderImpl()); 
                 list.add(new HtmlFilesProviderImpl());  
                 list.add(new DomainsGraphProviderImpl());
-                list.add(new TopicsGraphProviderImpl());
-                list.add(new GoalsGraphProviderImpl());   
+                list.add(new TopicsGraphProviderImpl()); 
                 list.add(new ThoughtsGraphProviderImpl());  
                                 
                 list.addAll(sources.values());
@@ -472,6 +476,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new LinkProviderImpl());                
                 list.add(new PictureProviderImpl()); 
                 list.add(new VideoProviderImpl()); 
+                list.add(new TasksProvider()); 
                 list.add(new ReadLaterProviderImpl()); 
                 list.add(new WatchLaterProviderImpl()); 
                 list.add(new RecycleBinProviderImpl());  
@@ -1764,6 +1769,124 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }
         } 
     }        
+
+    private final class TasksProvider implements DataGroupProvider, SourceEventListener
+    {                        
+        private final ChangeSupport changeSupport; 
+
+        public TasksProvider()
+        {
+            changeSupport = new ChangeSupport(this); 
+            listeners.add(SourceEventListener.class, this);
+        }        
+        
+        @Override
+        public Lookup.Provider getProvider()
+        {
+            return RaindropProject.this;
+        }   
+        
+        @Override
+        public DisplayNameProvider getDisplayNameProvider() 
+        {
+            return DISPLAY_NAME_PROVIDER_TASK;
+        } 
+        
+        @Override
+        public IconProvider getIconProvider()
+        {
+            return ICON_PROVIDER_TASK;
+        }
+        
+        @Override
+        public ActionsProvider getActionsProvider() 
+        {
+            return ACTIONS_PROVIDER_TASK;
+        }          
+        
+        @Override
+        public Integer getPosition() 
+        {
+            return POSITION_TASKS;
+        }                
+
+        @Override
+        public void addChangeListener(ChangeListener listener) 
+        {
+            changeSupport.addChangeListener(listener);
+        }
+
+        @Override
+        public void removeChangeListener(ChangeListener listener) 
+        {
+            changeSupport.removeChangeListener(listener);
+        }   
+
+        @Override
+        public List<FileObject> getFiles() throws IOException
+        {
+            return List.of(getDataDirectory().getChildren());
+        }
+        
+        @Override
+        public Comparator<DataObject> getComparator() 
+        {
+            return DataGroupProvider.displayNameComparator();
+        }  
+        
+        @Override
+        public boolean isReversed()
+        {
+            return false;
+        }        
+
+        @Override
+        public String getName() 
+        {
+            return "task";
+        }
+
+        @Override
+        public boolean contains(DataObject data) 
+        {
+            if(data != null)
+            {
+                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                if(sourceProvider != null)
+                {
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.TASKS);         
+                }                                                               
+            }                                    
+            return false;
+        }           
+
+        @Override
+        public void sourceDeleted(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+
+        @Override
+        public void sourceModified(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+
+        @Override
+        public void sourceAdded(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+    } 
     
     private final class ChannelProviderImpl implements DataGroupProvider, SourceEventListener
     {                        
@@ -2710,6 +2833,231 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     }    
     
 // TODO SourceGroup          
+
+    private final class TaskProviderImpl extends TaskProvider implements FileChangeListener, CloseSupport
+    {  
+        @StaticResource()
+        private static final String ICON = "openpkm/core/resources/date_task.png";         
+        
+        public TaskProviderImpl(TaskFactory factory) 
+        {
+            super(factory);
+        }               
+        
+        @Override
+        public Lookup.Provider getProvider()
+        {
+            return RaindropProject.this;
+        } 
+        
+        @Override
+        public void close()
+        {
+            if(rootDir != null)
+            {
+                rootDir.removeFileChangeListener(this);
+                
+                for(Task task : getTasks())
+                {
+                    FileObject file = rootDir.getFileObject(task.getSourceID(), PropertiesProvider.EXTENSION);
+                    if(file != null)
+                    {
+                        try
+                        {
+                            if(task.isModified())
+                            {
+                                OutputStream os = file.getOutputStream();
+                                factory.save(task, os, "Updated by Raindrop project: " + getTitle());
+                                os.close();
+                            }
+                            else if(task.isDeleted())
+                            {
+                                file.delete();
+                            }                                  
+                        }  
+                        catch(IOException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                             
+                    }  
+                }                
+            }
+        }
+        
+        @Override
+        public Icon getIcon(boolean bln) 
+        {
+            return new ImageIcon(ImageUtilities.loadImage(ICON));
+        }        
+        
+        @Override
+        public synchronized Map<String, Task> getTasksById()
+        {
+            if(tasks == null)
+            {
+                tasks = new HashMap<>();
+                FileObject folder = getRootFolder();
+                if(folder !=  null)
+                {
+                    for (FileObject file : folder.getChildren()) 
+                    {
+                        try
+                        {
+                            Task task = factory.getTask(Utils.getProperties(file)); 
+                            tasks.put(task.getSourceID(), task);
+                        }
+                        catch(IOException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                                                                                                                                             
+                    }                     
+                }                
+            }
+            return tasks;
+        }                
+
+        @Override
+        public FileObject getRootFolder() 
+        {
+            if(rootDir == null)
+            {
+                try
+                {                
+                    rootDir = getProjectDirectory().getFileObject(ROOT_FOLDER);
+                    if(rootDir == null)
+                    {
+                        rootDir = getProjectDirectory().createFolder(ROOT_FOLDER);
+                        LOG.info("Task root folder created: " + rootDir.getPath());                        
+                    } 
+                    rootDir.addFileChangeListener(this);                                        
+                }
+                catch(IOException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                
+            }
+            return rootDir;
+        }
+
+        @Override
+        public void addPropertyChangeListener(PropertyChangeListener listener) 
+        {
+            propertyChangeSupport.addPropertyChangeListener(SourceGroup.PROP_CONTAINERSHIP, listener);
+        }
+
+        @Override
+        public void removePropertyChangeListener(PropertyChangeListener listener) 
+        {
+            propertyChangeSupport.removePropertyChangeListener(SourceGroup.PROP_CONTAINERSHIP, listener);
+        }         
+        
+        @Override
+        public FileObject createData(Task task, FileTypeProvider fileTypeProvider) throws IOException    
+        {
+            String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
+            FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
+            FileObject file = getFileWithAttrs(primaryFile, true);
+            file.setAttribute(ATTR_SOURCE_PROVIDER, getName());
+            file.setAttribute(ATTR_SOURCE_ID, task.getSourceID());  
+
+            if(task instanceof Article)
+            {
+                Article article = (Article)task;
+                if(fileTypeProvider instanceof ArticleProvider)
+                {
+                    ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
+                    OutputStream output = primaryFile.getOutputStream();
+                    output.write(articleProvider.getArticle(article.getTitle(), article.getAuthor()).getBytes());
+                    output.close();
+                }                         
+            }
+            else if(task instanceof Book)
+            {
+                Book book = (Book)task;
+                if(fileTypeProvider instanceof BookProvider)
+                {
+                    BookProvider bookProvider = (BookProvider)fileTypeProvider;
+                    OutputStream output = primaryFile.getOutputStream();
+                    output.write(bookProvider.getBook(book.getTitle(), book.getAuthors()).getBytes());
+                    output.close();
+                }                         
+            } 
+            else if(task instanceof LiteratureNote)
+            {
+                LiteratureNote literatureNote = (LiteratureNote)task;
+                if(fileTypeProvider instanceof LiteratureNoteProvider)
+                {
+                    LiteratureNoteProvider literatureNoteProvider = (LiteratureNoteProvider)fileTypeProvider;
+                    OutputStream output = primaryFile.getOutputStream();
+                    output.write(literatureNoteProvider.getLiteratureNote(literatureNote.getPrimaryFileName(), literatureNote.getPrimaryTitle(), literatureNote.getTitle(), literatureNote.getSubtitle(), literatureNote.getAuthorName(), literatureNote.getSourceUrl(), literatureNote.getSummary()).getBytes());
+                    output.close();
+                }                         
+            }             
+            
+            return primaryFile;            
+        }  
+        
+        @Override
+        public void fileFolderCreated(FileEvent evt) 
+        {
+            /*
+            FileObject file = evt.getFile();
+            DataFolder data = DataFolder.findFolder(file);
+            setLastData(data);
+            */
+        }
+
+        @Override
+        public void fileDataCreated(FileEvent evt) 
+        {
+            FileObject file = evt.getFile();
+            try
+            {
+                Task task = factory.getTask(Utils.getProperties(file)); 
+                getTasksById().put(task.getSourceID(), task);               
+                sourceAdded(new SourceEventImpl(this, task));
+            }           
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }               
+        }
+
+        @Override
+        public void fileChanged(FileEvent evt) 
+        {
+            /*
+            FileObject file = evt.getFile();
+            Content content = getContentsById().get(file.getName());  
+            if(content != null)
+            {
+                
+            }
+            */
+        }
+
+        @Override
+        public void fileDeleted(FileEvent evt) 
+        {
+            FileObject file = evt.getFile();
+            Task task = getTasksById().remove(file.getName());  
+            if(task != null)
+            {
+                task.notifyDeleted();
+                sourceDeleted(new SourceEventImpl(this, task)); 
+            }
+        }
+
+        @Override
+        public void fileRenamed(FileRenameEvent fre) {
+            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        }
+
+        @Override
+        public void fileAttributeChanged(FileAttributeEvent fae) {
+            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        }          
+    } 
     
     private final class ContentProviderImpl extends ContentProvider implements FileChangeListener, CloseSupport
     {  
@@ -5633,273 +5981,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             selectedTopics.add(topic);          
             changeSupport.fireChange();  
         }
-    }  
-    
-// TODO GoalsGraphProvider    
-    
-    private final class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupportProvider
-    {
-        private List<Goal> rootGoals; 
-        
-        private final Map<String, Goal> goals = new HashMap<>();
-        private final Map<String, List<ChildrenGoal>> childrenGoals = new HashMap<>();        
-        private final ChangeSupport changeSupport = new ChangeSupport(this);  
-        
-        private List<Goal> getGoals(List<? extends Goal> parentGoals)
-        {
-            List<Goal> goals = new ArrayList<>();
-            for(Goal goal : parentGoals)
-            {
-                List<ChildrenGoal> childrenGoals = getChildrenGoals(goal.getGoalID());
-                goals.addAll(childrenGoals);
-                goals.addAll(getGoals(childrenGoals));
-            }  
-            return goals;
-        }
-        
-        @Override
-        public List<Goal> getGoals()
-        {
-            return Collections.unmodifiableList(getGoals(getRootGoals()));
-        }        
-        
-        @Override
-        public List<Goal> getRootGoals()
-        {
-            if(rootGoals == null)
-            {
-                rootGoals = getNeo4jInstance().getRootGoals(getProjectDirectory().getName());
-                for(Goal goal : rootGoals)
-                {
-                    goals.put(goal.getGoalID(), goal);
-                }
-            }
-            return rootGoals;
-        }
-        
-        @Override
-        public List<ChildrenGoal> getChildrenGoals(String parentID)
-        {
-            List<ChildrenGoal> list = childrenGoals.get(parentID);
-            if(list == null)
-            {
-                list = getNeo4jInstance().getChildrenGoals(parentID);
-                childrenGoals.put(parentID, list);
-                for(Goal goal : list)
-                {
-                    goals.put(goal.getGoalID(), goal);
-                }
-            }  
-            return list;
-        }          
-        
-        @Override
-        public void addRootGoal(String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming) 
-        {
-            Goal goal = getNeo4jInstance().addRootGoal(getProjectDirectory().getName(), name, tag, level, startDate, endDate, vision, accountability, rewards, obstacles, support, brainstorming);
-            if(goal != null)
-            {
-                getRootGoals().add(goal);
-                goals.put(goal.getGoalID(), goal);
-                changeSupport.fireChange();                 
-            }             
-        }
-
-        @Override
-        public void removeRootGoal(Goal goal) 
-        {
-            getRootGoals().remove(goal); 
-            goals.remove(goal.getGoalID());
-            changeSupport.fireChange();
-        }  
-        
-        @Override
-        public void addChildrenGoal(String parentID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming, VisibilityProvider.Modifier modifier) 
-        {
-            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(parentID, name, tag, level, startDate, endDate, vision, accountability, rewards, obstacles, support, brainstorming, modifier);
-            if(goal != null)
-            {
-                getChildrenGoals(goal.getParentID()).add(goal);
-                goals.put(goal.getGoalID(), goal);
-                changeSupport.fireChange();                 
-            }
-        }
-
-        @Override
-        public void removeChildrenGoal(ChildrenGoal goal) 
-        {
-            getChildrenGoals(goal.getParentID()).remove(goal);
-            goals.remove(goal.getGoalID());
-            changeSupport.fireChange(); 
-        } 
-        
-        @Override
-        public List<String> getTags(Goal goal)
-        {
-            List<ChildrenGoal> goals = getChildrenGoals(goal.getGoalID());
-            if(goals.isEmpty())
-            {
-                List<String> tags = new ArrayList<>(1);
-                tags.add(goal.getTag());
-                return Collections.unmodifiableList(tags);
-            }
-            List<String> tags = new ArrayList<>();
-            tags.add(goal.getTag());
-            for(ChildrenGoal childrenGoal : goals)
-            {
-                tags.addAll(getTags(childrenGoal));              
-            }
-            return Collections.unmodifiableList(tags);
-        }
-
-        @Override
-        public Lookup.Provider getProvider() 
-        {
-            return RaindropProject.this;
-        }
-
-        @Override
-        public void addChangeListener(ChangeListener listener) 
-        {
-            changeSupport.addChangeListener(listener);
-        }
-
-        @Override
-        public void removeChangeListener(ChangeListener listener) 
-        {
-            changeSupport.removeChangeListener(listener);
-        }
-
-        @Override
-        public Collection<Goal> getSelectedGoals() 
-        {
-            if(selectedGoals == null)
-            {
-                return Collections.EMPTY_LIST;
-            }
-            return Collections.unmodifiableCollection(selectedGoals);
-        }
-        
-        @Override
-        public void clearSelectedGoals()
-        {
-            selectedGoals.clear();
-            changeSupport.fireChange();
-        }
-
-        @Override
-        public boolean isTag(TagsProvider provider) 
-        {
-            if(selectedGoals.isEmpty())
-            {
-                return true;
-            }
-            else
-            {
-                Set<String> tags = getTags(getSelectedGoals());
-                for(String tag : provider.getTags())
-                {
-                    if(tags.contains(tag))
-                    {
-                        return true;
-                    }
-                }                
-            }
-            return false;
-        } 
-        
-        @Override
-        public boolean isGoal(GoalsProvider provider)
-        {
-            Set<String> goals = provider.getGoals();
-            if(selectedGoals.isEmpty() || goals.isEmpty())
-            {
-                return true;
-            }
-            else
-            {
-                Iterator<Goal> iterator1 = getSelectedGoals().iterator();
-                while(iterator1.hasNext())
-                {
-                    String treeID = getTreeID(iterator1.next());
-                    Iterator<String> iterator2 = goals.iterator();
-                    while(iterator2.hasNext())
-                    {
-                        if(iterator2.next().startsWith(treeID))
-                        {
-                            return true;
-                        }                        
-                    }
-                }                
-            }
-            return false;                         
-        }
-        
-        @Override
-        public String getTreeID(Goal goal)
-        {
-            if(goal instanceof ChildrenGoal)
-            {
-                ChildrenGoal childrenGoal = (ChildrenGoal)goal;
-                Goal parentGoal = goals.get(childrenGoal.getParentID());
-                if(parentGoal != null)
-                {
-                    StringBuilder sb = new StringBuilder();                        
-                    sb.append(getTreeID(parentGoal));
-                    sb.append(goal.getGoalID());
-                    return sb.toString();
-                }  
-            }
-            return goal.getGoalID();
-        }        
-        
-        private Set<String> getRootGoals(Collection<Goal> goals)
-        {
-            Set<String> rootGoals = new HashSet<>();
-            for(Goal goal : goals)
-            {
-                Goal rootGoal = getRootGoal(goal);
-                if(rootGoal != null)
-                {
-                    rootGoals.add(rootGoal.getGoalID());                    
-                }
-            }
-            return Collections.unmodifiableSet(rootGoals);            
-        }
-        
-        private Goal getRootGoal(Goal goal)
-        {
-            if(goal instanceof ChildrenGoal)
-            {
-                ChildrenGoal childrenGoal = (ChildrenGoal)goal;
-                Goal parentGoal = goals.get(childrenGoal.getParentID());
-                if(parentGoal != null)
-                {
-                    return getRootGoal(parentGoal);
-                } 
-                return null;
-            }
-            return goal;
-        }
-        
-        @Override
-        public Set<String> getTags(Collection<Goal> goals)
-        {
-            Set<String> tags = new HashSet<>();
-            for(Goal goal : goals)
-            {
-                tags.addAll(getTags(goal));
-            }
-            return Collections.unmodifiableSet(tags);
-        }
-
-        @Override
-        public void selectGoal(Goal goal) 
-        {
-            selectedGoals.add(goal);          
-            changeSupport.fireChange();  
-        }
-    }  
+    }   
     
 // TODO ThoughtsGraphProvider    
     
@@ -5961,7 +6043,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }          
 
         @Override
-        public Thought addRootThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics, Set<Goal> goals)
+        public Thought addRootThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics)
         {
             Session session = null;
             try
@@ -5974,12 +6056,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 for(Topic topic : topics)
                 {
                     getNeo4jInstance().thoughtHasTopic(session, thought, topic, VisibilityProvider.Modifier.PUBLIC);
-                }
-                
-                for(Goal goal : goals)
-                {
-                    getNeo4jInstance().thoughtHasGoal(session, thought, goal, VisibilityProvider.Modifier.PUBLIC);
-                }                
+                }                             
 
                 thoughts.put(thought.getThoughtID(), thought);
                 changeSupport.fireChange();  
@@ -6000,7 +6077,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }        
         
         @Override
-        public ChildrenThought addChildrenThought(Thought parent, String text, Thought.Type type, Set<String> tags, Set<Topic> topics, Set<Goal> goals)
+        public ChildrenThought addChildrenThought(Thought parent, String text, Thought.Type type, Set<String> tags, Set<Topic> topics)
         {
             Session session = null;
             try
@@ -6012,12 +6089,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 for(Topic topic : topics)
                 {
                     getNeo4jInstance().thoughtHasTopic(session, thought, topic, VisibilityProvider.Modifier.PUBLIC);
-                }
-                
-                for(Goal goal : goals)
-                {
-                    getNeo4jInstance().thoughtHasGoal(session, thought, goal, VisibilityProvider.Modifier.PUBLIC);
-                }                
+                }                               
 
                 thoughts.put(thought.getThoughtID(), thought);
                 return thought;
