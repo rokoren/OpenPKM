@@ -188,7 +188,12 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         @Override
         public void setSelected(Boolean selected) 
         {
-            goal.setAchieved(selected);
+            boolean update = provider.setGoal(goal, selected);
+            if(update)
+            {
+                goal.setAchieved(selected);
+                changeSupport.fireChange();
+            }
         }          
         
         @Override

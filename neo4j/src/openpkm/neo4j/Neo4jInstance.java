@@ -92,7 +92,8 @@ public interface Neo4jInstance
     ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, String description, Goal.Level level, Set<String> tags) throws Exception; 
     void goalHasTopic(Session session, Goal goal, Topic topic, VisibilityProvider.Modifier visibility) throws Exception;
     void goalHasParent(Session session, Goal goal, Goal parent, VisibilityProvider.Modifier visibility) throws Exception;  
-    void removeGoal(Session session, String goalID) throws Exception;       
+    void removeGoal(Session session, String goalID) throws Exception;  
+    String updateGoal(Session session, String goalID, boolean achived) throws Exception;
     
     Thought getThought(String thoughtID) throws NoSuchElementException;
     List<Thought> getRootThoughts(String projectID);    

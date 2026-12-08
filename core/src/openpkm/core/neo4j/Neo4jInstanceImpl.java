@@ -735,6 +735,16 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }  
     
+    @Override
+    public String updateGoal(Session session, String goalID, boolean achived) throws Exception
+    {
+        if(achived)
+        {
+            return session.executeWrite(tx -> setGoalAchieved(tx, goalID));               
+        }
+        return session.executeWrite(tx -> resetGoal(tx, goalID));   
+    }
+    
     private static class GoalImpl implements Goal, TagsProvider
     {
         private final String goalID;
@@ -878,6 +888,31 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         goalHasParent(tx, goalID, parentID, VisibilityProvider.Modifier.PUBLIC);
         return goalID;
     }  
+    
+    private static String setGoalAchieved(TransactionContext tx, String goalID) 
+    {
+        var result = tx.run("""
+            MATCH (goal:Goal {id: $id})
+            SET goal.achieved = true,
+                goal.achievedDate = datetime()
+            RETURN goal.id AS ID
+        """, Map.of("id", goalID));
+
+        var record = result.single();
+        return record.get("ID").asString();        
+    }   
+    
+    private static String resetGoal(TransactionContext tx, String goalID) 
+    {
+        var result = tx.run("""
+            MATCH (goal:Goal {id: $id})
+            SET goal.achieved = false
+            RETURN goal.id AS ID
+        """, Map.of("id", goalID));
+
+        var record = result.single();
+        return record.get("ID").asString();        
+    }     
 
     private static void goalHasParent(TransactionContext tx, String goalID, String parentID, VisibilityProvider.Modifier visibility) 
     {

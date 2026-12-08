@@ -81,6 +81,33 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
         }
         return goal;
     }
+    
+    @Override
+    public boolean setGoal(Goal goal, Boolean achieved)
+    {
+        Session session = null;
+        try
+        {
+            session = getNeo4jInstance().getSession();
+            String goalID = getNeo4jInstance().updateGoal(session, goal.getGoalID(), achieved);
+            if(goal.getGoalID().equals(goalID))
+            {
+                return true;
+            }
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }  
+        return false;        
+    }
 
     @Override
     public List<Goal> getRootGoals()

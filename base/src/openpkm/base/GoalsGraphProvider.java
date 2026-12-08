@@ -22,6 +22,7 @@ public interface GoalsGraphProvider
     List<ChildrenGoal> getChildrenGoals(String parentID);
     Goal addRootGoal(String projectID, String name, String description, Goal.Level level, Set<String> tags);
     ChildrenGoal addChildrenGoal(Goal goal, String name, String description, Goal.Level level, Set<String> tags);
+    boolean setGoal(Goal goal, Boolean achieved);
     void selectGoal(Goal goal);
     void clearSelectedGoal(Goal goal);
     Collection<Goal> getSelectedGoals();
