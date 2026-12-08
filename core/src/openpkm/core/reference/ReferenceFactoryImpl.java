@@ -5,10 +5,6 @@
 package openpkm.core.reference;
 
 import com.dlsc.pdfviewfx.PDFView;
-import com.gluonhq.richtextarea.model.Decoration;
-import com.gluonhq.richtextarea.model.DecorationModel;
-import com.gluonhq.richtextarea.model.ParagraphDecoration;
-import com.gluonhq.richtextarea.model.TextDecoration;
 import java.awt.Image;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -20,8 +16,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.logging.Logger;
@@ -34,9 +28,6 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaPlayer.Status;
 import javafx.scene.media.MediaView;
-import javafx.scene.text.FontPosture;
-import javafx.scene.text.FontWeight;
-import javafx.scene.text.TextAlignment;
 import javax.swing.Action;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
@@ -55,14 +46,10 @@ import openpkm.base.Picture;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.Source;
 import openpkm.base.Video;
-import openpkm.javafx.TextProvider;
 import openpkm.reference.AbstractFilesProvider;
 import openpkm.reference.Reference;
-import openpkm.reference.StyledTextFragment;
-import openpkm.reference.StyledTextStripper;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.TextPosition;
 import org.netbeans.core.spi.multiview.CloseOperationState;
 import org.netbeans.core.spi.multiview.MultiViewDescription;
 import org.netbeans.core.spi.multiview.MultiViewElement;
@@ -153,15 +140,14 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         LOG.info("Reference saved");      
     }      
     
-    private static final class BookImpl extends AbstractReference implements Book, DescriptionProviderExt, LanguageProvider, PageProvider, TextProvider, MultiViewDescription
+    private static final class BookImpl extends AbstractReference implements Book, DescriptionProviderExt, LanguageProvider, PageProvider, MultiViewDescription
     { 
         private static final String PROP_WEB_PAGE = "web.page";         
         private static final String PROP_GITHUB   = "github";         
         
         private final PropertyChangeSupport propertyChangeSupport;
         
-        private PDDocument document;
-        private com.gluonhq.richtextarea.model.Document textOnPage;     
+        private PDDocument document;    
      
         public BookImpl(Properties props)
         {
@@ -416,52 +402,7 @@ public class ReferenceFactoryImpl implements ReferenceFactory
         public void removeDescriptionListener(PropertyChangeListener listener)
         {
             propertyChangeSupport.addPropertyChangeListener(PROP_DESCRIPTION, listener);
-        }          
-
-        @Override
-        public com.gluonhq.richtextarea.model.Document getTextOnPage()
-        { 
-            if(textOnPage == null)
-            {
-                int page = getPageNumber() + 1;
-                try
-                {
-                    StyledTextStripper stripper = new StyledTextStripper();
-                    stripper.setStartPage(page);
-                    stripper.setEndPage(page);   
-                    String fulltText = stripper.getText(getDocument());
-                    List<StyledTextFragment> fragments = stripper.getFragments();
-                    StringBuilder text = new StringBuilder();
-                    List<DecorationModel> decorations = new ArrayList<>(); 
-                    ParagraphDecoration left535 = ParagraphDecoration.builder().presets().alignment(TextAlignment.LEFT).topInset(5).bottomInset(3).spacing(5).build();                    
-                    ParagraphDecoration right22 = ParagraphDecoration.builder().presets().alignment(TextAlignment.RIGHT).topInset(2).bottomInset(2).build();                                        
-                    int offset = 0;
-                    for (StyledTextFragment frag : fragments) {
-                        String txt = frag.text;
-                        TextPosition tp = frag.position;
-
-                        // Zgradi besedilo
-                        text.append(txt);
-
-                        // Ustvari dekoracijo
-                        FontWeight fontWeight = tp.getFont().getFontDescriptor().isForceBold() ? FontWeight.BOLD : FontWeight.NORMAL;                    
-                        FontPosture fontStyle = tp.getFont().getFontDescriptor().isItalic() ? FontPosture.ITALIC : FontPosture.REGULAR;
-                        float fontSize = tp.getFontSizeInPt();
-                        //String fontFamily = tp.getFont().getFontDescriptor().getFontFamily();
-                        Decoration decoration = TextDecoration.builder().presets().fontPosture(fontStyle).fontWeight(fontWeight).fontSize(fontSize).build();
-
-                        decorations.add(new DecorationModel(offset, txt.length(), decoration, left535));
-                        offset += txt.length();
-                    } 
-                    textOnPage = new com.gluonhq.richtextarea.model.Document(text.toString(), decorations, 0);                    
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }
-            }
-            return textOnPage;
-        }        
+        }                
         
         private PDDocument getDocument() throws IOException
         {

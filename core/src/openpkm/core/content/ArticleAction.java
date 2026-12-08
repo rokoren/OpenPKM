@@ -47,7 +47,6 @@ import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.FileNameProvider;
 import openpkm.base.Goal;
-import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.ModelProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
@@ -196,16 +195,12 @@ public class ArticleAction implements ActionListener
             
             if(!goals.isEmpty())
             {
-                GoalsGraphProvider goalsProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
-                if(goalsProvider != null)
+                StringJoiner joiner = new StringJoiner(",");
+                for(Goal goal : goals)
                 {
-                    StringJoiner joiner = new StringJoiner(",");
-                    for(Goal goal : goals)
-                    {
-                        joiner.add(goal.getGoalID());
-                    }
-                    props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
+                    joiner.add(goal.getGoalID());
                 }
+                props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString()); 
             }             
 
             String fileName = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);

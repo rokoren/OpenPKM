@@ -58,9 +58,7 @@ public interface Goal
             @Override
             public int compare(Goal goal1, Goal goal2) 
             {
-                String name1 = goal1.getName();
-                String name2 = goal2.getName();
-                return name1.compareTo(name2);
+                return goal1.getName().compareTo(goal2.getName());
             }
         };
     }      

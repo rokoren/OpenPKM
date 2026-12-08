@@ -59,9 +59,9 @@ import org.openide.util.lookup.ProxyLookup;
         preferredID = "TreeOfThoughtsTopComponent"
 )
 @Messages({
-    "CTL_TreeOfThoughtsAction=Tree Of Thoughts",
-    "CTL_TreeOfThoughtsTopComponent=Tree Of Thoughts Window",
-    "HINT_TreeOfThoughtsTopComponent=This is a Tree Of Thoughts window"
+    "CTL_TreeOfThoughtsAction=Tree of Thoughts",
+    "CTL_TreeOfThoughtsTopComponent=Tree of Thoughts Window",
+    "HINT_TreeOfThoughtsTopComponent=This is a Tree of Thoughts window"
 })
 public final class TreeOfThoughtsTopComponent extends TopComponent implements ExplorerManager.Provider, LookupListener
 {

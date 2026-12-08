@@ -307,7 +307,37 @@ public class TaskFactoryImpl implements TaskFactory
                 }                
                 firePropertyChange(PROP_DUE_DATE, oldValue, date);                
             }
-        }         
+        } 
+
+        @Override
+        public Priority getPriority()
+        {
+            String string = props.getProperty(PROP_PRIORITY);
+            if(string != null)
+            {
+                Optional<Priority> priority = Priority.get(string);
+                if(priority.isPresent())
+                {
+                    return priority.get();
+                }
+            }
+            return null;
+        }
+        
+        @Override
+        public void setPriority(Priority priority)
+        {
+            Priority oldValue = getPriority();
+            if(priority == null)
+            {
+                props.remove(PROP_PRIORITY);
+            }
+            else
+            {
+                props.setProperty(PROP_PRIORITY, priority.toString());
+            }
+            firePropertyChange(PROP_PRIORITY, oldValue, priority);
+        }
 
         @Override
         public Set<String> getTags()

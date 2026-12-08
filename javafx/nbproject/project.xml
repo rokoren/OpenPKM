@@ -24,11 +24,13 @@
                 </dependency>
             </module-dependencies>
             <public-packages>
-                <package>com.gluonhq.richtextarea</package>
-                <package>com.gluonhq.richtextarea.action</package>
-                <package>com.gluonhq.richtextarea.model</package>
-                <package>com.gluonhq.richtextarea.undo</package>
-                <package>com.gluonhq.richtextarea.viewmodel</package>
+                <package>com.calendarfx.model</package>
+                <package>com.calendarfx.util</package>
+                <package>com.calendarfx.view</package>
+                <package>com.calendarfx.view.page</package>
+                <package>com.calendarfx.view.popover</package>
+                <package>com.calendarfx.view.print</package>
+                <package>com.gluonhq.richtextarea.samples.popup</package>
                 <package>com.sun.glass.events</package>
                 <package>com.sun.glass.ui</package>
                 <package>com.sun.glass.ui.delegate</package>
@@ -177,6 +179,11 @@
                 <package>com.sun.webkit.plugin</package>
                 <package>com.sun.webkit.security</package>
                 <package>com.sun.webkit.text</package>
+                <package>impl.com.calendarfx.view</package>
+                <package>impl.com.calendarfx.view.page</package>
+                <package>impl.com.calendarfx.view.popover</package>
+                <package>impl.com.calendarfx.view.print</package>
+                <package>impl.com.calendarfx.view.util</package>
                 <package>impl.org.controlsfx</package>
                 <package>impl.org.controlsfx.autocompletion</package>
                 <package>impl.org.controlsfx.collections</package>
@@ -274,6 +281,10 @@
                 <binary-origin>release/modules/ext/jdk.jsobject.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
+                <runtime-relative-path>ext/view-12.2.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/view-12.2.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
                 <runtime-relative-path>ext/ikonli-materialdesign-pack-12.4.0.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/ikonli-materialdesign-pack-12.4.0.jar</binary-origin>
             </class-path-extension>
@@ -284,10 +295,6 @@
             <class-path-extension>
                 <runtime-relative-path>ext/javafx.web.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/javafx.web.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/rich-text-area-1.2.3-SNAPSHOT.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/rich-text-area-1.2.3-SNAPSHOT.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
                 <runtime-relative-path>ext/javafx.graphics.jar</runtime-relative-path>

@@ -108,7 +108,7 @@ public class IdeaWizardPanel implements WizardDescriptor.ValidatingPanel<WizardD
         LocalDate tickleDate = getComponent().getTickleDate();
         if(tickleDate != null)
         {
-            descriptor.putProperty(SomedayMaybeProvider.PROP_TICKLE_DATE, getComponent().getTickleDate()); 
+            descriptor.putProperty(SomedayMaybeProvider.PROP_TICKLE_DATE, tickleDate); 
         }         
     }       
 }

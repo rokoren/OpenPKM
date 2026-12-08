@@ -28,6 +28,7 @@ public class GoalVisualPanel extends javax.swing.JPanel implements ExplorerManag
      */
     public GoalVisualPanel() 
     {
+        setGoals();
         initComponents();
     }
 
@@ -43,10 +44,9 @@ public class GoalVisualPanel extends javax.swing.JPanel implements ExplorerManag
         return explorerManager;
     }      
     
-    public void setGoals(Lookup.Provider provider)
-    {
-        assert provider != null;        
-        GoalsGraphProvider goalsGraph = provider.getLookup().lookup(GoalsGraphProvider.class);
+    public void setGoals()
+    {   
+        GoalsGraphProvider goalsGraph = Lookup.getDefault().lookup(GoalsGraphProvider.class);
         if(goalsGraph != null)
         {
             GoalsChildren goals = new GoalsChildren(goalsGraph);

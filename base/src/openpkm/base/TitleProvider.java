@@ -4,6 +4,8 @@
  */
 package openpkm.base;
 
+import java.util.Comparator;
+
 /**
  *
  * @author Rok Koren
@@ -11,4 +13,16 @@ package openpkm.base;
 public interface TitleProvider 
 {    
     String getTitle();  
+    
+    public static Comparator<TitleProvider> titleComparator() 
+    {
+        return new Comparator<TitleProvider>() 
+        {
+            @Override
+            public int compare(TitleProvider provider1, TitleProvider provider2) 
+            {
+                return provider1.getTitle().compareTo(provider2.getTitle());
+            }
+        };
+    }       
 }

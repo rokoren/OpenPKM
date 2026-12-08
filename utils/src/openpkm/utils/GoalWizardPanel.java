@@ -11,7 +11,6 @@ import openpkm.base.Goal;
 import openpkm.base.GoalsProvider;
 import org.openide.WizardDescriptor;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
@@ -83,12 +82,7 @@ public class GoalWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
     {
         Object[] options = {button};
         descriptor.setAdditionalOptions(options);
-        // use wiz.getProperty to retrieve previous panel state
-        Lookup.Provider provider = (Lookup.Provider)descriptor.getProperty("provider");
-        if(provider != null)
-        { 
-            getComponent().setGoals(provider);
-        }          
+        // use wiz.getProperty to retrieve previous panel state        
     }
 
     @Override

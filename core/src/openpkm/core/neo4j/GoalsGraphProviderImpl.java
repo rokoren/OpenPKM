@@ -21,9 +21,12 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.Topic;
 import openpkm.base.VisibilityProvider;
+import openpkm.core.raindrop.RaindropProject;
 import openpkm.neo4j.Neo4jInstance;
 import openpkm.neo4j.Neo4jProvider;
 import org.neo4j.driver.Session;
+import org.netbeans.api.project.Project;
+import org.netbeans.api.project.ui.OpenProjects;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
 import org.openide.util.NbPreferences;
@@ -82,6 +85,21 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
         return goal;
     }
 
+    @Override
+    public List<Goal> getRootGoals()
+    {
+        List<Goal> goals = new ArrayList();
+        Project[] openProjects = OpenProjects.getDefault().getOpenProjects();
+        for(Project project : openProjects)
+        {
+            if(project instanceof RaindropProject raindropProject)
+            {
+                goals.addAll(getRootGoals(project.getProjectDirectory().getName()));
+            }            
+        }
+        return goals;
+    }    
+    
     @Override
     public List<Goal> getRootGoals(String projectID)
     {
