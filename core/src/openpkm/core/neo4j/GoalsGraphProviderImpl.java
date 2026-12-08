@@ -19,9 +19,6 @@ import openpkm.base.ChildrenGoal;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
-import openpkm.base.Topic;
-import openpkm.base.VisibilityProvider;
-import openpkm.core.raindrop.RaindropProject;
 import openpkm.neo4j.Neo4jInstance;
 import openpkm.neo4j.Neo4jProvider;
 import org.neo4j.driver.Session;
@@ -92,10 +89,7 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
         Project[] openProjects = OpenProjects.getDefault().getOpenProjects();
         for(Project project : openProjects)
         {
-            if(project instanceof RaindropProject raindropProject)
-            {
-                goals.addAll(getRootGoals(project.getProjectDirectory().getName()));
-            }            
+            goals.addAll(getRootGoals(project.getProjectDirectory().getName()));           
         }
         return goals;
     }    
@@ -114,7 +108,8 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
             for(Goal goal : projectGoals)
             {
                 goals.put(goal.getGoalID(), goal);
-            }            
+            }    
+            rootGoals.put(projectID, projectGoals);
         }
         return projectGoals;
     }
@@ -136,21 +131,14 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }          
 
     @Override
-    public Goal addRootGoal(String projectID, String name, Goal.Level level, Set<String> tags, Set<Topic> topics)
+    public Goal addRootGoal(String projectID, String name, String description, Goal.Level level, Set<String> tags)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, level, tags);
-
-            getRootGoals(projectID).add(goal);
-
-            for(Topic topic : topics)
-            {
-                getNeo4jInstance().goalHasTopic(session, goal, topic, VisibilityProvider.Modifier.PUBLIC);
-            }                             
-
+            Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, description, level, tags);
+            getRootGoals(projectID).add(goal);                           
             goals.put(goal.getGoalID(), goal);
             changeSupport.fireChange();  
             return goal;
@@ -170,20 +158,14 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }        
 
     @Override
-    public ChildrenGoal addChildrenGoal(Goal parent, String name, Goal.Level level, Set<String> tags, Set<Topic> topics)
+    public ChildrenGoal addChildrenGoal(Goal parent, String name, String description, Goal.Level level, Set<String> tags)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, parent.getProjectID(), parent, name, level, tags);                
-            getChildrenGoals(parent.getGoalID()).add(goal);
-
-            for(Topic topic : topics)
-            {
-                getNeo4jInstance().goalHasTopic(session, goal, topic, VisibilityProvider.Modifier.PUBLIC);
-            }                               
-
+            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, parent.getProjectID(), parent, name, description, level, tags);                
+            getChildrenGoals(parent.getGoalID()).add(goal);                             
             goals.put(goal.getGoalID(), goal);
             return goal;
         }

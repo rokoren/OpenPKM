@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
@@ -105,19 +107,19 @@ public final class TreeOfGoalsTopComponent extends TopComponent implements Explo
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        outlineView1 = new org.openide.explorer.view.OutlineView();
+
+        setLayout(new java.awt.BorderLayout());
+
+        outlineView1.setShowNodeIcons(false);
+        outlineView1.setTreeSortable(false);
+        outlineView1.getOutline().setRootVisible(false);
+        outlineView1.getOutline().setTableHeader(null);
+        add(outlineView1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private org.openide.explorer.view.OutlineView outlineView1;
     // End of variables declaration//GEN-END:variables
     @Override
     public void componentOpened() {
@@ -196,23 +198,18 @@ public final class TreeOfGoalsTopComponent extends TopComponent implements Explo
         return null;
     } 
 
-    private final class Goals extends Children.Keys<GoalsGraphProvider> implements ChangeListener
+    private final class Goals extends Children.Keys<Goal> implements ChangeListener
     { 
-        private List<GoalsGraphProvider> providers;        
-        
-        public Collection<GoalsGraphProvider> getProviders()
+        private final GoalsGraphProvider provider;   
+
+        public Goals() 
         {
-            if(providers == null)
+            provider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
+            if (provider instanceof ChangeSupportProvider csp) 
             {
-                providers = new ArrayList<>();
-                GoalsGraphProvider provider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
-                if(provider != null)
-                {
-                    providers.add(provider);
-                }                
+                csp.addChangeListener(this);
             }
-            return Collections.unmodifiableCollection(providers);
-        }        
+        }                      
         
         @Override
         protected void addNotify() 
@@ -221,41 +218,32 @@ public final class TreeOfGoalsTopComponent extends TopComponent implements Explo
         }        
 
         private void updateKeys() 
-        {               
+        { 
+            SortedSet<Goal> sorted = new TreeSet<Goal>(Goal.nameComparator());
+            sorted.addAll(provider.getRootGoals());
+            
             SwingUtilities.invokeLater(() -> 
             {
-                setKeys(getProviders());  
+                setKeys(sorted);  
             }); 
         }
 
         @Override
         protected void removeNotify()
         {
-            for(GoalsGraphProvider provider : providers)
+            if(provider instanceof ChangeSupportProvider csp)
             {
-                if(provider instanceof ChangeSupportProvider csp)
-                {
-                    csp.removeChangeListener(this);
-                }
-            }
-            providers = null;            
+                csp.removeChangeListener(this);
+            }        
             
-            setKeys(Collections.<GoalsGraphProvider>emptySet());
+            setKeys(Collections.<Goal>emptySet());
         }
 
         @Override
-        protected Node[] createNodes(GoalsGraphProvider provider) 
+        protected Node[] createNodes(Goal goal) 
         {
-            List<Goal> goals = provider.getRootGoals();
-            Node[] nodes = new Node[goals.size()];
-            
-            for (int i = 0; i < goals.size(); i++) 
-            {
-                GoalProvider goalProvider = new TreeOfGoalsNode.GoalProviderImpl(goals.get(i), provider);
-                nodes[i] = new TreeOfGoalsNode(goalProvider);
-            }         
-            
-            return nodes;
+            GoalProvider goalProvider = new TreeOfGoalsNode.GoalProviderImpl(goal, provider);                   
+            return new Node[] {new TreeOfGoalsNode(goalProvider)};
         }  
         
         @Override

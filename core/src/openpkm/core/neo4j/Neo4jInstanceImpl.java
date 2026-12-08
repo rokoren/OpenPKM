@@ -584,7 +584,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     @Override
     public Goal getGoal(String goalID) throws NoSuchElementException
     {       
-        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.project AS project, g.name AS name, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID")
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.project AS project, g.name AS name, g.description AS description, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID")
                 .withParameters(Map.of("id", goalID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
@@ -605,6 +605,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         }
 
         goal.setName(record.get("name").asString());   
+        goal.setDescription(record.get("description").asString());   
         goal.setAchieved(record.get("achieved").asBoolean()); 
         
         Optional<Goal.Level> level = Goal.Level.get(record.get("level").asString());
@@ -626,7 +627,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<Goal> getRootGoals(String projectID)
     {        
         List<Goal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {project: $project}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {project: $project}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.description AS description, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
                 .withParameters(Map.of("project", projectID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
@@ -637,6 +638,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             Goal goal = new GoalImpl(record.get("ID").asString(), projectID, tags);
             
             goal.setName(record.get("name").asString());   
+            goal.setDescription(record.get("description").asString());  
             goal.setAchieved(record.get("achieved").asBoolean()); 
 
             Optional<Goal.Level> level = Goal.Level.get(record.get("level").asString());
@@ -660,7 +662,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<ChildrenGoal> getChildrenGoals(String parentID)
     {
         List<ChildrenGoal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.project AS project, goal.name AS name, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags")
+        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.project AS project, goal.name AS name, goal.description AS description, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags")
                 .withParameters(Map.of("id", parentID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
@@ -673,6 +675,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             ChildrenGoal goal = new ChildrenGoalImpl(parentID, goalID, projectID, tags);
             
             goal.setName(record.get("name").asString());   
+            goal.setDescription(record.get("description").asString());  
             goal.setAchieved(record.get("achieved").asBoolean()); 
 
             Optional<Goal.Level> level = Goal.Level.get(record.get("level").asString());
@@ -693,9 +696,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public Goal addRootGoal(Session session, String projectID, String name, Goal.Level level, Set<String> tags) throws Exception
+    public Goal addRootGoal(Session session, String projectID, String name, String description, Goal.Level level, Set<String> tags) throws Exception
     {
-        String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, level, tags));
+        String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, description, level, tags));
         Goal goal = new GoalImpl(goalID, projectID, tags);
         goal.setName(name);
         goal.setLevel(level);
@@ -703,9 +706,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }  
     
     @Override
-    public ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, Goal.Level level, Set<String> tags) throws Exception
+    public ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, String description, Goal.Level level, Set<String> tags) throws Exception
     {
-        String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), projectID, name, level, tags));
+        String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), projectID, name, description, level, tags));
         ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, projectID, tags);
         goal.setName(name);
         goal.setLevel(level);
@@ -735,7 +738,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         private final String goalID;
         private final String projectID;
         
-        private String name;
+        private String name, description;
         private LocalDate achievedDate;
         private Level level;
         private boolean achieved;
@@ -771,7 +774,19 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public void setName(String name) 
         {
             this.name = name;
-        }       
+        }    
+        
+        @Override
+        public String getDescription() 
+        {
+            return description;
+        }
+
+        @Override
+        public void setDescription(String description) 
+        {
+            this.description = description;
+        }          
         
         @Override
         public Level getLevel() 
@@ -839,23 +854,23 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         }     
     }  
     
-    private static String createRootGoal(TransactionContext tx, String projectID, String name, Goal.Level level, Set<String> tags) 
+    private static String createRootGoal(TransactionContext tx, String projectID, String name, String description, Goal.Level level, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, level: $level, tags: $tags})
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, description: $description, level: $level, tags: $tags, achieved: $achieved})
             RETURN goal.id AS ID
-        """, Map.of("project", projectID, "name", name, "level", level.toString(), "tags", tags));
+        """, Map.of("project", projectID, "name", name, "description", description, "level", level.toString(), "tags", tags, "achieved", Boolean.FALSE));
         var record = result.single();
         var goalID = record.get("ID").asString();
         return goalID;
     }  
 
-    private static String createChildrenGoal(TransactionContext tx, String parentID, String projectID, String name, Goal.Level level, Set<String> tags) 
+    private static String createChildrenGoal(TransactionContext tx, String parentID, String projectID, String name, String description, Goal.Level level, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, level: $level, tags: $tags})
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, level: $level, tags: $tags, achieved: $achieved})
             RETURN goal.id AS ID
-        """, Map.of("project", projectID, "name", name, "level", level.toString(), "tags", tags));
+        """, Map.of("project", projectID, "name", name, "description", description, "level", level.toString(), "tags", tags, "achieved", Boolean.FALSE));
         var record = result.single();
         var goalID = record.get("ID").asString();
         goalHasParent(tx, goalID, parentID, VisibilityProvider.Modifier.PUBLIC);

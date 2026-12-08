@@ -29,16 +29,15 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.Topic;
-import openpkm.base.TopicsProvider;
-import openpkm.core.neo4j.TopicWizardPanel;
 import openpkm.core.raindrop.RaindropProject;
+import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.GoalWizardPanel1;
 import openpkm.utils.TagsWizardPanel;
 import openpkm.utils.Utils;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.StatusDisplayer;
+import org.openide.explorer.view.CheckableNode;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
@@ -62,9 +61,10 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         super(new GoalChildren(goalProvider), Lookups.singleton(goalProvider));
         setName(goalProvider.getGoal().getGoalID());
         setDisplayName(goalProvider.getGoal().getName());
+        setShortDescription(goalProvider.getGoal().getDescription());
         this.goalProvider = goalProvider;
         goalProvider.addChangeListener(this);
-    }  
+    }        
     
     public GoalProvider getGoalProvider()
     {
@@ -91,7 +91,7 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
     private Image getIcon(boolean opened) 
     {
         Image icon = Utils.getTreeFolderIcon(opened);
-        if(goalProvider.isSelected())
+        if(goalProvider.isGoalSelected())
         {
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             Image bullet = provider.getImage(IconsProvider.ICON.BULLET_MAGNIFY);
@@ -118,7 +118,7 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         fireIconChange();
     }
     
-    public static class GoalProviderImpl implements GoalProvider, GoalsProvider, ChangeListener
+    public static class GoalProviderImpl implements GoalProvider, GoalsProvider, CheckableNode, ChangeListener
     {
         private final Goal goal;
         private final GoalsGraphProvider provider;
@@ -150,13 +150,13 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         } 
         
         @Override
-        public boolean isSelected()
+        public boolean isGoalSelected()
         {
             return selected;
         }        
         
         @Override
-        public void setSelected(boolean selected)
+        public void setGoalSelected(boolean selected)
         {
             if(selected)
             {
@@ -166,12 +166,36 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             {
                 provider.clearSelectedGoal(goal);                
             }
-        }        
+        }  
         
         @Override
-        public Goal addChildrenGoal(String name, Goal.Level level, Set<String> tags, Set<Topic> topics) 
+        public boolean isCheckable() 
         {
-            Goal child = provider.addChildrenGoal(goal, name, level, tags, topics);
+            return true;
+        }
+
+        @Override
+        public boolean isCheckEnabled() 
+        {
+            return true;
+        }
+
+        @Override
+        public Boolean isSelected() 
+        {
+            return goal.isAchieved();
+        }
+
+        @Override
+        public void setSelected(Boolean selected) 
+        {
+            goal.setAchieved(selected);
+        }          
+        
+        @Override
+        public Goal addChildrenGoal(String name, String description, Goal.Level level, Set<String> tags) 
+        {
+            Goal child = provider.addChildrenGoal(goal, name, description, level, tags);
             if(child != null)
             {
                 changeSupport.fireChange();
@@ -279,13 +303,13 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         {
             super("Add Goal to Filter");
             this.provider = provider;
-            setEnabled(!provider.isSelected());
+            setEnabled(!provider.isGoalSelected());
         }
 
         @Override
         public void actionPerformed(ActionEvent evt) 
         {            
-            provider.setSelected(true);
+            provider.setGoalSelected(true);
         }
     } 
     
@@ -297,13 +321,13 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         {
             super("Remove Goal from Filter");
             this.provider = provider;
-            setEnabled(provider.isSelected());
+            setEnabled(provider.isGoalSelected());
         }
 
         @Override
         public void actionPerformed(ActionEvent evt) 
         {            
-            provider.setSelected(false);
+            provider.setGoalSelected(false);
         }
     }   
     
@@ -319,7 +343,7 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         @Override
         public void actionPerformed(ActionEvent evt) 
         {              
-            provider.setSelected(!provider.isSelected());
+            provider.setGoalSelected(!provider.isGoalSelected());
         }
     }     
     
@@ -339,8 +363,8 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             // TODO use context
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
             panels.add(new GoalWizardPanel1());
+            panels.add(new DescriptionWizardPanel());
             panels.add(new TagsWizardPanel());            
-            panels.add(new TopicWizardPanel());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) 
             {
@@ -365,10 +389,10 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             { 
                 RaindropProject project = (RaindropProject)wiz.getProperty("project");
                 String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_GOAL_NAME); 
+                String description = (String) wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);
                 Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_GOAL_LEVEL); 
                 Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-                Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS); 
-                Goal goal = provider.addChildrenGoal(name, level, tags, topics);
+                Goal goal = provider.addChildrenGoal(name, description, level, tags);
                 if(goal != null)
                 {
                     StatusDisplayer.getDefault().setStatusText("Goal saved with name: " + name);                

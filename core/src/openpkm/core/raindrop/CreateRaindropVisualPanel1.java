@@ -8,7 +8,6 @@ import java.awt.Component;
 import java.beans.BeanInfo;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.SortedSet;
@@ -85,7 +84,7 @@ public final class CreateRaindropVisualPanel1 extends JPanel
     {
         Project mainProject = OpenProjects.getDefault().getMainProject();
         Project[] openProjects = OpenProjects.getDefault().getOpenProjects();
-        SortedSet<RaindropProject> sorted = new TreeSet<RaindropProject>(titleComparator());
+        SortedSet<RaindropProject> sorted = new TreeSet<RaindropProject>(TitleProvider.titleComparator());
         for(Project project : openProjects)
         {
             if(project instanceof RaindropProject raindropProject)
@@ -217,25 +216,7 @@ public final class CreateRaindropVisualPanel1 extends JPanel
             
             return this;
         }
-    }      
-
-    private static Comparator<RaindropProject> titleComparator() 
-    {
-        return new Comparator<RaindropProject>() 
-        {
-            @Override
-            public int compare(RaindropProject project1, RaindropProject project2) 
-            {
-                TitleProvider titleProvider1 = project1.getLookup().lookup(TitleProvider.class);
-                TitleProvider titleProvider2 = project2.getLookup().lookup(TitleProvider.class);
-                if(titleProvider1 != null && titleProvider2 != null)
-                {
-                    return titleProvider1.getTitle().compareTo(titleProvider2.getTitle());                     
-                }
-                return -1;
-            }
-        };
-    }     
+    }         
 
     /**
      * This method is called from within the constructor to initialize the form.

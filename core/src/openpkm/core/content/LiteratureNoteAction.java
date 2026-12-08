@@ -27,7 +27,7 @@ import org.openide.util.NbBundle.Messages;
         id = "openpkm.core.content.LiteratureNoteAction"
 )
 @ActionRegistration(
-        iconBase = "openpkm/core/resources/pencil.png",
+        iconBase = "openpkm/core/resources/document_notes.png",
         displayName = "#CTL_LiteratureNoteAction"
 )
 @ActionReference(path = "Toolbars/OpenPKM", position = 77)

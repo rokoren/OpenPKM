@@ -20,8 +20,6 @@ import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.Topic;
-import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
@@ -194,6 +192,8 @@ public class GoalNode extends AbstractNode implements CheckableNode
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
             panels.add(new GoalWizardPanel1());
+            panels.add(new DescriptionWizardPanel());
+            panels.add(new TagsWizardPanel());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
                 Component c = panels.get(i).getComponent();
@@ -215,11 +215,11 @@ public class GoalNode extends AbstractNode implements CheckableNode
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
                 String name = (String) wiz.getProperty("name");
+                String description = (String) wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);
                 Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_GOAL_LEVEL);
-                Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);  
-                Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);                                  
+                Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);                               
                 VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                provider.addChildrenGoal(null, goal, name, level, tags, topics);
+                provider.addChildrenGoal(goal, name, description, level, tags);
             }
         }
     }     

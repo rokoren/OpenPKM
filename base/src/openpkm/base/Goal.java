@@ -19,6 +19,8 @@ public interface Goal
     String getProjectID();
     String getName();
     void setName(String name);  
+    String getDescription();
+    void setDescription(String description);     
     Level getLevel();
     void setLevel(Level level);
     boolean isAchieved();
