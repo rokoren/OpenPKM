@@ -31,7 +31,6 @@ import openpkm.base.IconsProvider;
 import openpkm.base.TagsProvider;
 import openpkm.core.raindrop.RaindropProject;
 import openpkm.utils.DescriptionWizardPanel;
-import openpkm.utils.GoalWizardPanel1;
 import openpkm.utils.TagsWizardPanel;
 import openpkm.utils.Utils;
 import org.openide.DialogDisplayer;
@@ -364,7 +363,7 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
             panels.add(new GoalWizardPanel1());
             panels.add(new DescriptionWizardPanel());
-            panels.add(new TagsWizardPanel());            
+            panels.add(new TagsWizardPanel());         
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) 
             {
@@ -387,10 +386,10 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             //wiz.putProperty("WizardPanel_image", ImageUtilities.loadImage(BANNER, true));                    
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             { 
-                RaindropProject project = (RaindropProject)wiz.getProperty("project");
-                String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_GOAL_NAME); 
+                RaindropProject project = (RaindropProject)wiz.getProperty(GoalWizardPanel1.PROP_PROJECT);
+                String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_NAME); 
                 String description = (String) wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);
-                Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_GOAL_LEVEL); 
+                Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_LEVEL); 
                 Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
                 Goal goal = provider.addChildrenGoal(name, description, level, tags);
                 if(goal != null)

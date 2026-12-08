@@ -701,6 +701,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, description, level, tags));
         Goal goal = new GoalImpl(goalID, projectID, tags);
         goal.setName(name);
+        goal.setDescription(description);
         goal.setLevel(level);
         return goal;
     }  
@@ -711,6 +712,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), projectID, name, description, level, tags));
         ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, projectID, tags);
         goal.setName(name);
+        goal.setDescription(description);
         goal.setLevel(level);
         return goal;
     }      
@@ -868,7 +870,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static String createChildrenGoal(TransactionContext tx, String parentID, String projectID, String name, String description, Goal.Level level, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, level: $level, tags: $tags, achieved: $achieved})
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, description: $description, level: $level, tags: $tags, achieved: $achieved})
             RETURN goal.id AS ID
         """, Map.of("project", projectID, "name", name, "description", description, "level", level.toString(), "tags", tags, "achieved", Boolean.FALSE));
         var record = result.single();

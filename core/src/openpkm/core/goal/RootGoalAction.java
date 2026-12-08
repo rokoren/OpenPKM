@@ -70,10 +70,10 @@ public final class RootGoalAction implements ActionListener {
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
             GoalsGraphProvider provider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
-            RaindropProject project = (RaindropProject) wiz.getProperty("project");  
-            String name = (String) wiz.getProperty("name");  
+            RaindropProject project = (RaindropProject) wiz.getProperty(GoalWizardPanel1.PROP_PROJECT);  
+            String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_NAME);  
             String description = (String) wiz.getProperty("description");  
-            Goal.Level level = (Goal.Level) wiz.getProperty("level");             
+            Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_LEVEL);             
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Goal goal = provider.addRootGoal(project.getProjectDirectory().getName(), name, description, level, tags);
             if(goal != null)
