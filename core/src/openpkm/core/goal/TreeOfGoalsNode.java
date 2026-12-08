@@ -169,9 +169,9 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         }        
         
         @Override
-        public Goal addChildrenGoal(String projectID, String name, Goal.Level level, Set<String> tags, Set<Topic> topics) 
+        public Goal addChildrenGoal(String name, Goal.Level level, Set<String> tags, Set<Topic> topics) 
         {
-            Goal child = provider.addChildrenGoal(projectID, goal, name, level, tags, topics);
+            Goal child = provider.addChildrenGoal(goal, name, level, tags, topics);
             if(child != null)
             {
                 changeSupport.fireChange();
@@ -368,7 +368,7 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
                 Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_GOAL_LEVEL); 
                 Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
                 Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS); 
-                Goal goal = provider.addChildrenGoal(project.getProjectDirectory().getName(), name, level, tags, topics);
+                Goal goal = provider.addChildrenGoal(name, level, tags, topics);
                 if(goal != null)
                 {
                     StatusDisplayer.getDefault().setStatusText("Goal saved with name: " + name);                

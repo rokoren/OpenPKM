@@ -16,6 +16,7 @@ import java.util.Optional;
 public interface Goal
 {    
     String getGoalID();
+    String getProjectID();
     String getName();
     void setName(String name);  
     Level getLevel();

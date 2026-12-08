@@ -584,23 +584,24 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     @Override
     public Goal getGoal(String goalID) throws NoSuchElementException
     {       
-        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.name AS name, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID")
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.project AS project, g.name AS name, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID")
                 .withParameters(Map.of("id", goalID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
         var record = result.records().getFirst();
         String parentID = record.get("parentID").asString();
+        String projectID = record.get("project").asString();
         Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString)); 
         
         Goal goal = null;
         if(parentID == null)
         {
-            goal = new GoalImpl(record.get("ID").asString(), tags);
+            goal = new GoalImpl(record.get("ID").asString(), projectID, tags);
         }
         else
         {
-            goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), tags);
+            goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), projectID, tags);
         }
 
         goal.setName(record.get("name").asString());   
@@ -633,7 +634,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         var records = result.records();
         records.forEach(record -> {
             Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));            
-            Goal goal = new GoalImpl(record.get("ID").asString(), tags);
+            Goal goal = new GoalImpl(record.get("ID").asString(), projectID, tags);
             
             goal.setName(record.get("name").asString());   
             goal.setAchieved(record.get("achieved").asBoolean()); 
@@ -659,15 +660,17 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<ChildrenGoal> getChildrenGoals(String parentID)
     {
         List<ChildrenGoal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.name AS name, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags")
+        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.project AS project, goal.name AS name, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags")
                 .withParameters(Map.of("id", parentID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
         var records = result.records();
         records.forEach(record -> {
+            String goalID = record.get("ID").asString();
+            String projectID = record.get("project").asString();
             Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));  
-            ChildrenGoal goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), tags);
+            ChildrenGoal goal = new ChildrenGoalImpl(parentID, goalID, projectID, tags);
             
             goal.setName(record.get("name").asString());   
             goal.setAchieved(record.get("achieved").asBoolean()); 
@@ -693,7 +696,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public Goal addRootGoal(Session session, String projectID, String name, Goal.Level level, Set<String> tags) throws Exception
     {
         String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, level, tags));
-        Goal goal = new GoalImpl(goalID, tags);
+        Goal goal = new GoalImpl(goalID, projectID, tags);
         goal.setName(name);
         goal.setLevel(level);
         return goal;
@@ -703,7 +706,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, Goal.Level level, Set<String> tags) throws Exception
     {
         String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), projectID, name, level, tags));
-        ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, tags);
+        ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, projectID, tags);
         goal.setName(name);
         goal.setLevel(level);
         return goal;
@@ -730,6 +733,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static class GoalImpl implements Goal, TagsProvider
     {
         private final String goalID;
+        private final String projectID;
         
         private String name;
         private LocalDate achievedDate;
@@ -738,9 +742,10 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         
         private final Set<String> tags; 
 
-        public GoalImpl(String goalID, Set<String> tags) 
+        public GoalImpl(String goalID, String projectID, Set<String> tags) 
         {
             this.goalID = goalID;
+            this.projectID = projectID;
             this.tags = tags;            
         }
                 
@@ -748,6 +753,12 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public String getGoalID() 
         {
             return goalID;
+        }
+        
+        @Override
+        public String getProjectID()
+        {
+            return projectID;
         }
 
         @Override
@@ -815,9 +826,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     {
         private String parentID;
 
-        public ChildrenGoalImpl(String parentID, String goalID, Set<String> tags) 
+        public ChildrenGoalImpl(String parentID, String goalID, String projectID, Set<String> tags) 
         {
-            super(goalID, tags);
+            super(goalID, projectID, tags);
             this.parentID = parentID;
         }
                 

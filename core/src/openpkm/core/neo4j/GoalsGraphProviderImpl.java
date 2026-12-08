@@ -170,13 +170,13 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }        
 
     @Override
-    public ChildrenGoal addChildrenGoal(String projectID, Goal parent, String name, Goal.Level level, Set<String> tags, Set<Topic> topics)
+    public ChildrenGoal addChildrenGoal(Goal parent, String name, Goal.Level level, Set<String> tags, Set<Topic> topics)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, projectID, parent, name, level, tags);                
+            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, parent.getProjectID(), parent, name, level, tags);                
             getChildrenGoals(parent.getGoalID()).add(goal);
 
             for(Topic topic : topics)
