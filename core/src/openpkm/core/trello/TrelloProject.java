@@ -129,14 +129,12 @@ import openpkm.utils.SourceEventImpl;
 import openpkm.youtube.GooglePasswordProvider;
 import org.netbeans.api.progress.ProgressHandle;
 import org.netbeans.api.progress.ProgressHandleFactory;
-import openpkm.base.ProjectManagementProvider;
-import openpkm.base.ProjectManagement;
 
 /**
  *
  * @author Rok Koren
  */
-public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProviders, BatchUpdateSupport
+public class TrelloProject implements Project, TrelloBoard, SourceProviders, BatchUpdateSupport
 {
     public static final String PROP_ACCOUNT_USERNAME  = "account.username";
     public static final String PROP_WORKSPACE_ID      = "workspace.id";    
@@ -385,6 +383,7 @@ public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProv
         }
     }     
     
+    /*
     @Override
     public void addPropertyChangeListener(PropertyChangeListener listener)
     {
@@ -395,7 +394,8 @@ public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProv
     public void removePropertyChangeListener(PropertyChangeListener listener)
     {
         propertyChangeSupport.removePropertyChangeListener(listener);
-    }     
+    } 
+    */    
     
 // TODO Project
     
@@ -538,6 +538,7 @@ public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProv
     
 // TODO Notebook  
     
+    /*
     @Override
     public String getProjectID() 
     {
@@ -559,7 +560,8 @@ public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProv
             return LocalDateTime.parse(string, DateTimeFormatter.ISO_DATE_TIME);
         }
         return null;
-    }           
+    } 
+    */
     
 // TODO BatchUpdateSupport    
     
@@ -903,6 +905,7 @@ public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProv
                     try
                     {
                         Project project = ProjectManager.getDefault().findProject(parent);
+                        /*
                         ProjectManagementProvider provider = project.getLookup().lookup(ProjectManagementProvider.class);
                         if(provider != null)
                         {
@@ -912,6 +915,7 @@ public class TrelloProject implements ProjectManagement, TrelloBoard, SourceProv
                         {
                             return getProject(parent);
                         }
+                        */
                     }
                     catch(IOException e)
                     {

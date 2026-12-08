@@ -98,28 +98,25 @@ public final class GoalsTopComponent extends TopComponent implements ExplorerMan
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        listView1 = new org.openide.explorer.view.ListView();
+
+        setLayout(new java.awt.BorderLayout());
+        add(listView1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private org.openide.explorer.view.ListView listView1;
     // End of variables declaration//GEN-END:variables
     @Override
     public void componentOpened() {
         // TODO add custom code on component opening
+        result.addLookupListener(goals); 
     }
 
     @Override
     public void componentClosed() {
         // TODO add custom code on component closing
+        result.removeLookupListener(goals); 
     }
 
     void writeProperties(java.util.Properties p) {

@@ -181,16 +181,12 @@ public class NoteAction implements ActionListener
             
             if(!goals.isEmpty())
             {
-                GoalsGraphProvider goalsGraphProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
-                if(goalsGraphProvider != null)
+                StringJoiner joiner = new StringJoiner(",");
+                for(Goal goal : goals)
                 {
-                    StringJoiner joiner = new StringJoiner(",");
-                    for(Goal goal : goals)
-                    {
-                        joiner.add(goal.getGoalID());
-                    }
-                    props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
+                    joiner.add(goal.getGoalID());
                 }
+                props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());   
             } 
             
             String fileName = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);

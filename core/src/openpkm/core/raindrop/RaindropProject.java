@@ -127,7 +127,6 @@ import openpkm.utils.ContentProvider;
 import openpkm.youtube.YouTubeVideoProvider;
 import org.openide.filesystems.FileUtil;
 import org.openide.filesystems.LocalFileSystem;
-import org.openide.util.Utilities;
 import openpkm.base.SourceEvent;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.StateSupport;
@@ -141,8 +140,6 @@ import openpkm.base.SourceEventListener;
 import openpkm.utils.SourceEventImpl;
 import org.openide.loaders.DataFolder;
 import org.openide.loaders.DataObjectNotFoundException;
-import openpkm.base.ProjectManagementProvider;
-import openpkm.base.ProjectManagement;
 import openpkm.raindrop.Raindrop;
 import openpkm.raindrop.RaindropAccount;
 import openpkm.raindrop.RaindropChildrenCollection;
@@ -218,12 +215,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private static final int POSITION_BOOKS       = 400;
     private static final int POSITION_LINKS       = 500;
     private static final int POSITION_PICTURES    = 600;    
-    private static final int POSITION_VIDEOS      = 700;
-    private static final int POSITION_TASKS       = 800;    
-    private static final int POSITION_READ_LATER  = 900;
-    private static final int POSITION_WATCH_LATER = 1000;
-    private static final int POSITION_CHANNELS    = 1100;     
-    private static final int POSITION_RECYCLE_BIN = 1200;           
+    private static final int POSITION_VIDEOS      = 700;  
+    private static final int POSITION_READ_LATER  = 800;
+    private static final int POSITION_WATCH_LATER = 900;
+    private static final int POSITION_CHANNELS    = 1000;     
+    private static final int POSITION_RECYCLE_BIN = 1100;           
 
     private static final Logger LOG = Logger.getLogger(RaindropProject.class.getName());        
     
@@ -460,7 +456,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new GtdProjectsProviderImpl());  
                 */
                  
-                list.add(new ProjectManagementProviderImpl()); 
                 list.add(new HtmlFilesProviderImpl());  
                 list.add(new DomainsGraphProviderImpl());
                 list.add(new TopicsGraphProviderImpl()); 
@@ -1021,143 +1016,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         {
             changeSupport.removeChangeListener(listener);
         }
-    }     
-
-// TODO BoardsProvider
-
-    private final class ProjectManagementProviderImpl implements ProjectManagementProvider
-    {                 
-        private static final String ROOT_FOLDER = "projects";          
-        
-        private Map<String, ProjectManagement> projects; 
-        private FileObject rootDir;            
-        
-        private final ChangeSupport changeSupport;              
-
-        public ProjectManagementProviderImpl()
-        {
-            changeSupport = new ChangeSupport(this); 
-        } 
-        
-        @Override
-        public synchronized FileObject getRootDirectory() throws IOException
-        {
-            if(rootDir == null)
-            {
-                rootDir = getProjectDirectory().getFileObject(ROOT_FOLDER);
-                if(rootDir == null)
-                {
-                    rootDir = getProjectDirectory().createFolder(ROOT_FOLDER);
-                    LOG.info("Notebook dir created: " + rootDir.getPath());                        
-                }                 
-            }                           
-            return rootDir;       
-        }         
-        
-        private synchronized Map<String, ProjectManagement> getProjectsById()
-        {
-            if(projects == null)
-            {
-                projects = new HashMap<>();
-                try
-                {
-                    for (FileObject fo : getRootDirectory().getChildren()) 
-                    {
-                        if(fo.isFolder())
-                        {
-                            Project prj = ProjectManager.getDefault().findProject(fo);
-                            if(prj instanceof ProjectManagement project)
-                            {
-                                projects.put(project.getProjectID(), project);
-                            }                                                                                    
-                        }
-                        else
-                        {
-                            DataObject data = DataObject.find(fo);
-                            ProjectManagement project = data.getLookup().lookup(ProjectManagement.class);
-                            if(project != null)
-                            {
-                                projects.put(project.getProjectID(), project);
-                            }                            
-                        }                                                                                                                                            
-                    }                      
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                              
-            }
-            return projects;
-        }  
-
-        @Override
-        public Collection<ProjectManagement> getProjects()
-        {
-            return Collections.unmodifiableCollection(getProjectsById().values());
-        }
-        
-        @Override
-        public void addProject(ProjectManagement project)
-        {
-            getProjectsById().put(project.getProjectID(), project);
-            changeSupport.fireChange();            
-        }
-        
-        @Override
-        public void removeProject(String projectID)
-        {
-            ProjectManagement project = getProjectsById().remove(projectID);
-            if(project != null)
-            {
-                changeSupport.fireChange();                            
-            }
-        }        
-        
-        @Override
-        public List<Action> getActions() 
-        {
-            List<Action> actions = new ArrayList();
-            actions.addAll(Utilities.actionsForPath("Actions/OpenPKM/ProjectManagement"));         
-            return actions;
-        }        
-        
-        @Override
-        public Lookup.Provider getProvider()
-        {
-            return RaindropProject.this;
-        }                        
-
-        @Override
-        public void addChangeListener(ChangeListener listener) 
-        {
-            changeSupport.addChangeListener(listener);
-        }
-
-        @Override
-        public void removeChangeListener(ChangeListener listener) 
-        {
-            changeSupport.removeChangeListener(listener);
-        }   
-
-        @Override
-        public String getName() 
-        {
-            return "project_management";
-        }
-
-        @Override
-        public String getDisplayName() 
-        {
-            return "Projects";
-        }
-
-        @Override
-        public Image getIcon(boolean hasChildren) 
-        {
-            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
-            return provider.getImage(IconsProvider.ICON.PROJECTS);
-        }               
-    }     
+    }        
    
 // TODO DataProvider
 
