@@ -350,20 +350,24 @@ public class Utils
     
     public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) 
     {
-        // Create a new BufferedImage with the desired width and height
-        BufferedImage resizedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        if(originalImage != null)
+        {
+            // Create a new BufferedImage with the desired width and height
+            BufferedImage resizedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 
-        // Get the graphics context of the new image
-        Graphics2D g2d = resizedImage.createGraphics();
+            // Get the graphics context of the new image
+            Graphics2D g2d = resizedImage.createGraphics();
 
-        // Draw the original image onto the new image, scaling it to the desired size
-        Image scaledImage = originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-        g2d.drawImage(scaledImage, 0, 0, null);
+            // Draw the original image onto the new image, scaling it to the desired size
+            Image scaledImage = originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+            g2d.drawImage(scaledImage, 0, 0, null);
 
-        // Dispose of the graphics context
-        g2d.dispose();
+            // Dispose of the graphics context
+            g2d.dispose();
 
-        return resizedImage;
+            return resizedImage;            
+        }
+        return null;
     }  
     
     public static BufferedImage resizeImage(BufferedImage originalImage, int width) 

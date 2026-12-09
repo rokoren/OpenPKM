@@ -4,6 +4,7 @@
  */
 package openpkm.trello;
 
+import java.util.Comparator;
 import openpkm.base.NodePositionProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.StateSupport;
@@ -18,5 +19,17 @@ public interface TrelloList extends StateSupport, PropertiesProvider, NodePositi
     String getListID();
     String getListName();
     void setListName(String name);
-    Integer getListPosition();      
+    Integer getListPosition();  
+
+    public static Comparator<TrelloList> nameComparator() 
+    {
+        return new Comparator<TrelloList>() 
+        {
+            @Override
+            public int compare(TrelloList list1, TrelloList list2) 
+            {
+                return list1.getListName().compareTo(list2.getListName());
+            }
+        };
+    } 
 }

@@ -4,6 +4,7 @@
  */
 package openpkm.trello;
 
+import com.julienvey.trello.Trello;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.prefs.Preferences;
@@ -28,6 +29,7 @@ public interface TrelloAccount
     String getApiKey();
     String getAccessToken();
     TrelloInbox getInbox();
+    Trello getTrello();
     Collection<TrelloBoard> getBoards();
     TrelloBoard getBoard(String boardID);   
     Preferences getPreferences();

@@ -51,7 +51,7 @@ public class TrelloListFactoryImpl implements TrelloListFactory
         props.setProperty(PROP_LIST_NAME, list.getName());
         props.setProperty(PROP_LIST_POSITION, list.getPos() + "");          
         return new TrelloListImpl(props);
-    } 
+    }         
     
     private static final class TrelloListImpl extends PropertyChangeSupport implements TrelloList, IconProvider
     { 
@@ -225,6 +225,12 @@ public class TrelloListFactoryImpl implements TrelloListFactory
                 return position.intValue();
             }
             return -1;
+        }
+        
+        @Override
+        public String toString()
+        {
+            return getListName();
         }
     } 
     

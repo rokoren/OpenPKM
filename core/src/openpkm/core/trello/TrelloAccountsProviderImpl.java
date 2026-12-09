@@ -156,6 +156,7 @@ public class TrelloAccountsProviderImpl implements TrelloAccountsProvider
         private String title; 
         private TrelloInbox inbox;
         private Map<String, TrelloBoard> boards;   
+        private Trello trello;
 
         public TrelloAccountImpl(String username, String apiKey, String accessToken) 
         {
@@ -163,6 +164,16 @@ public class TrelloAccountsProviderImpl implements TrelloAccountsProvider
             this.apiKey = apiKey;
             this.accessToken = accessToken;
         } 
+        
+        @Override
+        public Trello getTrello()
+        {
+            if(trello == null)
+            {
+                trello = new TrelloImpl(apiKey, accessToken, new JDKTrelloHttpClient());
+            }
+            return trello;
+        }
         
         @Override
         public TrelloInbox getInbox()
@@ -244,6 +255,12 @@ public class TrelloAccountsProviderImpl implements TrelloAccountsProvider
         public Preferences getPreferences() 
         {
             return PREFERENCES.node(username);
-        }         
+        }  
+        
+        @Override
+        public String toString()
+        {
+            return getTitle();
+        }
     }        
 }

@@ -188,6 +188,7 @@ import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Task;
 import openpkm.utils.TaskProvider;
 import openpkm.base.TaskFactory;
+import openpkm.utils.ShortDescriptionProviderImpl;
 
 /**
  *
@@ -203,9 +204,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     public static final String PROP_RAINDROP_COLLECTION_ROOT = "raindrop.collection.root";
     public static final String PROP_RAINDROP_PUBLISHED_DATE  = "raindrop.published.date";
     
-    public static final String PROP_NEO4J_INSTANCE_ID   = "neo4j.instance.id";   
-    public static final String PROP_TRELLO_USERNAME     = "trello.username"; 
-    public static final String PROP_TRELLO_WORKSPACE_ID = "trello.workspace.id";                      
+    public static final String PROP_NEO4J_INSTANCE_ID = "neo4j.instance.id";   
+    
+    public static final String PROP_TRELLO_ACCOUNT_USERNAME = "trello.account.username"; 
+    public static final String PROP_TRELLO_BOARD_ID         = "trello.board.id";                      
+    public static final String PROP_TRELLO_LIST_ID          = "trello.list.id";                      
     
     private static final String DATA_FOLDER = "data";    
     
@@ -438,6 +441,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new Info());
                 list.add(new SourcesImpl());
                 list.add(new DisplayNameProviderImpl(this));
+                list.add(new ShortDescriptionProviderImpl(this));
                 list.add(new IconProviderImpl());
                 list.add(new ProjectOpenedHookImpl());   
                 list.add(new SubprojectProviderImpl());
@@ -4020,17 +4024,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             
                             URL url = new URL(raindrop.getCover());
                             Image image = Utils.resizeImage(ImageIO.read(url), 320, 180); 
-                            Icon picture = ImageUtilities.image2Icon(image);  
-                            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
-                            Icon icon = provider.getIcon(IconsProvider.ICON.RAINDROP);
-                            JLabel baloonDetails = new JLabel(picture);
-                            baloonDetails.addMouseListener(FileUtils.clicked2open(file));
-                            baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                            JComponent details = createDetails(raindrop.getExcerpt(), FileUtils.action2open(file), picture); 
-                            String title = getTitle() + ": " + raindrop.getTitle();                                                                  
-                            NotificationDisplayer.getDefault().notify(title, icon, baloonDetails, details, RaindropFactory.getPriority(raindrop), getFactory().getCategory(raindrop));                               
-                            
-                            LOG.info("Raindrop saved: " + raindrop.getSourceID());                             
+                            if(image != null)
+                            {
+                                Icon picture = ImageUtilities.image2Icon(image);  
+                                IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+                                Icon icon = provider.getIcon(IconsProvider.ICON.RAINDROP);
+                                JLabel baloonDetails = new JLabel(picture);
+                                baloonDetails.addMouseListener(FileUtils.clicked2open(file));
+                                baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                                JComponent details = createDetails(raindrop.getExcerpt(), FileUtils.action2open(file), picture); 
+                                String title = getTitle() + ": " + raindrop.getTitle();                                                                  
+                                NotificationDisplayer.getDefault().notify(title, icon, baloonDetails, details, RaindropFactory.getPriority(raindrop), getFactory().getCategory(raindrop));                                  
+                            }
+                                                         
+                            LOG.info("Raindrop saved with title: " + raindrop.getTitle());                             
                         }
                         catch(IOException e)
                         {

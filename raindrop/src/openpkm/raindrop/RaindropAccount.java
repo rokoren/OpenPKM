@@ -112,6 +112,12 @@ public class RaindropAccount
         return PREFERENCES.node(user.getUserID() + "");
     }
     
+    @Override
+    public String toString()
+    {
+        return title;
+    }
+    
     public static String getAccountType(boolean pro) 
     {
         if (pro)
