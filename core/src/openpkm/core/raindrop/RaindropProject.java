@@ -209,9 +209,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
     public static final String PROP_TRELLO_ACCOUNT_USERNAME = "trello.account.username"; 
     public static final String PROP_TRELLO_BOARD_ID         = "trello.board.id";                      
-    public static final String PROP_TRELLO_LIST_ID          = "trello.list.id";                      
+    public static final String PROP_TRELLO_LIST_ID          = "trello.list.id";  
     
-    private static final String DATA_FOLDER = "data";    
+    private static final String DATA_FOLDER = "data";      
     
     private static final int POSITION_NOTES       = 100;
     private static final int POSITION_DOCUMENTS   = 200;
@@ -234,7 +234,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private final List<UpdateCookie> cookies = new ArrayList();  
     private final List<Domain> selectedDomains = new ArrayList(); 
     private final List<Topic> selectedTopics = new ArrayList();    
-    private final List<Thought> selectedThoughts = new ArrayList();  
+    private final List<Thought> selectedThoughts = new ArrayList();    
     
     private final FileObject projectDir;        
     private final ProjectState state;
@@ -242,9 +242,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private final PropertyChangeSupport propertyChangeSupport;  
     private final EventListenerList listeners;
     
-    private Lookup lkp;  
     private FileObject dataDir;
-    private LocalFileSystem fileSystem;
+    private LocalFileSystem fileSystem;    
+    private Lookup lkp;  
     
     private RaindropAccount raindropAccount; 
     private RaindropCollection raindropCollection;  
@@ -265,10 +265,10 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             sources.put(provider.getName(), provider);             
         }
 
-        TaskFactory taskFactory = Lookup.getDefault().lookup(TaskFactory.class);
-        if(taskFactory != null)
+        TrelloCardFactory trelloFactory = Lookup.getDefault().lookup(TrelloCardFactory.class);
+        if(trelloFactory != null)
         {          
-            SourceProvider provider = new TaskProviderImpl(taskFactory);
+            SourceProvider provider = new TrelloCardProviderImpl(trelloFactory);
             sources.put(provider.getName(), provider);            
         }        
         
@@ -400,22 +400,10 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     } 
     
     @Override
-    public FileObject getFileWithAttrs(FileObject file, boolean refresh)
+    public FileObject getFileWithAttrs(FileObject file, boolean refresh) throws IOException, PropertyVetoException
     {
-        try
-        {
-            if(refresh) getFileSystem().getRoot().refresh();
-            return getFileSystem().getRoot().getFileObject(file.getName(), file.getExt());            
-        }
-        catch(IOException e)
-        {
-            LOG.warning(e.getMessage());
-        }
-        catch(PropertyVetoException e)
-        {
-            LOG.warning(e.getMessage());
-        }  
-        return null;
+        if(refresh) getFileSystem().getRoot().refresh();
+        return getFileSystem().getRoot().getFileObject(file.getName(), file.getExt()); 
     }   
     
 // TODO Project
@@ -2576,125 +2564,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 changeSupport.fireChange();
             }
         }         
-    }  
-    
-    private final class TaskProviderImpl implements DataGroupProvider, SourceEventListener
-    {        
-        private final ChangeSupport changeSupport; 
-                
-        public TaskProviderImpl()
-        {
-            changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
-        } 
-        
-        @Override
-        public Lookup.Provider getProvider()
-        {
-            return RaindropProject.this;
-        } 
-        
-        @Override
-        public DisplayNameProvider getDisplayNameProvider() 
-        {
-            return DISPLAY_NAME_PROVIDER_TASK;
-        } 
-        
-        @Override
-        public IconProvider getIconProvider()
-        {
-            return ICON_PROVIDER_TASK;
-        }
-        
-        @Override
-        public ActionsProvider getActionsProvider() 
-        {
-            return ACTIONS_PROVIDER_TASK;
-        }         
-        
-        @Override
-        public Integer getPosition() 
-        {
-            return POSITION_TASKS;
-        }                  
-
-        @Override
-        public void addChangeListener(ChangeListener listener) 
-        {
-            changeSupport.addChangeListener(listener);
-        }
-
-        @Override
-        public void removeChangeListener(ChangeListener listener) 
-        {
-            changeSupport.removeChangeListener(listener);
-        }   
-
-        @Override
-        public List<FileObject> getFiles() throws IOException
-        {
-            return List.of(getDataDirectory().getChildren());
-        }
-        
-        @Override
-        public Comparator<DataObject> getComparator() 
-        {
-            return DataGroupProvider.displayNameComparator();
-        } 
-        
-        @Override
-        public boolean isReversed()
-        {
-            return false;
-        }          
-
-        @Override
-        public String getName() 
-        {
-            return "video";
-        }
-
-        @Override
-        public boolean contains(DataObject data) 
-        {
-            if(data != null)
-            {
-                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                if(sourceProvider != null)
-                {
-                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.TASKS);          
-                }                                                                 
-            }                                   
-            return false;
-        }
-        
-        @Override
-        public void sourceDeleted(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }         
-    }      
+    }          
     
 // TODO SourceGroup          
 
@@ -2815,7 +2685,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
         
         @Override
-        public FileObject createData(TrelloCard card, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(TrelloCard card, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException   
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -3040,7 +2910,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
         
         @Override
-        public FileObject createData(Content content, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(Content content, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException    
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -3262,7 +3132,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
         
         @Override
-        public FileObject createData(DrawboardPdf pdf, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(DrawboardPdf pdf, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException   
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -3478,7 +3348,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
         
         @Override
-        public FileObject createData(Reference reference, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(Reference reference, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException    
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -3692,7 +3562,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }               
         
         @Override
-        public FileObject createData(WebPage page, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(WebPage page, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException   
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -4161,7 +4031,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         catch(IOException e)
                         {
                             LOG.warning(e.getMessage());
-                        }                                 
+                        }  
+                        catch(PropertyVetoException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                         
                     }
                 }
                 if(!keys.isEmpty())
@@ -4314,14 +4188,18 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     catch(IOException e)
                     {
                         LOG.warning(e.getMessage());
-                    }                  
+                    }   
+                    catch(PropertyVetoException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }                     
                 }                
             } 
             return null;
         }
         
         @Override
-        public FileObject createData(Raindrop raindrop, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(Raindrop raindrop, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException    
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -4524,7 +4402,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
         
         @Override
-        public FileObject createData(YouTubeVideo video, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(YouTubeVideo video, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException    
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -4703,33 +4581,44 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                         video.getProperties().setProperty(DomainsProvider.PROP_DOMAINS, domains);
                                     }
                                     
-                                    FileObject file = provider.createData(video, fileTypeProvider);
+                                    try
+                                    {
+                                        FileObject file = provider.createData(video, fileTypeProvider);
 
-                                    FileObject root = provider.getRootFolder();
-                                    if(root != null)
-                                    {  
-                                        OutputStream os = root.createAndOpen(video.getVideoID() + "." + PropertiesProvider.EXTENSION);  
-                                        provider.getFactory().save(video, os, "New YouTube Video Created");
-                                        os.close();  
-                                    }   
-                                    
-                                    channel.addVideoCountNew(-1);
+                                        FileObject root = provider.getRootFolder();
+                                        if(root != null)
+                                        {  
+                                            OutputStream os = root.createAndOpen(video.getVideoID() + "." + PropertiesProvider.EXTENSION);  
+                                            provider.getFactory().save(video, os, "New YouTube Video Created");
+                                            os.close();  
+                                        }   
 
-                                    String text = channel.getTitle() + ": " + title;
-                                    IconProvider iconProvider = channel.getLookup().lookup(IconProvider.class);
-                                    Icon icon = ImageUtilities.image2Icon(iconProvider.getIcon(BeanInfo.ICON_COLOR_16x16));                           
+                                        channel.addVideoCountNew(-1);
 
-                                    URL url = new URL(thumbnail);
-                                    BufferedImage image = ImageIO.read(url);                          
+                                        String text = channel.getTitle() + ": " + title;
+                                        IconProvider iconProvider = channel.getLookup().lookup(IconProvider.class);
+                                        Icon icon = ImageUtilities.image2Icon(iconProvider.getIcon(BeanInfo.ICON_COLOR_16x16));                           
 
-                                    JLabel baloonDetails = new JLabel();
-                                    baloonDetails.setIcon(ImageUtilities.image2Icon(Utils.resizeImage(image, text, baloonDetails.getFont().deriveFont(Font.BOLD), 16)));
-                                    baloonDetails.addMouseListener(FileUtils.clicked2open(file));
-                                    baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                                    JComponent details = NotificationUtils.createDetails(Utils.getDescription(description, 600), FileUtils.action2open(file), ImageUtilities.image2Icon(Utils.resizeImage(image, 320)));
+                                        URL url = new URL(thumbnail);
+                                        BufferedImage image = ImageIO.read(url);                          
 
-                                    //NotificationDisplayer.getDefault().notify(getTitle(), info.getIcon(), title, new YouTubeVideoAction(videoID, getProjectDirectory(), youTubeServiceProvider), NotificationDisplayer.Priority.NORMAL, "YouTube-Category-Name");  
-                                    NotificationDisplayer.getDefault().notify(text, icon, baloonDetails, details, NotificationDisplayer.Priority.NORMAL, "Video-Category-Name");                 
+                                        JLabel baloonDetails = new JLabel();
+                                        baloonDetails.setIcon(ImageUtilities.image2Icon(Utils.resizeImage(image, text, baloonDetails.getFont().deriveFont(Font.BOLD), 16)));
+                                        baloonDetails.addMouseListener(FileUtils.clicked2open(file));
+                                        baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                                        JComponent details = NotificationUtils.createDetails(Utils.getDescription(description, 600), FileUtils.action2open(file), ImageUtilities.image2Icon(Utils.resizeImage(image, 320)));
+
+                                        //NotificationDisplayer.getDefault().notify(getTitle(), info.getIcon(), title, new YouTubeVideoAction(videoID, getProjectDirectory(), youTubeServiceProvider), NotificationDisplayer.Priority.NORMAL, "YouTube-Category-Name");  
+                                        NotificationDisplayer.getDefault().notify(text, icon, baloonDetails, details, NotificationDisplayer.Priority.NORMAL, "Video-Category-Name");                                            
+                                    }
+                                    catch (IOException e)
+                                    {
+                                        LOG.warning(e.getMessage());
+                                    }  
+                                    catch (PropertyVetoException e)
+                                    {
+                                        LOG.warning(e.getMessage());
+                                    }              
                                 }                                                                    
 
                                 if (publishedAtMax == null || publishedAt.getValue() > publishedAtMax.getValue())
@@ -4875,7 +4764,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }                 
         
         @Override
-        public FileObject createData(YouTubeChannel channel, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(YouTubeChannel channel, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException  
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
@@ -5057,42 +4946,57 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                 }                                
                                 
                                 if(webPage != null && !webPagePovider.getPages().getPagesByUrl().containsKey(webPage.getUrl()))
-                                {                                    
-                                    FileObject file = webPagePovider.createData(webPage, fileTypeProvider);
-                                    if (file != null) {
-                                        OutputStream os = webPagePovider.getRootFolder().createAndOpen(fileName + "." + PropertiesProvider.EXTENSION);
-                                        webPagePovider.getFactory().save(webPage, os, "New RSS Web Page Created by Project: " + getTitle());
-                                        os.close();
+                                { 
+                                    try
+                                    {
+                                        FileObject file = webPagePovider.createData(webPage, fileTypeProvider);
+                                        if (file != null) {
+                                            OutputStream os = webPagePovider.getRootFolder().createAndOpen(fileName + "." + PropertiesProvider.EXTENSION);
+                                            webPagePovider.getFactory().save(webPage, os, "New RSS Web Page Created by Project: " + getTitle());
+                                            os.close();
 
-                                        String text = channel.getTitle() + ": " + syndEntry.getTitle();
+                                            String text = channel.getTitle() + ": " + syndEntry.getTitle();
 
-                                        BufferedImage image = null;
-                                        if (!syndEntry.getEnclosures().isEmpty()) {
-                                            SyndEnclosure syndEnclosure = syndEntry.getEnclosures().get(0);
-                                            if (syndEnclosure.getType().startsWith("image")) {
-                                                URL url2 = new URL(syndEnclosure.getUrl());
-                                                //Image image = Utils.resizeImage(ImageIO.read(url2), 320, 180); 
-                                                image = ImageIO.read(url2);
+                                            BufferedImage image = null;
+                                            if (!syndEntry.getEnclosures().isEmpty()) {
+                                                SyndEnclosure syndEnclosure = syndEntry.getEnclosures().get(0);
+                                                if (syndEnclosure.getType().startsWith("image")) {
+                                                    URL url2 = new URL(syndEnclosure.getUrl());
+                                                    //Image image = Utils.resizeImage(ImageIO.read(url2), 320, 180); 
+                                                    image = ImageIO.read(url2);
+                                                }
                                             }
-                                        }
 
-                                        IconProvider provider = channel.getLookup().lookup(IconProvider.class);
-                                        Icon icon = ImageUtilities.image2Icon(provider.getIcon(BeanInfo.ICON_COLOR_16x16));
+                                            IconProvider provider = channel.getLookup().lookup(IconProvider.class);
+                                            Icon icon = ImageUtilities.image2Icon(provider.getIcon(BeanInfo.ICON_COLOR_16x16));
 
-                                        JLabel baloonDetails = new JLabel();
-                                        if (image == null) {
-                                            baloonDetails.addMouseListener(FileUtils.clicked2open(file));
-                                            baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                                            JComponent details = createDetails(syndEntry.getDescription().getValue(), FileUtils.action2open(file), null);
-                                            NotificationDisplayer.getDefault().notify(text, icon, baloonDetails, details, NotificationDisplayer.Priority.NORMAL, "Web-Category-Name");
-                                        } else {
-                                            baloonDetails.setIcon(ImageUtilities.image2Icon(Utils.resizeImage(image, text, baloonDetails.getFont().deriveFont(Font.BOLD), icon.getIconWidth())));
-                                            baloonDetails.addMouseListener(FileUtils.clicked2open(file));
-                                            baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                                            JComponent details = createDetails(syndEntry.getDescription().getValue(), FileUtils.action2open(file), ImageUtilities.image2Icon(Utils.resizeImage(image, 320)));
-                                            NotificationDisplayer.getDefault().notify(text, icon, baloonDetails, details, NotificationDisplayer.Priority.NORMAL, "Web-Category-Name");
-                                        }
-                                    }                                       
+                                            JLabel baloonDetails = new JLabel();
+                                            if (image == null) {
+                                                baloonDetails.addMouseListener(FileUtils.clicked2open(file));
+                                                baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                                                JComponent details = createDetails(syndEntry.getDescription().getValue(), FileUtils.action2open(file), null);
+                                                NotificationDisplayer.getDefault().notify(text, icon, baloonDetails, details, NotificationDisplayer.Priority.NORMAL, "Web-Category-Name");
+                                            } else {
+                                                baloonDetails.setIcon(ImageUtilities.image2Icon(Utils.resizeImage(image, text, baloonDetails.getFont().deriveFont(Font.BOLD), icon.getIconWidth())));
+                                                baloonDetails.addMouseListener(FileUtils.clicked2open(file));
+                                                baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                                                JComponent details = createDetails(syndEntry.getDescription().getValue(), FileUtils.action2open(file), ImageUtilities.image2Icon(Utils.resizeImage(image, 320)));
+                                                NotificationDisplayer.getDefault().notify(text, icon, baloonDetails, details, NotificationDisplayer.Priority.NORMAL, "Web-Category-Name");
+                                            }
+                                        }                                         
+                                    }
+                                    catch (MalformedURLException e)
+                                    {
+                                        LOG.warning(e.getMessage());
+                                    }
+                                    catch (IOException e)
+                                    {
+                                        LOG.warning(e.getMessage());
+                                    }    
+                                    catch (PropertyVetoException e)
+                                    {
+                                        LOG.warning(e.getMessage());
+                                    }  
                                 }
                             }                                  
                         }                                                    
@@ -5183,7 +5087,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }              
         
         @Override
-        public FileObject createData(RssChannel channel, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(RssChannel channel, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException   
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());

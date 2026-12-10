@@ -8,6 +8,7 @@ import com.google.api.client.util.DateTime;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.math.BigInteger;
@@ -196,7 +197,11 @@ public class YouTubeChannelAction implements ActionListener
                 catch(IOException e)
                 {
                     LOG.warning(e.getMessage());
-                }                  
+                }  
+                catch(PropertyVetoException e) 
+                {
+                    LOG.warning(e.getMessage());
+                }
             }                                                                                     
         } 
     }      

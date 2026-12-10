@@ -1,5 +1,6 @@
 package openpkm.utils;
 
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.MessageFormat;
@@ -509,7 +510,11 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
                 catch(IOException e)
                 {
                     LOG.warning(e.getMessage());
-                }                      
+                }  
+                catch(PropertyVetoException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                  
             } 
         }   
     }

@@ -4,6 +4,7 @@
  */
 package openpkm.base;
 
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import org.openide.filesystems.FileObject;
 
@@ -14,11 +15,11 @@ import org.openide.filesystems.FileObject;
 public interface SourceProviders 
 {    
     String ATTR_SOURCE_ID       = "source.id";
-    String ATTR_SOURCE_PROVIDER = "source.provider";     
+    String ATTR_SOURCE_PROVIDER = "source.provider";           
     
     SourceProvider getSourceProvider(String name);
     FileObject getDataDirectory() throws IOException;
-    FileObject getFileWithAttrs(FileObject file, boolean refresh);
+    FileObject getFileWithAttrs(FileObject file, boolean refresh) throws IOException, PropertyVetoException;
     void sourceDeleted(SourceEvent evt);
     void sourceModified(SourceEvent evt);
     void sourceAdded(SourceEvent evt);

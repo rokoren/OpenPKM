@@ -7,6 +7,7 @@ package openpkm.core.content;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.MessageFormat;
@@ -45,7 +46,6 @@ import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.Goal;
-import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.ModelProvider;
 import openpkm.base.Note;
@@ -221,7 +221,10 @@ public class NoteAction implements ActionListener
             {
                 LOG.warning(e.getMessage());
             }               
-                                 
+            catch(PropertyVetoException e)
+            {
+                LOG.warning(e.getMessage());
+            }                                  
         }                                                      
     }     
 }

@@ -6,6 +6,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
+import java.beans.PropertyVetoException;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -529,10 +530,10 @@ public class Utils
         {
             SourceProviders providers = project.getLookup().lookup(SourceProviders.class);
             if(providers != null)
-            {     
-                FileObject fileWithAttrs = providers.getFileWithAttrs(file, false);
-                if(fileWithAttrs != null)
+            {   
+                try
                 {
+                    FileObject fileWithAttrs = providers.getFileWithAttrs(file, false);
                     String sourceID = (String)fileWithAttrs.getAttribute(SourceProviders.ATTR_SOURCE_ID);
                     String name = (String)fileWithAttrs.getAttribute(SourceProviders.ATTR_SOURCE_PROVIDER); 
                     SourceProvider provider = providers.getSourceProvider(name);
@@ -540,7 +541,15 @@ public class Utils
                     {
                         return new SourceProviderWrapperImpl(sourceID, provider);
                     }                      
-                }            
+                }
+                catch(IOException e)
+                {
+                    LOG.warning(e.getMessage());
+                }
+                catch(PropertyVetoException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                
             }
         } 
         return null;
