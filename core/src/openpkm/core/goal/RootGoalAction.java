@@ -74,8 +74,9 @@ public final class RootGoalAction implements ActionListener {
             String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_NAME);  
             String description = (String) wiz.getProperty("description");  
             Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_LEVEL);             
+            Goal.Priority priority = (Goal.Priority) wiz.getProperty(GoalWizardPanel1.PROP_PRIORITY);    
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-            Goal goal = provider.addRootGoal(project.getProjectDirectory().getName(), name, description, level, tags);
+            Goal goal = provider.addRootGoal(project.getProjectDirectory().getName(), name, description, level, priority, tags);
             if(goal != null)
             {
                 StatusDisplayer.getDefault().setStatusText("Goal saved with title: " + name);                

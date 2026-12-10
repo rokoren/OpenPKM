@@ -185,9 +185,10 @@ import openpkm.base.WatchLaterDataGroupProvider;
 import openpkm.base.ReadLaterDataGroupProvider;
 import openpkm.base.RecycleBinDataGroupProvider;
 import openpkm.base.RecycleBinProviderExt;
-import openpkm.base.Task;
-import openpkm.utils.TaskProvider;
 import openpkm.base.TaskFactory;
+import openpkm.trello.TrelloCard;
+import openpkm.trello.TrelloCardFactory;
+import openpkm.trello.TrelloCardProvider;
 import openpkm.utils.ShortDescriptionProviderImpl;
 
 /**
@@ -219,10 +220,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private static final int POSITION_LINKS       = 500;
     private static final int POSITION_PICTURES    = 600;    
     private static final int POSITION_VIDEOS      = 700;  
-    private static final int POSITION_READ_LATER  = 800;
-    private static final int POSITION_WATCH_LATER = 900;
-    private static final int POSITION_CHANNELS    = 1000;     
-    private static final int POSITION_RECYCLE_BIN = 1100;           
+    private static final int POSITION_TASKS       = 800;  
+    private static final int POSITION_READ_LATER  = 900;
+    private static final int POSITION_WATCH_LATER = 1000;
+    private static final int POSITION_CHANNELS    = 1100;     
+    private static final int POSITION_RECYCLE_BIN = 1200;           
 
     private static final Logger LOG = Logger.getLogger(RaindropProject.class.getName());        
     
@@ -2574,19 +2576,17 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 changeSupport.fireChange();
             }
         }         
-    }    
+    }  
     
-// TODO SourceGroup          
-
-    private final class TaskProviderImpl extends TaskProvider implements FileChangeListener, CloseSupport
-    {  
-        @StaticResource()
-        private static final String ICON = "openpkm/core/resources/date_task.png";         
-        
-        public TaskProviderImpl(TaskFactory factory) 
+    private final class TaskProviderImpl implements DataGroupProvider, SourceEventListener
+    {        
+        private final ChangeSupport changeSupport; 
+                
+        public TaskProviderImpl()
         {
-            super(factory);
-        }               
+            changeSupport = new ChangeSupport(this); 
+            listeners.add(SourceEventListener.class, this);
+        } 
         
         @Override
         public Lookup.Provider getProvider()
@@ -2595,26 +2595,174 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         } 
         
         @Override
+        public DisplayNameProvider getDisplayNameProvider() 
+        {
+            return DISPLAY_NAME_PROVIDER_TASK;
+        } 
+        
+        @Override
+        public IconProvider getIconProvider()
+        {
+            return ICON_PROVIDER_TASK;
+        }
+        
+        @Override
+        public ActionsProvider getActionsProvider() 
+        {
+            return ACTIONS_PROVIDER_TASK;
+        }         
+        
+        @Override
+        public Integer getPosition() 
+        {
+            return POSITION_TASKS;
+        }                  
+
+        @Override
+        public void addChangeListener(ChangeListener listener) 
+        {
+            changeSupport.addChangeListener(listener);
+        }
+
+        @Override
+        public void removeChangeListener(ChangeListener listener) 
+        {
+            changeSupport.removeChangeListener(listener);
+        }   
+
+        @Override
+        public List<FileObject> getFiles() throws IOException
+        {
+            return List.of(getDataDirectory().getChildren());
+        }
+        
+        @Override
+        public Comparator<DataObject> getComparator() 
+        {
+            return DataGroupProvider.displayNameComparator();
+        } 
+        
+        @Override
+        public boolean isReversed()
+        {
+            return false;
+        }          
+
+        @Override
+        public String getName() 
+        {
+            return "video";
+        }
+
+        @Override
+        public boolean contains(DataObject data) 
+        {
+            if(data != null)
+            {
+                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                if(sourceProvider != null)
+                {
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.TASKS);          
+                }                                                                 
+            }                                   
+            return false;
+        }
+        
+        @Override
+        public void sourceDeleted(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+
+        @Override
+        public void sourceModified(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+
+        @Override
+        public void sourceAdded(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }         
+    }      
+    
+// TODO SourceGroup          
+
+    private final class TrelloCardProviderImpl extends TrelloCardProvider implements FileChangeListener, CloseSupport, Runnable          
+    {
+        public TrelloCardProviderImpl(TrelloCardFactory factory)
+        {
+            super(factory);
+            RP.post(this);                              
+        }        
+
+        @Override
+        public Lookup.Provider getProvider()
+        {
+            return RaindropProject.this;
+        } 
+        
+        @Override
+        public FileObject getRootFolder() 
+        {
+            if(rootDir == null)
+            {
+                try
+                {                
+                    rootDir = getProjectDirectory().getFileObject(ROOT_FOLDER);
+                    if(rootDir == null)
+                    {
+                        rootDir = getProjectDirectory().createFolder(ROOT_FOLDER);
+                        LOG.info("Trello root folder created: " + rootDir.getPath());                        
+                    } 
+                    rootDir.addFileChangeListener(this);                                        
+                }
+                catch(IOException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                
+            }
+            return rootDir;
+        }        
+        
+        @Override
+        public Icon getIcon(boolean bln) 
+        {
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getIcon(IconsProvider.ICON.TASK);
+        }           
+        
+        @Override
         public void close()
         {
             if(rootDir != null)
             {
                 rootDir.removeFileChangeListener(this);
                 
-                for(Task task : getTasks())
+                for(TrelloCard card : getCards())
                 {
-                    FileObject file = rootDir.getFileObject(task.getSourceID(), PropertiesProvider.EXTENSION);
+                    FileObject file = rootDir.getFileObject(card.getSourceID(), PropertiesProvider.EXTENSION);
                     if(file != null)
                     {
                         try
                         {
-                            if(task.isModified())
+                            if(card.isModified())
                             {
                                 OutputStream os = file.getOutputStream();
-                                factory.save(task, os, "Updated by Raindrop project: " + getTitle());
+                                factory.save(card, os, "Updated by Raindrop project: " + getTitle());
                                 os.close();
                             }
-                            else if(task.isDeleted())
+                            else if(card.isDeleted())
                             {
                                 file.delete();
                             }                                  
@@ -2629,17 +2777,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public Icon getIcon(boolean bln) 
+        public synchronized Map<String, TrelloCard> getCardsById()
         {
-            return new ImageIcon(ImageUtilities.loadImage(ICON));
-        }        
-        
-        @Override
-        public synchronized Map<String, Task> getTasksById()
-        {
-            if(tasks == null)
+            if(cards == null)
             {
-                tasks = new HashMap<>();
+                cards = new HashMap<>();
                 FileObject folder = getRootFolder();
                 if(folder !=  null)
                 {
@@ -2647,8 +2789,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     {
                         try
                         {
-                            Task task = factory.getTask(Utils.getProperties(file)); 
-                            tasks.put(task.getSourceID(), task);
+                            TrelloCard card = factory.getCard(Utils.getProperties(file)); 
+                            cards.put(card.getSourceID(), card);
                         }
                         catch(IOException e)
                         {
@@ -2657,32 +2799,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     }                     
                 }                
             }
-            return tasks;
-        }                
-
-        @Override
-        public FileObject getRootFolder() 
-        {
-            if(rootDir == null)
-            {
-                try
-                {                
-                    rootDir = getProjectDirectory().getFileObject(ROOT_FOLDER);
-                    if(rootDir == null)
-                    {
-                        rootDir = getProjectDirectory().createFolder(ROOT_FOLDER);
-                        LOG.info("Task root folder created: " + rootDir.getPath());                        
-                    } 
-                    rootDir.addFileChangeListener(this);                                        
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                
-            }
-            return rootDir;
-        }
-
+            return cards;
+        }  
+        
         @Override
         public void addPropertyChangeListener(PropertyChangeListener listener) 
         {
@@ -2696,17 +2815,17 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }         
         
         @Override
-        public FileObject createData(Task task, FileTypeProvider fileTypeProvider) throws IOException    
+        public FileObject createData(TrelloCard card, FileTypeProvider fileTypeProvider) throws IOException    
         {
             String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
             FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
             FileObject file = getFileWithAttrs(primaryFile, true);
             file.setAttribute(ATTR_SOURCE_PROVIDER, getName());
-            file.setAttribute(ATTR_SOURCE_ID, task.getSourceID());  
+            file.setAttribute(ATTR_SOURCE_ID, card.getSourceID());  
 
-            if(task instanceof Article)
+            if(card instanceof Article)
             {
-                Article article = (Article)task;
+                Article article = (Article)card;
                 if(fileTypeProvider instanceof ArticleProvider)
                 {
                     ArticleProvider articleProvider = (ArticleProvider)fileTypeProvider;
@@ -2715,9 +2834,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     output.close();
                 }                         
             }
-            else if(task instanceof Book)
+            else if(card instanceof Book)
             {
-                Book book = (Book)task;
+                Book book = (Book)card;
                 if(fileTypeProvider instanceof BookProvider)
                 {
                     BookProvider bookProvider = (BookProvider)fileTypeProvider;
@@ -2726,9 +2845,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     output.close();
                 }                         
             } 
-            else if(task instanceof LiteratureNote)
+            else if(card instanceof LiteratureNote)
             {
-                LiteratureNote literatureNote = (LiteratureNote)task;
+                LiteratureNote literatureNote = (LiteratureNote)card;
                 if(fileTypeProvider instanceof LiteratureNoteProvider)
                 {
                     LiteratureNoteProvider literatureNoteProvider = (LiteratureNoteProvider)fileTypeProvider;
@@ -2739,7 +2858,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }             
             
             return primaryFile;            
-        }  
+        }   
         
         @Override
         public void fileFolderCreated(FileEvent evt) 
@@ -2757,9 +2876,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             FileObject file = evt.getFile();
             try
             {
-                Task task = factory.getTask(Utils.getProperties(file)); 
-                getTasksById().put(task.getSourceID(), task);               
-                sourceAdded(new SourceEventImpl(this, task));
+                TrelloCard card = factory.getCard(Utils.getProperties(file)); 
+                getCardsById().put(card.getSourceID(), card);               
+                sourceAdded(new SourceEventImpl(this, card));
             }           
             catch(IOException e)
             {
@@ -2784,11 +2903,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         public void fileDeleted(FileEvent evt) 
         {
             FileObject file = evt.getFile();
-            Task task = getTasksById().remove(file.getName());  
-            if(task != null)
+            TrelloCard card = getCardsById().remove(file.getName());  
+            if(card != null)
             {
-                task.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, task)); 
+                card.notifyDeleted();
+                sourceDeleted(new SourceEventImpl(this, card)); 
             }
         }
 
@@ -2800,8 +2919,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void fileAttributeChanged(FileAttributeEvent fae) {
             throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        }          
-    } 
+        }           
+    }
     
     private final class ContentProviderImpl extends ContentProvider implements FileChangeListener, CloseSupport
     {  

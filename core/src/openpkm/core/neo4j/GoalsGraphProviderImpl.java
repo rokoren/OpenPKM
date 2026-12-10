@@ -158,13 +158,13 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }          
 
     @Override
-    public Goal addRootGoal(String projectID, String name, String description, Goal.Level level, Set<String> tags)
+    public Goal addRootGoal(String projectID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, description, level, tags);
+            Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, description, level, priority, tags);
             getRootGoals(projectID).add(goal);                           
             goals.put(goal.getGoalID(), goal);
             changeSupport.fireChange();  
@@ -185,13 +185,13 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }        
 
     @Override
-    public ChildrenGoal addChildrenGoal(Goal parent, String name, String description, Goal.Level level, Set<String> tags)
+    public ChildrenGoal addChildrenGoal(Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, parent.getProjectID(), parent, name, description, level, tags);                
+            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, parent.getProjectID(), parent, name, description, level, priority, tags);                
             getChildrenGoals(parent.getGoalID()).add(goal);                             
             goals.put(goal.getGoalID(), goal);
             return goal;

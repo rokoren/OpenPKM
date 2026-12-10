@@ -88,8 +88,8 @@ public interface Neo4jInstance
     Goal getGoal(String goalID) throws NoSuchElementException;
     List<Goal> getRootGoals(String projectID);    
     List<ChildrenGoal> getChildrenGoals(String parentID);    
-    Goal addRootGoal(Session session, String projectID, String name, String description, Goal.Level level, Set<String> tags) throws Exception;  
-    ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, String description, Goal.Level level, Set<String> tags) throws Exception; 
+    Goal addRootGoal(Session session, String projectID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception;  
+    ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception; 
     void goalHasTopic(Session session, Goal goal, Topic topic, VisibilityProvider.Modifier visibility) throws Exception;
     void goalHasParent(Session session, Goal goal, Goal parent, VisibilityProvider.Modifier visibility) throws Exception;  
     void removeGoal(Session session, String goalID) throws Exception;  

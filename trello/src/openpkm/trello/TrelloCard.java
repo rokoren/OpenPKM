@@ -6,14 +6,17 @@ package openpkm.trello;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import openpkm.base.DescriptionProviderExt;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.Source;
+import openpkm.base.StateSupport;
+import openpkm.base.TitleProviderExt;
 
 /**
  *
  * @author Rok Koren
  */
-public interface TrelloCard extends Source, PropertiesProvider
+public interface TrelloCard extends Source, PropertiesProvider, StateSupport, TitleProviderExt, DescriptionProviderExt
 {
     String getAccountUsername();    
     String getBoardID();

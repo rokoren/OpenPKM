@@ -29,6 +29,7 @@ import org.openide.util.ImageUtilities;
 public class GoalVisualPanel1 extends javax.swing.JPanel 
 {
     private final DefaultComboBoxModel<Goal.Level> levels = new DefaultComboBoxModel<>();  
+    private final DefaultComboBoxModel<Goal.Priority> priorities = new DefaultComboBoxModel<>(); 
     private final DefaultComboBoxModel<RaindropProject> projects = new DefaultComboBoxModel<>();  
     
     private final ListCellRenderer renderer = new ListCellRendererImpl();    
@@ -40,6 +41,7 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
     {
         setProjects();
         levels.addAll(Arrays.asList(Goal.Level.values()));        
+        priorities.addAll(Arrays.asList(Goal.Priority.values())); 
         initComponents();
     }
     
@@ -82,6 +84,11 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
     {
         return (Goal.Level) levels.getSelectedItem();
     }
+    
+    public Goal.Priority getPriority()
+    {
+        return (Goal.Priority) priorities.getSelectedItem();
+    }    
     
     private static class ListCellRendererImpl extends JLabel implements ListCellRenderer<RaindropProject>
     {        
@@ -146,6 +153,9 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
         filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
         jLabel3 = new javax.swing.JLabel();
         jComboBox2 = new javax.swing.JComboBox<>();
+        filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
+        jLabel4 = new javax.swing.JLabel();
+        jComboBox3 = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -209,17 +219,42 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jComboBox2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        add(filler3, gridBagConstraints);
+
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel4, org.openide.util.NbBundle.getMessage(GoalVisualPanel1.class, "GoalVisualPanel1.jLabel4.text") + ":"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
+        add(jLabel4, gridBagConstraints);
+
+        jComboBox3.setModel(priorities);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jComboBox3, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler2;
+    private javax.swing.Box.Filler filler3;
     private javax.swing.JComboBox<Goal.Level> jComboBox1;
     private javax.swing.JComboBox<RaindropProject> jComboBox2;
+    private javax.swing.JComboBox<Goal.Priority> jComboBox3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JTextField jTextField1;
     // End of variables declaration//GEN-END:variables
 }

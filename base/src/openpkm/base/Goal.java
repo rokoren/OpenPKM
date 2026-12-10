@@ -26,7 +26,38 @@ public interface Goal
     boolean isAchieved();
     void setAchieved(boolean achieved);
     LocalDate getAchievedDate();
-    void setAchievedDate(LocalDate date);           
+    void setAchievedDate(LocalDate date);               
+    Priority getPriority();
+    void setPriority(Priority priority);
+    
+    public enum Priority 
+    {
+        NOT_REQUIRED("Not Required"),
+        COULD("Could"),
+        WOULD("Would"),
+        SHOULD("Should"),
+        MUST("Must"),
+        MOST_IMPORTANT("Most Important");
+
+        private String name;
+
+        Priority(String name) 
+        {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() 
+        {
+            return name;
+        }        
+        
+        public static Optional<Priority> get(String name) {
+            return Arrays.stream(Priority.values())
+                    .filter(priority -> priority.name.equalsIgnoreCase(name))
+                    .findFirst();
+        }     
+    }     
     
     public enum Level 
     {
@@ -35,21 +66,22 @@ public interface Goal
         LONG_TERM("Long Term"),
         LIFE("Life");
 
-        private String string;
+        private String name;
 
-        Level(String string) 
+        Level(String name) 
         {
-            this.string = string;
+            this.name = name;
         }
 
         @Override
-        public String toString() {
-            return string;
+        public String toString() 
+        {
+            return name;
         }
         
-        public static Optional<Level> get(String string) {
+        public static Optional<Level> get(String name) {
             return Arrays.stream(Level.values())
-                    .filter(level -> level.string.equalsIgnoreCase(string))
+                    .filter(level -> level.name.equalsIgnoreCase(name))
                     .findFirst();
         }     
     } 

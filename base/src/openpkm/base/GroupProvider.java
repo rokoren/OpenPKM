@@ -83,7 +83,12 @@ public interface GroupProvider
     // CHANNELS
     DisplayNameProvider DISPLAY_NAME_PROVIDER_CHANNEL = new DisplayNameProviderImpl("Channels");
     IconProvider ICON_PROVIDER_CHANNEL = new IconProviderImpl(IconsProvider.ICON.CHANNEL);    
-    ActionsProvider ACTIONS_PROVIDER_CHANNEL = new ActionsProviderImpl("Actions/OpenPKM/Channel");     
+    ActionsProvider ACTIONS_PROVIDER_CHANNEL = new ActionsProviderImpl("Actions/OpenPKM/Channel");  
+    
+    // TASKS
+    DisplayNameProvider DISPLAY_NAME_PROVIDER_TASK = new DisplayNameProviderImpl("Tasks");
+    IconProvider ICON_PROVIDER_TASK = new IconProviderImpl(IconsProvider.ICON.TASK);    
+    ActionsProvider ACTIONS_PROVIDER_TASK = new ActionsProviderImpl("Actions/OpenPKM/Task");      
     
     String getName();  
     Lookup.Provider getProvider();     

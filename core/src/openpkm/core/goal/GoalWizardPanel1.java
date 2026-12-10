@@ -17,9 +17,10 @@ import org.openide.util.HelpCtx;
  */
 public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
-    public static final String PROP_PROJECT = "goal.project";
-    public static final String PROP_NAME    = "goal.name";
-    public static final String PROP_LEVEL   = "goal.level";
+    public static final String PROP_PROJECT  = "goal.project";
+    public static final String PROP_NAME     = "goal.name";
+    public static final String PROP_LEVEL    = "goal.level";
+    public static final String PROP_PRIORITY = "goal.priority";
     
     /**
      * The visual component that displays this panel. If you need to access the
@@ -91,11 +92,18 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     {
         // use wiz.putProperty to remember current panel state
         wiz.putProperty(PROP_PROJECT, getComponent().getProject()); 
-        wiz.putProperty(PROP_NAME, getComponent().getTitle());                 
+        wiz.putProperty(PROP_NAME, getComponent().getTitle());   
+        
         Goal.Level level = getComponent().getLevel();
         if(level != null)
         {
             wiz.putProperty(PROP_LEVEL, level);                 
         }
+        
+        Goal.Priority priority = getComponent().getPriority();
+        if(priority != null)
+        {
+            wiz.putProperty(PROP_PRIORITY, priority);                 
+        }        
     }     
 }

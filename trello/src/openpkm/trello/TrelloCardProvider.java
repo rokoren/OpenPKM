@@ -12,18 +12,18 @@ import org.openide.filesystems.FileObject;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public abstract class TrelloCardProvider implements SourceProvider<TrelloCard>
 {
     public static final String PROP_TRELLO_SYNC_CARD = "trello.sync.card"; 
 
-    protected static final String ROOT_FOLDER = "cards";          
+    protected static final String ROOT_FOLDER = "trello";          
 
     protected Map<String, TrelloCard> cards; 
     protected FileObject rootDir;            
 
-    private final TrelloCardFactory factory;    
+    protected final TrelloCardFactory factory;    
 
     public TrelloCardProvider(TrelloCardFactory factory)
     {
