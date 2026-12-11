@@ -9,7 +9,6 @@ import com.julienvey.trello.domain.Action;
 import com.julienvey.trello.domain.Argument;
 import com.julienvey.trello.domain.Board;
 import com.julienvey.trello.domain.Card;
-import com.julienvey.trello.domain.Label;
 import com.julienvey.trello.domain.Member;
 import com.julienvey.trello.domain.TList;
 import java.awt.Color;
@@ -45,7 +44,6 @@ import org.openide.util.lookup.ServiceProvider;
 import openpkm.trello.TrelloActionFactory;
 import openpkm.trello.TrelloCommentFactory;
 import openpkm.trello.TrelloCardFactory;
-import openpkm.trello.TrelloLabelFactory;
 import openpkm.trello.TrelloAttachmentFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCheckListFactory;
@@ -231,19 +229,7 @@ public class TrelloServiceImpl implements TrelloService
             list.add(factory.createMember(member));
         }                     
         return list;        
-    }     
-    
-    @Override
-    public List<TrelloLabel> getLabels(TrelloBoard board, TrelloLabelFactory factory, Trello trello)
-    {
-        List<TrelloLabel> list = new ArrayList();   
-        List<Label> labels = trello.getBoardLabels(board.getBoardID());
-        for(Label label : labels)                
-        {
-            list.add(factory.createLabel(label));
-        }                     
-        return list;        
-    } 
+    }    
     
     @Override
     public List<TrelloAction> getActions(TrelloBoard board, LocalDateTime after, TrelloActionFactory factory, Trello trello) throws Exception

@@ -2170,6 +2170,7 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
         @Override
         public void run()
         {
+            /*
             TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
             if(service != null)
             {
@@ -2193,6 +2194,7 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
                 }
                 setLastSync(LocalDateTime.now());
             }
+            */
         }         
     }  
     

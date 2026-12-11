@@ -1038,7 +1038,7 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
         public IconProviderImpl(TrelloLabelProvider provider) 
         {
             this.provider = provider;
-            provider.addChangeListener(this);
+            //provider.addChangeListener(this);
         }
         
         public static Image createMiniCardIcon(List<Color> labels) 
@@ -1344,6 +1344,7 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
             return provider.getLabel(labelID);
         }
         
+        /*
         @Override
         public void addLabel(TrelloLabel label)
         {
@@ -1378,7 +1379,8 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
                     changeSupport.fireChange();                    
                 }
             }                                  
-        }        
+        } 
+        */
         
         @Override
         public SortedSet<NodeProvider> getNodes()
@@ -2387,7 +2389,7 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
             Object retVal = DialogDisplayer.getDefault().notify(d);
             if (retVal == NotifyDescriptor.YES_OPTION) 
             {
-                provider.removeLabel(label);                
+                //provider.removeLabel(label);                
             }                                    
         }
     }      

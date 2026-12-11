@@ -77,7 +77,7 @@ public class TrelloCardLabelsActionsProvider extends AbstractCardLabelsActionsPr
                 TrelloLabel label = (TrelloLabel)labels.getSelectedItem();
                 if(label != null)
                 {
-                    provider.addLabel(label);
+                    //provider.addLabel(label);
                 }                
             }    
         }

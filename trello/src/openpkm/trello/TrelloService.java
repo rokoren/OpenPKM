@@ -25,7 +25,6 @@ public interface TrelloService
     List<TrelloList> getLists(TrelloBoard trelloBoard, TrelloListFactory provider, Trello trello);
     TrelloList createList(String boardID, String name, TrelloListFactory provider, TrelloAccount account);
     List<TrelloMember> getMembers(TrelloBoard trelloBoard, TrelloMemberFactory provider, Trello trello);    
-    List<TrelloLabel> getLabels(TrelloBoard trelloBoard, TrelloLabelFactory factory, Trello trello);   
     List<TrelloAction> getActions(TrelloBoard board, LocalDateTime after, TrelloActionFactory factory, Trello trello) throws Exception;
     List<Card> getCards(TrelloBoard trelloBoard, Trello trello); 
     String getCardDescription(String cardID, Trello trello);

@@ -5,18 +5,13 @@
 package openpkm.trello;
 
 import java.util.Collection;
-import javax.swing.event.ChangeListener;
 
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
 public interface TrelloLabelProvider
 {
     Collection<TrelloLabel> getLabels();
     TrelloLabel getLabel(String labelID);
-    void addLabel(TrelloLabel label);
-    void removeLabel(TrelloLabel label);
-    void addChangeListener(ChangeListener listener);
-    void removeChangeListener(ChangeListener listener);
 }

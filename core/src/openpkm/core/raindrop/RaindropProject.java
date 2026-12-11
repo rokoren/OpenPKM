@@ -11,6 +11,7 @@ import com.google.api.services.youtube.model.ActivityListResponse;
 import com.google.api.services.youtube.model.VideoListResponse;
 import com.julienvey.trello.domain.Argument;
 import com.julienvey.trello.domain.Card;
+import com.julienvey.trello.domain.Label;
 import com.rometools.rome.feed.synd.SyndEnclosure;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
@@ -194,6 +195,9 @@ import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCardProvider;
+import openpkm.trello.TrelloLabel;
+import openpkm.trello.TrelloLabelFactory;
+import openpkm.trello.TrelloLabelProvider;
 import openpkm.trello.TrelloService;
 import openpkm.utils.DateTimeUtils;
 import openpkm.utils.ShortDescriptionProviderImpl;
@@ -480,6 +484,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new WatchLaterProviderImpl()); 
                 list.add(new RecycleBinProviderImpl());  
                 list.add(new DataProviderImpl()); 
+                
+                list.add(new TrelloLabelProviderImpl()); 
             }                                   
             
             lkp = Lookups.fixed(list.toArray(new Object[list.size()]));              
@@ -2730,6 +2736,37 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             }
         }
     }     
+    
+    private final class TrelloLabelProviderImpl implements TrelloLabelProvider
+    {
+        private Map<String, TrelloLabel> labels;
+        
+        private synchronized Map<String, TrelloLabel> getLabelsById()
+        {
+            if(labels == null)
+            {
+                labels = new HashMap<>();
+                TrelloLabelFactory factory = Lookup.getDefault().lookup(TrelloLabelFactory.class);
+                for(Label label : getTrelloAccount().getTrello().getBoardLabels(getTrelloBoard().getBoardID()))                
+                {
+                    labels.put(label.getId(), factory.createLabel(label));
+                }                
+            }
+            return labels;            
+        }
+        
+        @Override
+        public TrelloLabel getLabel(String labelID)
+        {
+            return getLabelsById().get(labelID);
+        }
+        
+        @Override
+        public Collection<TrelloLabel> getLabels()
+        {
+            return Collections.unmodifiableCollection(getLabelsById().values());
+        }
+    }
     
 // TODO SourceGroup          
 

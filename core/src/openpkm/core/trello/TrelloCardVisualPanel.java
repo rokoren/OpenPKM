@@ -7,6 +7,7 @@ package openpkm.core.trello;
 import java.awt.Color;
 import java.awt.Component;
 import java.time.LocalDate;
+import java.util.Collection;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
@@ -17,13 +18,9 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
-import openpkm.trello.TrelloAccount;
-import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloLabel;
 import openpkm.trello.TrelloLabelFactory;
-import openpkm.trello.TrelloService;
 import openpkm.utils.CircleIcon;
-import org.openide.util.Lookup;
 
 /**
  *
@@ -66,12 +63,10 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         });         
     }
     
-    public void setLabels(TrelloAccount account, TrelloBoard board)
+    public void setLabels(Collection<TrelloLabel> coll)
     {
         labels.removeAllElements();
-        TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
-        TrelloLabelFactory factory = Lookup.getDefault().lookup(TrelloLabelFactory.class);
-        labels.addAll(service.getLabels(board, factory, account.getTrello()));
+        labels.addAll(coll);
     }
     
     @Override

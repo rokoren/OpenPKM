@@ -12,6 +12,7 @@ import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloLabel;
+import openpkm.trello.TrelloLabelProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -90,7 +91,17 @@ public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<W
     public void readSettings(WizardDescriptor descriptor) 
     {
         Object[] options = {comboBox1, comboBox2};
-        descriptor.setAdditionalOptions(options);           
+        descriptor.setAdditionalOptions(options); 
+        
+        Lookup.Provider provider = (Lookup.Provider)descriptor.getProperty("provider");
+        if(provider != null)
+        {
+            TrelloLabelProvider labelProvider = provider.getLookup().lookup(TrelloLabelProvider.class);
+            if(labelProvider != null)
+            {
+                getComponent().setLabels(labelProvider.getLabels());                                 
+            }            
+        }          
     }
 
     @Override
