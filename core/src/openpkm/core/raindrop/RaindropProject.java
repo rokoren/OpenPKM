@@ -2733,15 +2733,14 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
 // TODO SourceGroup          
 
-    private final class TrelloCardProviderImpl extends TrelloCardProvider implements FileChangeListener, CloseSupport, Runnable          
+    private final class TrelloCardProviderImpl extends TrelloCardProvider implements FileChangeListener, OpenSupport, CloseSupport, Runnable          
     {
         @StaticResource()
         private static final String ICON = "openpkm/core/resources/trello-logo-icon.png";          
         
         public TrelloCardProviderImpl(TrelloCardFactory factory)
         {
-            super(factory);
-            RP.post(this);                              
+            super(factory);                           
         }        
 
         @Override
@@ -2778,6 +2777,12 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         {            
             return ImageUtilities.loadIcon(ICON);
         }           
+        
+        @Override
+        public void open()
+        {
+            RP.post(this, 2000);            
+        }         
         
         @Override
         public void close()
@@ -4091,7 +4096,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void open()
         {
-            RP.post(this, 1000);            
+            RP.post(this, 2000);            
         }        
         
         @Override
