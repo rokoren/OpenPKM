@@ -2959,11 +2959,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         } 
         
         @Override
-        public Properties createCard(String name)
+        public Properties createCard(String name, String description)
         {
             String listID = props.getProperty(PROP_TRELLO_LIST_ID);
             TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
-            return service.createCard(listID, name, getTrelloAccount());
+            return service.createCard(listID, name, description, getTrelloAccount());
         }
         
         public LocalDateTime getLastSync()

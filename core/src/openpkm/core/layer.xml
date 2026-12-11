@@ -1,21 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE filesystem PUBLIC "-//NetBeans//DTD Filesystem 1.2//EN" "http://www.netbeans.org/dtds/filesystem-1_2.dtd">
 <filesystem>
-    <folder name="Actions">
-        <folder name="OpenPKM">
-            <folder name="Task">
-                <file name="openpkm-core-trello-TrelloAction.instance_hidden"/>
-                <file name="openpkm-core-trello-TrelloCardAction.instance">
-                    <attr name="delegate" methodvalue="org.openide.awt.Actions.inject"/>
-                    <attr name="iconBase" stringvalue="openpkm/core/resources/date_task.png"/>
-                    <attr name="injectable" stringvalue="openpkm.core.trello.TrelloAction"/>
-                    <attr name="noIconInMenu" boolvalue="false"/>
-                    <attr name="selectionType" stringvalue="EXACTLY_ONE"/>
-                    <attr name="type" stringvalue="openpkm.trello.TrelloCardProvider"/>
-                </file>
-            </folder>
-        </folder>
-    </folder>
     <folder name="QuickSearch">
         <folder name="Article">
             <attr name="command" stringvalue="a"/>

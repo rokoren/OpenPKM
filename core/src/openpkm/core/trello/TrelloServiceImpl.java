@@ -530,11 +530,12 @@ public class TrelloServiceImpl implements TrelloService
     }   
     
     @Override
-    public Properties createCard(String listID, String name, TrelloAccount account)
+    public Properties createCard(String listID, String name, String description, TrelloAccount account)
     {
         HttpResponse<JsonNode> response = Unirest.post("https://api.trello.com/1/cards/")
           .header("Accept", "application/json")
           .queryString("name", name)
+          .queryString("desc", description)                
           .queryString("idList", listID)
           .queryString("key", account.getApiKey())
           .queryString("token", account.getAccessToken())
@@ -566,7 +567,10 @@ public class TrelloServiceImpl implements TrelloService
         props.setProperty(TrelloCardFactory.PROP_CARD_SUBSCRIBED, Boolean.toString(json.getBoolean("subscribed")));
         props.setProperty(TrelloCardFactory.PROP_CARD_TEMPLATE, Boolean.toString(json.getBoolean("isTemplate")));
         props.setProperty(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, Boolean.toString(json.getBoolean("dueComplete")));
-        props.setProperty(TrelloCardFactory.PROP_CARD_DUE_DATE, json.getString("due"));
+        if(!json.isNull("due"))
+        {
+            props.setProperty(TrelloCardFactory.PROP_CARD_DUE_DATE, json.getString("due"));            
+        }
         props.setProperty(TrelloCardFactory.PROP_CARD_DATE_LAST_ACTIVITY, json.getString("dateLastActivity"));
         props.setProperty(TrelloCardFactory.PROP_CARD_LABELS_ID, joiner.toString());
         if(!json.isNull("cardRole"))

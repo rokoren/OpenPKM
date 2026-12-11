@@ -122,7 +122,7 @@ public class TrelloCardAction implements ActionListener
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
-            Properties props = provider.createCard(name);
+            Properties props = provider.createCard(name, description);
           
             if(!tags.isEmpty())
             {

@@ -34,7 +34,7 @@ public interface TrelloService
     int setCardDueComplete(String cardID, boolean complete, TrelloAccount account);
     void setCommentText(String cardID, String actionID, String text, Trello trello);    
     List<TrelloCard> getCards(TrelloList trelloList, TrelloCardFactory factory, Trello trello);
-    Properties createCard(String listID, String name, TrelloAccount account);
+    Properties createCard(String listID, String name, String description, TrelloAccount account);
     TrelloCardLink createLink(String listID, String url, TrelloCardFactory factory, TrelloAccount account);
     TrelloCard getCard(String cardID, TrelloCardFactory factory, TrelloAccount account) throws UnirestException;
     List<TrelloAttachment> getAttachments(TrelloCard trelloCard, TrelloAttachmentFactory factory, TrelloAccount account);    

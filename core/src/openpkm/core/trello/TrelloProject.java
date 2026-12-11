@@ -1285,7 +1285,7 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
         }
         
         @Override
-        public Properties createCard(String name)
+        public Properties createCard(String name, String description)
         {
             FileObject root = getRootFolder();
             TrelloService service = Lookup.getDefault().lookup(TrelloService.class);

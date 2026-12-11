@@ -62,7 +62,7 @@ public abstract class TrelloCardProvider implements SourceProvider<TrelloCard>
     }                                 
 
     public abstract Map<String, TrelloCard> getCardsById();
-    public abstract Properties createCard(String name);
+    public abstract Properties createCard(String name, String description);
     
     /*
     public abstract TrelloAccount getAccount();
