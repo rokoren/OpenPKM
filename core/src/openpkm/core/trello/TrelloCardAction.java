@@ -2,17 +2,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.task;
+package openpkm.core.trello;
 
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -20,25 +20,24 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.logging.Logger;
 import javax.swing.JComponent;
-import openpkm.base.FileNameProvider;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsProvider;
 import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.Task;
 import openpkm.base.Topic;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.base.TopicsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.core.neo4j.TopicWizardPanel;
+import openpkm.trello.TrelloCard;
+import openpkm.trello.TrelloCardFactory;
+import openpkm.trello.TrelloCardProvider;
+import openpkm.trello.TrelloLabel;
 import openpkm.utils.DescriptionWizardPanel;
-import openpkm.utils.FileUtils;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.TaskProvider;
-import openpkm.utils.Utils;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
 import org.openide.WizardDescriptor;
@@ -58,20 +57,20 @@ import org.openide.util.NbBundle.Messages;
  */
 @ActionID(
         category = "OpenPKM/Task",
-        id = "openpkm.core.task.TaskAction"
+        id = "openpkm.core.trello.TrelloCardAction"
 )
 @ActionRegistration(
-        iconBase = "openpkm/core/resources/date_task.png",
-        displayName = "#CTL_TaskAction"
+        iconBase = "openpkm/core/resources/trello-logo-icon.png",
+        displayName = "#CTL_TrelloCardAction"
 )
-@Messages("CTL_TaskAction=Add Task")
-public class TaskAction implements ActionListener
+@Messages("CTL_TrelloCardAction=Add Trello Card")
+public class TrelloCardAction implements ActionListener
 {
-    private static final Logger LOG = Logger.getLogger(TaskAction.class.getName());     
+    private static final Logger LOG = Logger.getLogger(TrelloCardAction.class.getName());     
     
-    private final TaskProvider provider;
+    private final TrelloCardProvider provider;
 
-    public TaskAction(TaskProvider provider) 
+    public TrelloCardAction(TrelloCardProvider provider) 
     {
         this.provider = provider;
     }
@@ -80,7 +79,7 @@ public class TaskAction implements ActionListener
     public void actionPerformed(ActionEvent evt)
     {
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-        panels.add(new TaskWizardPanel());
+        panels.add(new TrelloCardWizardPanel());
         panels.add(new DescriptionWizardPanel());
         panels.add(new TagsWizardPanel());
         panels.add(new TopicWizardPanel());
@@ -113,39 +112,18 @@ public class TaskAction implements ActionListener
             ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
             VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
             FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
-            String title = (String) wiz.getProperty(Task.PROP_TITLE);  
-            LocalDate startDate = (LocalDate)wiz.getProperty(Task.PROP_START_DATE);  
-            LocalDate dueDate = (LocalDate)wiz.getProperty(Task.PROP_DUE_DATE);  
-            Task.Priority priority = (Task.Priority)wiz.getProperty(Task.PROP_PRIORITY);  
+            String name = (String) wiz.getProperty(TrelloCardFactory.PROP_CARD_NAME);  
+            LocalDate startDate = (LocalDate)wiz.getProperty(TrelloCardFactory.PROP_CARD_START_DATE);  
+            LocalDate dueDate = (LocalDate)wiz.getProperty(TrelloCardFactory.PROP_CARD_DUE_DATE);  
+            TrelloLabel label = (TrelloLabel)wiz.getProperty("label");  
             String description = (String) wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);  
                                      
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
-            Properties props = new Properties();
-            props.setProperty(Task.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
-            props.setProperty(Task.PROP_APP_ID, Utils.getAppID());          
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
-            
-            props.setProperty(Task.PROP_TITLE, title);
-            if(startDate != null)
-            {
-                props.setProperty(Task.PROP_START_DATE, startDate.format(DateTimeFormatter.ISO_DATE));
-            }
-            if(dueDate != null)
-            {
-                props.setProperty(Task.PROP_DUE_DATE, dueDate.format(DateTimeFormatter.ISO_DATE));
-            }
-            if(priority != null)
-            {
-                props.setProperty(Task.PROP_PRIORITY, priority.toString());
-            }            
-            if(description != null)
-            {
-                props.setProperty(Task.PROP_DESCRIPTION, description);                
-            }            
-
+            Properties props = provider.createCard(name);
+          
             if(!tags.isEmpty())
             {
                 StringJoiner joiner = new StringJoiner(",");
@@ -180,20 +158,17 @@ public class TaskAction implements ActionListener
                 props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());   
             }             
 
-            String fileName = FileUtils.getFileName(provider.getRootFolder(), PropertiesProvider.EXTENSION);
-            props.setProperty(FileNameProvider.PROP_FILE_NAME, fileName);  
-
-            Task task = provider.getFactory().getTask(props);
+            TrelloCard card = provider.getFactory().getCard(props);
             try
             {
-                FileObject file = provider.createData(task, fileType); 
-                OutputStream os = provider.getRootFolder().createAndOpen(task.getSourceID() + "." + PropertiesProvider.EXTENSION);  
-                provider.getFactory().save(task, os, "New Task created by Wizard");
+                FileObject file = provider.createData(card, fileType); 
+                OutputStream os = provider.getRootFolder().createAndOpen(card.getSourceID() + "." + PropertiesProvider.EXTENSION);  
+                provider.getFactory().save(card, os, "New Trello Card created by Wizard");
                 os.close();  
 
-                StatusDisplayer.getDefault().setStatusText("Task saved with title: " + title); 
+                StatusDisplayer.getDefault().setStatusText("Trello Card saved with name: " + name); 
 
-                NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to open task in editor?", title, NotifyDescriptor.YES_NO_OPTION);
+                NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to open task in editor?", name, NotifyDescriptor.YES_NO_OPTION);
                 if(DialogDisplayer.getDefault().notify(d) == NotifyDescriptor.YES_OPTION)
                 {
                     try
@@ -211,7 +186,11 @@ public class TaskAction implements ActionListener
             catch(IOException e)
             {
                 LOG.warning(e.getMessage());
-            }                                                                                                       
+            }  
+            catch(PropertyVetoException e)
+            {
+                LOG.warning(e.getMessage());
+            }            
         }        
-    }       
+    }     
 }

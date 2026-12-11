@@ -6,6 +6,7 @@ package openpkm.markdown;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import javafx.application.Platform;
 import javax.swing.Action;
@@ -88,16 +89,24 @@ public final class MarkdownVisualElement extends AbstractVisualElement implement
     {
         SourceProviders providers = project.getLookup().lookup(SourceProviders.class);
         if(providers != null)
-        {     
-            FileObject fileWithAttrs = providers.getFileWithAttrs(file, false);
-            if(fileWithAttrs != null)
+        {   
+            try
             {
+                FileObject fileWithAttrs = providers.getFileWithAttrs(file, false);
                 String name = (String)fileWithAttrs.getAttribute(ATTR_MARKDOWN_THEME);
                 MarkdownTheme theme = MarkdownTheme.getTheme(name); 
                 if(theme != null)
                 {
                     return theme.getUrl();
-                }
+                }               
+            }
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }
+            catch(PropertyVetoException e)
+            {
+                LOG.warning(e.getMessage());
             }            
         }
         return StandardThemeProviderImpl.getDefaultTheme().getUrl();  
@@ -123,26 +132,27 @@ public final class MarkdownVisualElement extends AbstractVisualElement implement
                 {
                     SourceProviders providers = project.getLookup().lookup(SourceProviders.class);
                     if(providers != null)
-                    {     
-                        FileObject fileWithAttrs = providers.getFileWithAttrs(data.getPrimaryFile(), false);
-                        if(fileWithAttrs != null)
+                    {  
+                        try
                         {
-                            try
-                            {
-                                fileWithAttrs.setAttribute(ATTR_MARKDOWN_THEME, theme.getName());    
-                                Platform.runLater(new Runnable() {
-                                    @Override
-                                    public void run() 
-                                    {
-                                        browser.getEngine().setUserStyleSheetLocation(theme.getUrl()); 
-                                    }
-                                });                              
-                            }
-                            catch(IOException e)
-                            {
-                                LOG.warning(e.getMessage());
-                            }
-                        }            
+                            FileObject fileWithAttrs = providers.getFileWithAttrs(data.getPrimaryFile(), false);
+                            fileWithAttrs.setAttribute(ATTR_MARKDOWN_THEME, theme.getName());    
+                            Platform.runLater(new Runnable() {
+                                @Override
+                                public void run() 
+                                {
+                                    browser.getEngine().setUserStyleSheetLocation(theme.getUrl()); 
+                                }
+                            });                           
+                        }
+                        catch(IOException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }
+                        catch(PropertyVetoException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                        
                     }
                 }                 
             }                                                              

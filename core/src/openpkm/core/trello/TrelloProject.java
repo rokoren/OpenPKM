@@ -1102,7 +1102,6 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
             RP.post(this);                              
         }         
         
-        @Override
         public TrelloAccount getAccount()
         {
             return getTrelloAccount();
@@ -1241,7 +1240,6 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
             }
         }        
         
-        @Override
         public void createLink(TrelloList list, String url)
         {
             FileObject root = getRootFolder();
@@ -1287,14 +1285,15 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
         }
         
         @Override
-        public void createCard(TrelloList list, String name)
+        public Properties createCard(String name)
         {
             FileObject root = getRootFolder();
             TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
             MarkdownSupport markdown = Lookup.getDefault().lookup(MarkdownSupport.class);
             if(root != null && service != null && markdown != null)
             {
-                TrelloCard card = service.createCard(list.getListID(), name, getFactory(), getTrelloAccount());                                               
+                //TrelloCard card = service.createCard(list.getListID(), name, getFactory(), getTrelloAccount());                                               
+                TrelloCard card = null;                                               
                 try
                 {
                     createData(card, markdown); 
@@ -1312,7 +1311,8 @@ public class TrelloProject implements Project, TrelloBoard, SourceProviders, Bat
                 {
                     LOG.warning(e.getMessage());
                 }                
-            }            
+            }
+            return null;            
         }        
         
         @Override

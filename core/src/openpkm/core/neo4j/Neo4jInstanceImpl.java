@@ -627,7 +627,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<Goal> getRootGoals(String projectID)
     {        
         List<Goal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {project: $project}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.description AS description, goal.level AS level, goal.priority AS priority, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {project: $project}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.description AS description, g.level AS level, g.priority AS priority, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
                 .withParameters(Map.of("project", projectID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    

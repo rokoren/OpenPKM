@@ -8,6 +8,7 @@ import com.julienvey.trello.Trello;
 import com.julienvey.trello.domain.Card;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Properties;
 import kong.unirest.UnirestException;
 import kong.unirest.json.JSONObject;
 
@@ -33,7 +34,7 @@ public interface TrelloService
     int setCardDueComplete(String cardID, boolean complete, TrelloAccount account);
     void setCommentText(String cardID, String actionID, String text, Trello trello);    
     List<TrelloCard> getCards(TrelloList trelloList, TrelloCardFactory factory, Trello trello);
-    TrelloCard createCard(String listID, String name, TrelloCardFactory factory, TrelloAccount account);
+    Properties createCard(String listID, String name, TrelloAccount account);
     TrelloCardLink createLink(String listID, String url, TrelloCardFactory factory, TrelloAccount account);
     TrelloCard getCard(String cardID, TrelloCardFactory factory, TrelloAccount account) throws UnirestException;
     List<TrelloAttachment> getAttachments(TrelloCard trelloCard, TrelloAttachmentFactory factory, TrelloAccount account);    

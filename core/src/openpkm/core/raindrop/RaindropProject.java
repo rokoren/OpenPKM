@@ -9,6 +9,8 @@ import com.google.api.services.youtube.YouTube;
 import com.google.api.services.youtube.model.Activity;
 import com.google.api.services.youtube.model.ActivityListResponse;
 import com.google.api.services.youtube.model.VideoListResponse;
+import com.julienvey.trello.domain.Argument;
+import com.julienvey.trello.domain.Card;
 import com.rometools.rome.feed.synd.SyndEnclosure;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
@@ -185,11 +187,17 @@ import openpkm.base.WatchLaterDataGroupProvider;
 import openpkm.base.ReadLaterDataGroupProvider;
 import openpkm.base.RecycleBinDataGroupProvider;
 import openpkm.base.RecycleBinProviderExt;
-import openpkm.base.TaskFactory;
+import openpkm.trello.TrelloAccount;
+import openpkm.trello.TrelloAccountsProvider;
+import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
+import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCardProvider;
+import openpkm.trello.TrelloService;
+import openpkm.utils.DateTimeUtils;
 import openpkm.utils.ShortDescriptionProviderImpl;
+import openpkm.youtube.YouTubeUtils;
 
 /**
  *
@@ -248,7 +256,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
     private RaindropAccount raindropAccount; 
     private RaindropCollection raindropCollection;  
-    private Neo4jInstance neo4jInstance;       
+    private Neo4jInstance neo4jInstance;    
+    private TrelloAccount trelloAccount;   
+    private TrelloBoard trelloBoard;  
     
     public RaindropProject(FileObject projectDir, ProjectState state, Properties props) 
     {
@@ -465,6 +475,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new LinkProviderImpl());                
                 list.add(new PictureProviderImpl()); 
                 list.add(new VideoProviderImpl()); 
+                list.add(new TasksProvider()); 
                 list.add(new ReadLaterProviderImpl()); 
                 list.add(new WatchLaterProviderImpl()); 
                 list.add(new RecycleBinProviderImpl());  
@@ -706,6 +717,42 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         return neo4jInstance;
     } 
+    
+// TODO Trello
+
+    public TrelloAccount getTrelloAccount()
+    {
+        if(trelloAccount == null)
+        {
+            String username = props.getProperty(PROP_TRELLO_ACCOUNT_USERNAME);
+            if (username != null)
+            {
+                TrelloAccountsProvider provider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
+                if(provider != null)
+                {
+                    trelloAccount = provider.getAccount(username);                      
+                }         
+            }                        
+        }
+        return trelloAccount;
+    }     
+    
+    public TrelloBoard getTrelloBoard()
+    {
+        if(trelloBoard == null)
+        {
+            TrelloAccount account = getTrelloAccount();
+            if(account != null)
+            {
+                String boardID = props.getProperty(PROP_TRELLO_BOARD_ID);
+                if (boardID != null)
+                {
+                    trelloBoard = account.getBoard(boardID);          
+                }                 
+            }                       
+        }
+        return trelloBoard;
+    }      
     
 // TODO ProjectOpenedHook    
     
@@ -2564,12 +2611,133 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 changeSupport.fireChange();
             }
         }         
-    }          
+    } 
+    
+    private final class TasksProvider implements DataGroupProvider, SourceEventListener
+    {                        
+        private final ChangeSupport changeSupport; 
+
+        public TasksProvider()
+        {
+            changeSupport = new ChangeSupport(this); 
+            listeners.add(SourceEventListener.class, this);
+        }        
+        
+        @Override
+        public Lookup.Provider getProvider()
+        {
+            return RaindropProject.this;
+        }   
+        
+        @Override
+        public DisplayNameProvider getDisplayNameProvider() 
+        {
+            return DISPLAY_NAME_PROVIDER_TASK;
+        } 
+        
+        @Override
+        public IconProvider getIconProvider()
+        {
+            return ICON_PROVIDER_TASK;
+        }
+        
+        @Override
+        public ActionsProvider getActionsProvider() 
+        {
+            return ACTIONS_PROVIDER_TASK;
+        }          
+        
+        @Override
+        public Integer getPosition() 
+        {
+            return POSITION_TASKS;
+        }                
+
+        @Override
+        public void addChangeListener(ChangeListener listener) 
+        {
+            changeSupport.addChangeListener(listener);
+        }
+
+        @Override
+        public void removeChangeListener(ChangeListener listener) 
+        {
+            changeSupport.removeChangeListener(listener);
+        }   
+
+        @Override
+        public List<FileObject> getFiles() throws IOException
+        {
+            return List.of(getDataDirectory().getChildren());
+        }
+        
+        @Override
+        public Comparator<DataObject> getComparator() 
+        {
+            return DataGroupProvider.displayNameComparator();
+        }  
+        
+        @Override
+        public boolean isReversed()
+        {
+            return false;
+        }        
+
+        @Override
+        public String getName() 
+        {
+            return "task";
+        }
+
+        @Override
+        public boolean contains(DataObject data) 
+        {
+            if(data != null)
+            {
+                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                if(sourceProvider != null)
+                {
+                    return sourceProvider.isDataGroup(SourceFactory.DataGroup.TASKS);         
+                }                                                               
+            }                                    
+            return false;
+        }           
+
+        @Override
+        public void sourceDeleted(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+
+        @Override
+        public void sourceModified(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+
+        @Override
+        public void sourceAdded(SourceEvent evt) 
+        {
+            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+            {
+                changeSupport.fireChange();
+            }
+        }
+    }     
     
 // TODO SourceGroup          
 
     private final class TrelloCardProviderImpl extends TrelloCardProvider implements FileChangeListener, CloseSupport, Runnable          
     {
+        @StaticResource()
+        private static final String ICON = "openpkm/core/resources/trello-logo-icon.png";          
+        
         public TrelloCardProviderImpl(TrelloCardFactory factory)
         {
             super(factory);
@@ -2607,9 +2775,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         
         @Override
         public Icon getIcon(boolean bln) 
-        {
-            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
-            return provider.getIcon(IconsProvider.ICON.TASK);
+        {            
+            return ImageUtilities.loadIcon(ICON);
         }           
         
         @Override
@@ -2789,7 +2956,178 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void fileAttributeChanged(FileAttributeEvent fae) {
             throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        }           
+        } 
+        
+        @Override
+        public Properties createCard(String name)
+        {
+            String listID = props.getProperty(PROP_TRELLO_LIST_ID);
+            TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
+            return service.createCard(listID, name, getTrelloAccount());
+        }
+        
+        public LocalDateTime getLastSync()
+        {
+            String string = props.getProperty(PROP_TRELLO_SYNC_CARD);
+            if(string != null)
+            {
+                return LocalDateTime.parse(string, DateTimeFormatter.ISO_DATE_TIME);
+            }
+            return null;
+        } 
+
+        public void setLastSync(LocalDateTime time)
+        {
+            if(time == null)
+            {
+                Object oldValue = props.remove(PROP_TRELLO_SYNC_CARD);
+                if(oldValue != null)
+                {
+                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
+                }                
+                propertyChangeSupport.firePropertyChange(PROP_TRELLO_SYNC_CARD, oldValue, time); 
+            }
+            else        
+            {
+                Object oldValue = props.setProperty(PROP_TRELLO_SYNC_CARD, time.format(DateTimeFormatter.ISO_DATE_TIME)); 
+                if(oldValue != null)
+                {
+                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
+                }
+                propertyChangeSupport.firePropertyChange(PROP_TRELLO_SYNC_CARD, oldValue, time); 
+            }
+        } 
+        
+        @Override
+        public void run()
+        {
+            FileObject root = getRootFolder();
+            TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
+            MarkdownSupport markdown = Lookup.getDefault().lookup(MarkdownSupport.class);
+            if(root != null && service != null && markdown != null)
+            {
+                ProgressHandle handle = ProgressHandleFactory.createHandle("Syncing Trello cards");
+                handle.start();
+                handle.switchToIndeterminate();
+                       
+                Argument argument1 = new Argument("fields", "id");
+                Argument argument2 = new Argument("fields", "dateLastActivity");                
+                String listID = props.getProperty(PROP_TRELLO_LIST_ID);
+                List<Card> cards = getTrelloAccount().getTrello().getListCards(listID, argument1, argument2);
+                Set<String> keys = new HashSet<>(getCardsById().keySet());
+                for(Card card : cards)
+                {
+                    if(keys.remove(card.getId()))
+                    {
+                        boolean isTime = false;
+                        LocalDateTime lastSync = getLastSync();
+                        if(lastSync == null)
+                        {
+                            isTime = true;
+                        }
+                        else
+                        {
+                            LocalDateTime lastActivity = DateTimeUtils.convertToLocalDateTime(card.getDateLastActivity());
+                            if(lastSync.isBefore(lastActivity))
+                            {
+                                isTime = true;
+                            }                            
+                        }
+                        
+                        if(isTime)
+                        {
+                            TrelloCard oldCard = getCardsById().get(card.getId()); 
+                            TrelloCard newCard = service.getCard(card.getId(), getFactory(), getTrelloAccount());
+                            Source oldSource = oldCard.clone(null);
+
+                            if(oldCard instanceof RecycleBinProviderExt provider)
+                            {
+                                if(provider.isRecycleBin())
+                                {
+                                    provider.setRecycleBin(false);
+                                }
+                            }                        
+
+                            oldCard.setCardDueComplete(newCard.isCardDueComplete());
+                            oldCard.setDescription(newCard.getDescription());   
+                            oldCard.setCardName(newCard.getCardName());
+
+                            if(oldCard.isModified())
+                            {
+                                sourceModified(new SourceEventImpl(this, oldSource));
+                                sourceModified(new SourceEventImpl(this, oldCard));
+                            }                                                         
+                        }                           
+                    }
+                    else
+                    {
+                        try
+                        {
+                            TrelloCard trelloCard = service.getCard(card.getId(), getFactory(), getTrelloAccount());
+                            if(trelloCard instanceof TrelloCardLink link)
+                            {
+                                String videoID = YouTubeUtils.getVideoID(trelloCard.getCardName());
+                                if(videoID != null)
+                                {  
+                                    YouTubeVideoFactory factory = Lookup.getDefault().lookup(YouTubeVideoFactory.class);
+                                    if(factory != null)
+                                    {
+                                        GooglePasswordProvider provider = Lookup.getDefault().lookup(GooglePasswordProvider.class);
+                                        if(provider != null)
+                                        {
+                                            YouTubeVideo video = factory.getVideo(provider, videoID);
+                                            if(video != null)
+                                            {
+                                                link.merge(video);
+                                            }
+                                        }                                                                                                                        
+                                    }
+                                }                                                                                               
+                            }
+                            
+                            OutputStream os = root.createAndOpen(trelloCard.getSourceID() + "." + PropertiesProvider.EXTENSION);                            
+                            trelloCard.getProperties().store(os, "Created by Raindrop project: " + getTitle()); 
+                            os.close();
+                            FileObject file = createData(trelloCard, markdown); 
+                                                                
+                            NotificationDisplayer.getDefault().notify(trelloCard.getTitle(), getIcon(false), "New Trello Card", FileUtils.action2open(file));                                                          
+                            LOG.info("Trello Card saved with title: " + trelloCard.getTitle());                                                                                                                             
+                        }
+                        catch(Exception e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                        
+                    }
+                }
+                if(!keys.isEmpty())
+                {
+                    for(String key : keys)
+                    {
+                        FileObject fo = getRootFolder().getFileObject(key, PropertiesProvider.EXTENSION);
+                        if(fo == null)
+                        { 
+                            fo = getRootFolder().getFileObject(key);
+                        }        
+                        if(fo != null)
+                        {
+                            try
+                            {
+                                fo.delete();    
+                                getCardsById().remove(key);
+                            }
+                            catch(IOException e)
+                            {
+                                LOG.warning(e.getMessage());
+                            }                            
+                        }
+                    }
+                }                 
+                setLastSync(LocalDateTime.now()); 
+                LOG.info("Syncing Trello cards succeeded");
+                handle.finish();
+                rootDir.addFileChangeListener(this);  
+            }                       
+        }         
     }
     
     private final class ContentProviderImpl extends ContentProvider implements FileChangeListener, CloseSupport

@@ -8,6 +8,7 @@ import com.julienvey.trello.Trello;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyVetoException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.logging.Logger;
@@ -118,6 +119,10 @@ public class TrelloCommentActionsProvider extends AbstractCommentActionsProvider
                         {
                             LOG.warning(e.getMessage());
                         }
+                        catch(PropertyVetoException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                        
                     }              
                 }                 
             }                                                           

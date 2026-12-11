@@ -2,41 +2,46 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package openpkm.core.task;
+package openpkm.core.trello;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.time.LocalDate;
-import java.util.Arrays;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
 import javafx.scene.control.DatePicker;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
-import openpkm.base.Task;
+import openpkm.trello.TrelloAccount;
+import openpkm.trello.TrelloBoard;
+import openpkm.trello.TrelloLabel;
+import openpkm.trello.TrelloLabelFactory;
+import openpkm.trello.TrelloService;
 import openpkm.utils.CircleIcon;
+import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
-public class TaskVisualPanel extends javax.swing.JPanel 
+public class TrelloCardVisualPanel extends javax.swing.JPanel 
 {
-    private DefaultComboBoxModel<Task.Priority> model = new DefaultComboBoxModel<>();;
+    private DefaultComboBoxModel<TrelloLabel> labels = new DefaultComboBoxModel<>();
     private final ListCellRenderer renderer = new ListCellRendererImpl(); 
     
     private DatePicker datePicker1, datePicker2;
     private JFXPanel panel1, panel2;    
     
     /**
-     * Creates new form TaskVisualPanel
+     * Creates new form TrelloCardVisualPanel
      */
-    public TaskVisualPanel() 
+    public TrelloCardVisualPanel() 
     {
-        model.addAll(Arrays.asList(Task.Priority.values())); 
         initComponents();
         
         Platform.runLater(new Runnable() 
@@ -60,13 +65,21 @@ public class TaskVisualPanel extends javax.swing.JPanel
             }
         });         
     }
-
+    
+    public void setLabels(TrelloAccount account, TrelloBoard board)
+    {
+        labels.removeAllElements();
+        TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
+        TrelloLabelFactory factory = Lookup.getDefault().lookup(TrelloLabelFactory.class);
+        labels.addAll(service.getLabels(board, factory, account.getTrello()));
+    }
+    
     @Override
     public String getName() 
     {
         return "General";
-    } 
-    
+    }  
+        
     public String getTitle()
     {
         return jTextField1.getText().trim();
@@ -80,14 +93,14 @@ public class TaskVisualPanel extends javax.swing.JPanel
     public LocalDate getDueDate()
     {
         return datePicker2.getValue();
-    }      
-    
-    public Task.Priority getPriority()
+    }  
+
+    public TrelloLabel getLabel()
     {
-        return (Task.Priority)model.getSelectedItem();
+        return (TrelloLabel)labels.getSelectedItem();
     }
     
-    private static class ListCellRendererImpl extends JLabel implements ListCellRenderer<Task.Priority>
+    private static class ListCellRendererImpl extends JLabel implements ListCellRenderer<TrelloLabel>
     {
         public ListCellRendererImpl() 
         {
@@ -97,7 +110,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
         }   
 
         @Override
-        public Component getListCellRendererComponent(JList list, Task.Priority priority, int index, boolean isSelected, boolean cellHasFocus) 
+        public Component getListCellRendererComponent(JList list, TrelloLabel label, int index, boolean isSelected, boolean cellHasFocus) 
         {
             if (isSelected) {
                 setBackground(list.getSelectionBackground());
@@ -107,17 +120,20 @@ public class TaskVisualPanel extends javax.swing.JPanel
                 setForeground(list.getForeground());
             }
 
-            if(priority != null)
+            if(label != null)
             {
-                CircleIcon icon = new CircleIcon(6, 6, priority.getColor());
-                setIcon(icon);
-                setText(priority.toString());                
-            }
-            
+                Color color = TrelloLabelFactory.getColor(label.getLabelColor());
+                if(color != null)
+                {
+                    Icon icon = new CircleIcon(6, 6, color);                
+                    setIcon(icon);
+                }
+                setText(label.getLabelName());                
+            }            
             return this;
         }
     }     
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -142,7 +158,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
 
         setLayout(new java.awt.GridBagLayout());
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(TaskVisualPanel.class, "TaskVisualPanel.jLabel1.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel1.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -164,7 +180,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler1, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(TaskVisualPanel.class, "TaskVisualPanel.jLabel2.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel2.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -189,7 +205,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler2, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel3, org.openide.util.NbBundle.getMessage(TaskVisualPanel.class, "TaskVisualPanel.jLabel3.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel3, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel3.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
@@ -214,7 +230,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler3, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel4, org.openide.util.NbBundle.getMessage(TaskVisualPanel.class, "TaskVisualPanel.jLabel4.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel4, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel4.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -223,7 +239,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
         add(jLabel4, gridBagConstraints);
 
-        jComboBox1.setModel(model);
+        jComboBox1.setModel(labels);
         jComboBox1.setRenderer(renderer);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -237,7 +253,7 @@ public class TaskVisualPanel extends javax.swing.JPanel
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler2;
     private javax.swing.Box.Filler filler3;
-    private javax.swing.JComboBox<Task.Priority> jComboBox1;
+    private javax.swing.JComboBox<TrelloLabel> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

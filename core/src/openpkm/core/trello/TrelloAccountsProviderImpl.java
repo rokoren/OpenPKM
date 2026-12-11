@@ -166,7 +166,7 @@ public class TrelloAccountsProviderImpl implements TrelloAccountsProvider
         } 
         
         @Override
-        public Trello getTrello()
+        public synchronized Trello getTrello()
         {
             if(trello == null)
             {

@@ -349,7 +349,7 @@ public class TrelloServiceImpl implements TrelloService
         List<Card> cards = trello.getListCards(trelloList.getListID());
         for(Card card : cards)                
         {
-            list.add(factory.createCard(card));
+            list.add(factory.getCard(card));
         }                     
         return list;        
     }       
@@ -497,7 +497,6 @@ public class TrelloServiceImpl implements TrelloService
         Properties props = new Properties();
         props.setProperty(TrelloCardFactory.PROP_APP_ID, Utils.getAppID());
         props.setProperty(TrelloCardFactory.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));        
-        props.setProperty(TrelloCardFactory.PROP_ACCOUNT_USERNAME, account.getUsername());
         props.setProperty(TrelloCardFactory.PROP_CARD_ID, json.getString("id"));
         props.setProperty(TrelloCardFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCardFactory.PROP_LIST_ID, json.getString("idList"));            
@@ -531,7 +530,7 @@ public class TrelloServiceImpl implements TrelloService
     }   
     
     @Override
-    public TrelloCard createCard(String listID, String name, TrelloCardFactory factory, TrelloAccount account)
+    public Properties createCard(String listID, String name, TrelloAccount account)
     {
         HttpResponse<JsonNode> response = Unirest.post("https://api.trello.com/1/cards/")
           .header("Accept", "application/json")
@@ -557,7 +556,6 @@ public class TrelloServiceImpl implements TrelloService
         Properties props = new Properties();
         props.setProperty(TrelloCardFactory.PROP_APP_ID, Utils.getAppID());
         props.setProperty(TrelloCardFactory.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));        
-        props.setProperty(TrelloCardFactory.PROP_ACCOUNT_USERNAME, account.getUsername());
         props.setProperty(TrelloCardFactory.PROP_CARD_ID, json.getString("id"));
         props.setProperty(TrelloCardFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCardFactory.PROP_LIST_ID, json.getString("idList"));            
@@ -568,6 +566,7 @@ public class TrelloServiceImpl implements TrelloService
         props.setProperty(TrelloCardFactory.PROP_CARD_SUBSCRIBED, Boolean.toString(json.getBoolean("subscribed")));
         props.setProperty(TrelloCardFactory.PROP_CARD_TEMPLATE, Boolean.toString(json.getBoolean("isTemplate")));
         props.setProperty(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, Boolean.toString(json.getBoolean("dueComplete")));
+        props.setProperty(TrelloCardFactory.PROP_CARD_DUE_DATE, json.getString("due"));
         props.setProperty(TrelloCardFactory.PROP_CARD_DATE_LAST_ACTIVITY, json.getString("dateLastActivity"));
         props.setProperty(TrelloCardFactory.PROP_CARD_LABELS_ID, joiner.toString());
         if(!json.isNull("cardRole"))
@@ -575,7 +574,7 @@ public class TrelloServiceImpl implements TrelloService
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
         }
         
-        return factory.getCard(props);
+        return props;
     } 
     
     @Override
@@ -606,7 +605,6 @@ public class TrelloServiceImpl implements TrelloService
         Properties props = new Properties();
         props.setProperty(TrelloCardFactory.PROP_APP_ID, Utils.getAppID());
         props.setProperty(TrelloCardFactory.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));        
-        props.setProperty(TrelloCardFactory.PROP_ACCOUNT_USERNAME, account.getUsername());
         props.setProperty(TrelloCardFactory.PROP_CARD_ID, json.getString("id"));
         props.setProperty(TrelloCardFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCardFactory.PROP_LIST_ID, json.getString("idList"));            
@@ -624,7 +622,7 @@ public class TrelloServiceImpl implements TrelloService
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
         }
         
-        return factory.getCard(props);
+        return factory.getCardLink(props);
     }      
 
     private static final class TrelloBoardImpl implements TrelloBoard

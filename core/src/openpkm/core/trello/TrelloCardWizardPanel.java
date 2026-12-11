@@ -2,15 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.task;
+package openpkm.core.trello;
 
 import java.time.LocalDate;
 import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.ModelProvider;
-import openpkm.base.Task;
 import openpkm.base.VisibilityProvider;
+import openpkm.trello.TrelloCardFactory;
+import openpkm.trello.TrelloLabel;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -20,7 +21,7 @@ import org.openide.util.Lookup;
  *
  * @author Rok Koren
  */
-public class TaskWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
+public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
     private JComboBox<VisibilityProvider.Modifier> comboBox1;  
     private JComboBox<FileTypeProvider> comboBox2;     
@@ -29,14 +30,14 @@ public class TaskWizardPanel implements WizardDescriptor.ValidatingPanel<WizardD
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
      */
-    private TaskVisualPanel component;    
+    private TrelloCardVisualPanel component;    
     
     // Get the visual component for the panel. In this template, the component
     // is kept separate. This can be more efficient: if the wizard is created
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public TaskVisualPanel getComponent() 
+    public TrelloCardVisualPanel getComponent() 
     {
         if (component == null) 
         {
@@ -45,7 +46,7 @@ public class TaskWizardPanel implements WizardDescriptor.ValidatingPanel<WizardD
             comboBox1.setModel(provider.getVisibiltyModifiers());                                
             comboBox2 = new javax.swing.JComboBox<>();
             comboBox2.setModel(provider.getFileTypes());
-            component = new TaskVisualPanel();
+            component = new TrelloCardVisualPanel();
         }
         return component;
     }
@@ -73,7 +74,7 @@ public class TaskWizardPanel implements WizardDescriptor.ValidatingPanel<WizardD
     {        
         if (getComponent().getTitle().isEmpty()) 
         {
-            throw new WizardValidationException(getComponent(), "Title can not be empty", null);
+            throw new WizardValidationException(getComponent(), "Name can not be empty", null);
         }                               
     }    
 
@@ -95,24 +96,24 @@ public class TaskWizardPanel implements WizardDescriptor.ValidatingPanel<WizardD
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {        
-        descriptor.putProperty(Task.PROP_TITLE, getComponent().getTitle());  
+        descriptor.putProperty(TrelloCardFactory.PROP_CARD_NAME, getComponent().getTitle());  
         
         LocalDate startDate = getComponent().getStartDate();
         if(startDate != null)
         {
-            descriptor.putProperty(Task.PROP_START_DATE, startDate); 
+            descriptor.putProperty(TrelloCardFactory.PROP_CARD_START_DATE, startDate); 
         }  
         
         LocalDate dueDate = getComponent().getDueDate();
         if(dueDate != null)
         {
-            descriptor.putProperty(Task.PROP_DUE_DATE, dueDate); 
+            descriptor.putProperty(TrelloCardFactory.PROP_CARD_DUE_DATE, dueDate); 
         } 
 
-        Task.Priority priority = getComponent().getPriority();
-        if(priority != null)
+        TrelloLabel label = getComponent().getLabel();
+        if(label != null)
         {
-            descriptor.putProperty(Task.PROP_PRIORITY, priority); 
+            descriptor.putProperty("label", label); 
         }
-    }     
+    }    
 }

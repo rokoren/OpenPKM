@@ -66,7 +66,7 @@ public class TrelloCardActionsProvider extends AbstractCardActionsProvider
             if (retVal == NotifyDescriptor.OK_OPTION) 
             {
                 String url = ((NotifyDescriptor.InputLine) d).getInputText();
-                provider.createLink(list, url);
+                //provider.createLink(list, url);
             }            
         }
     }  
@@ -91,7 +91,7 @@ public class TrelloCardActionsProvider extends AbstractCardActionsProvider
             if (retVal == NotifyDescriptor.OK_OPTION) 
             {
                 String name = ((NotifyDescriptor.InputLine) d).getInputText();
-                provider.createCard(list, name);
+                //provider.createCard(list, name);
             }            
         }
     }   
