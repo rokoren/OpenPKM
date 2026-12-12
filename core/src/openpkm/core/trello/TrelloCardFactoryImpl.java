@@ -519,7 +519,14 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             if (lkp == null) 
             { 
-                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl(), new AttachmentsMultiViewDescription(this));              
+                if(getCardAttachments(getAttachments()).isEmpty())
+                {
+                    lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl());              
+                }
+                else
+                {
+                    lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl(), new AttachmentsMultiViewDescription(this));                    
+                }
             }
             return lkp;
         }  
@@ -878,7 +885,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         @Override
         public MultiViewElement createElement() 
         {
-            return new AttachmentsMultiViewElement(getAttachments(card.getAttachments()));
+            return new AttachmentsMultiViewElement(getCardAttachments(card.getAttachments()));
         } 
 
         @Override
@@ -1338,7 +1345,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         }
     }  
     
-    private static List<TrelloAttachment> getAttachments(String string)
+    private static List<TrelloAttachment> getCardAttachments(String string)
     {
         if(string != null)
         {
