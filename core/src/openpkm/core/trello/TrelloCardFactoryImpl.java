@@ -602,7 +602,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
                 IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
                 if(isCardDueComplete())
                 {
-                    return provider.getImage(IconsProvider.ICON.HEART);
+                    return provider.getImage(IconsProvider.ICON.DONE);
                 }
                 return provider.getImage(IconsProvider.ICON.TRELLO);
             }

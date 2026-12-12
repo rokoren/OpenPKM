@@ -106,6 +106,9 @@ public class IconsProviderImpl implements IconsProvider
     public static final String ICON_TASK = "openpkm/core/resources/date_task.png";     
 
     @StaticResource()
+    public static final String ICON_DONE = "openpkm/core/resources/accept_button.png";     
+    
+    @StaticResource()
     public static final String ICON_CHECK = "openpkm/core/resources/check_box.png";     
             
     @StaticResource()
@@ -273,7 +276,9 @@ public class IconsProviderImpl implements IconsProvider
             case CHANNEL:
             return ICON_CHANNEL;               
             case TASK:
-            return ICON_TASK;                         
+            return ICON_TASK;            
+            case DONE:
+            return ICON_DONE;                          
             case WATCH_LATER:
             return ICON_WATCH_LATER;   
             case READ_LATER:

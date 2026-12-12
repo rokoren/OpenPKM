@@ -207,7 +207,7 @@ import openpkm.youtube.YouTubeUtils;
  *
  * @author Rok Koren
  */
-public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TitleProviderExt, DescriptionProviderExt, TagsProvider, SourceProviders, BatchUpdateSupport
+public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TitleProviderExt, DescriptionProviderExt, ActionsProvider, TagsProvider, SourceProviders, BatchUpdateSupport
 {
     public static final String PROP_TITLE       = "title";
     public static final String PROP_DESCRIPTION = "description";
@@ -246,7 +246,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private final List<UpdateCookie> cookies = new ArrayList();  
     private final List<Domain> selectedDomains = new ArrayList(); 
     private final List<Topic> selectedTopics = new ArrayList();    
-    private final List<Thought> selectedThoughts = new ArrayList();    
+    private final List<Thought> selectedThoughts = new ArrayList();   
+    private final List<Action> actions = new ArrayList<>();
     
     private final FileObject projectDir;        
     private final ProjectState state;
@@ -336,6 +337,14 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }        
     } 
 
+// TODO ActionsProvider    
+    
+    @Override
+    public List<Action> getActions()
+    {
+        return actions;
+    }    
+    
 // TODO PropertiesProvider
 
     @Override
@@ -2777,8 +2786,15 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         
         public TrelloCardProviderImpl(TrelloCardFactory factory)
         {
-            super(factory);                           
-        }        
+            super(factory);   
+            actions.add(this);
+        }   
+        
+        @Override
+        public void actionPerformed(ActionEvent evt) 
+        {
+            RP.post(this);            
+        }          
 
         @Override
         public Lookup.Provider getProvider()
@@ -4007,7 +4023,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }          
     }       
     
-    private final class RaindropProviderImpl extends AbstractAction implements RaindropProvider, FileChangeListener, ActionsProvider, OpenSupport, CloseSupport, Runnable 
+    private final class RaindropProviderImpl extends AbstractAction implements RaindropProvider, FileChangeListener, OpenSupport, CloseSupport, Runnable 
     { 
         private static final String PROP_RAINDROP_SYNC = "raindrop.sync";         
         
@@ -4021,7 +4037,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         public RaindropProviderImpl(RaindropFactory factory) 
         {
             super("Synchronize Raindrops");
-            this.factory = factory;          
+            this.factory = factory;    
+            actions.add(this);
         }  
         
         @Override
@@ -4643,15 +4660,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         public void actionPerformed(ActionEvent evt) 
         {
             RP.post(this);            
-        }
-        
-        @Override
-        public List<Action> getActions()
-        {
-            List<Action> actions = new ArrayList<>();
-            actions.add(this);
-            return actions;
-        }
+        }       
     }  
     
     private final class YouTubeVideoProviderImpl extends YouTubeVideoProvider implements FileChangeListener, CloseSupport

@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
+import javax.swing.AbstractAction;
 import openpkm.base.SourceProvider;
 import org.openide.filesystems.FileObject;
 
@@ -15,7 +16,7 @@ import org.openide.filesystems.FileObject;
  *
  * @author Rok Koren
  */
-public abstract class TrelloCardProvider implements SourceProvider<TrelloCard>
+public abstract class TrelloCardProvider extends AbstractAction implements SourceProvider<TrelloCard>
 {
     public static final String PROP_TRELLO_SYNC_CARD = "trello.sync.card"; 
 
@@ -28,6 +29,7 @@ public abstract class TrelloCardProvider implements SourceProvider<TrelloCard>
 
     public TrelloCardProvider(TrelloCardFactory factory)
     {
+        super("Synchronize Trello Cards");
         this.factory = factory;                            
     } 
     

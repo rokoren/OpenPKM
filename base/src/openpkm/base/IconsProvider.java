@@ -50,6 +50,7 @@ public interface IconsProvider
         LINKEDIN,
         CHANNEL,
         TASK,
+        DONE,
         WATCH_LATER,
         READ_LATER,
         CHECK,
