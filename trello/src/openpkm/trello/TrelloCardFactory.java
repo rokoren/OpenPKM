@@ -16,6 +16,10 @@ public interface TrelloCardFactory extends SourceFactory<TrelloCard>
 {
     String CARD_ROLE_LINK = "link";
     
+    String ATTACHMENT_MIME_TYPE_PDF  = "application/pdf";
+    String ATTACHMENT_MIME_TYPE_PNG  = "image/png";
+    String ATTACHMENT_MIME_TYPE_JPEG = "image/jpeg";      
+    
     String PROP_APP_ID                  = "app.id";        
     String PROP_TIME_CREATED            = "time.created";   
     String PROP_BOARD_ID                = "board.id";
@@ -36,8 +40,10 @@ public interface TrelloCardFactory extends SourceFactory<TrelloCard>
     String PROP_CARD_DATE_LAST_ACTIVITY = "card.date.last.activity";
     String PROP_CARD_URL                = "card.url";
     String PROP_CARD_SHORT_URL          = "card.url.short";
+    String PROP_CARD_ATTACHMENTS        = "card.attachments";
+    String PROP_CARD_CHECK_LISTS        = "card.check.lists";
 
     TrelloCard getCard(Properties props);  
     TrelloCardLink getCardLink(Properties props);
-    TrelloCard getCard(Card card);      
+    TrelloCard getCard(Card card); 
 }

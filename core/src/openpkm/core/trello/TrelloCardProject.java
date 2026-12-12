@@ -4,19 +4,15 @@
  */
 package openpkm.core.trello;
 
-import com.dlsc.pdfviewfx.PDFView;
 import com.julienvey.trello.Trello;
 import com.julienvey.trello.impl.TrelloImpl;
 import com.julienvey.trello.impl.http.JDKTrelloHttpClient;
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.beans.BeanInfo;
 import java.beans.PropertyChangeEvent;
@@ -24,9 +20,6 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -44,21 +37,10 @@ import java.util.SortedSet;
 import java.util.StringJoiner;
 import java.util.TreeSet;
 import java.util.logging.Logger;
-import javafx.application.Platform;
-import javafx.embed.swing.JFXPanel;
-import javafx.scene.Scene;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.BorderPane;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JPanel;
-import javax.swing.JToolBar;
-import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import kong.unirest.json.JSONArray;
@@ -85,8 +67,6 @@ import openpkm.jcef.CefClientProvider;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloActionProvider;
-import openpkm.trello.TrelloAttachment;
-import openpkm.trello.TrelloAttachmentProvider;
 import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCheckList;
@@ -124,27 +104,16 @@ import openpkm.base.SourceGroupProvider;
 import openpkm.trello.TrelloComment;
 import org.openide.loaders.DataObject;
 import openpkm.base.NodeActionsProvider;
-import openpkm.base.RunnableFX;
 import openpkm.base.Source;
 import openpkm.base.SourceProviderWrapper;
-import openpkm.jcef.CefAppProvider;
 import openpkm.trello.TrelloLabel;
 import openpkm.trello.AbstractTrelloLabelProvider;
 import openpkm.utils.TopComponentProvider;
-import org.cef.CefClient;
-import org.cef.browser.CefFrame;
-import org.cef.handler.CefLoadHandler;
-import org.cef.network.CefRequest;
-import org.netbeans.core.spi.multiview.CloseOperationState;
-import org.netbeans.core.spi.multiview.MultiViewDescription;
-import org.netbeans.core.spi.multiview.MultiViewElement;
-import org.netbeans.core.spi.multiview.MultiViewElementCallback;
 import org.openide.cookies.CloseCookie;
 import org.openide.windows.WindowManager;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloLabelFactory;
 import openpkm.trello.TrelloLabelProvider;
-import openpkm.trello.TrelloAttachmentFactory;
 import openpkm.trello.TrelloCheckListFactory;
 import openpkm.trello.TrelloCardProvider;
 
@@ -190,13 +159,6 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
         this.state = state;
         this.props = props;
         propertyChangeSupport = new PropertyChangeSupport(this); 
-               
-        TrelloAttachmentFactory attachmentFactory = Lookup.getDefault().lookup(TrelloAttachmentFactory.class);
-        if(attachmentFactory != null)
-        {          
-            SourceGroup provider = new TrelloAttachmentProviderImpl(attachmentFactory);
-            sources.put(provider.getName(), provider);            
-        }  
         
         SourceGroup provider = new TrelloCheckListProviderImpl();
         sources.put(provider.getName(), provider);                              
@@ -721,6 +683,16 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
 
     @Override
     public void setCardClosed(Boolean closed) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public String getAttachments() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void setAttachments(String attachments) {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
     
@@ -1429,362 +1401,7 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
         {
             changeSupport.removeChangeListener(listener);
         }
-    }      
-    
-    private final class TrelloAttachmentProviderImpl extends TrelloAttachmentProvider implements SourceGroupProvider, NodeActionsProvider<TrelloAttachment>, MultiViewDescription, FileChangeListener, Runnable
-    { 
-        private static final String PROP_TRELLO_SYNC_ATTACHMENT = "trello.sync.attachment";        
-                
-        public TrelloAttachmentProviderImpl(TrelloAttachmentFactory factory) 
-        {
-            super(factory);    
-            RP.post(this);            
-        } 
-        
-        @Override
-        public HttpURLConnection getAttachmentConn(TrelloAttachment attachment) throws MalformedURLException, IOException
-        {
-            TrelloAccount account = getTrelloAccount();
-            String link = "https://api.trello.com/1/cards/" + getCardID() + "/attachments/" + attachment.getAttachmentID() + "/download/" + attachment.getAttachmentName();
-            URL url = new URL(link);                     
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestProperty("Authorization", "OAuth oauth_consumer_key=\"" + account.getApiKey() + "\", oauth_token=\"" + account.getAccessToken() + "\"");              
-            return conn;
-        }                      
-        
-        @Override
-        public Lookup.Provider getProvider()
-        {
-            return TrelloCardProject.this;
-        } 
-
-        @Override
-        public DisplayNameProvider getDisplayNameProvider()
-        {
-            return new GroupProvider.DisplayNameProviderImpl(this);
-        }
-        
-        @Override
-        public IconProvider getIconProvider()
-        {
-            return new GroupProvider.IconProviderSourceGroupImpl(this);
-        }        
-        
-        @Override
-        public ActionsProvider getActionsProvider() 
-        {
-            return new TrelloAttachmentActionsProvider(this);
-        }  
-        
-        @Override
-        public Integer getPosition() 
-        {
-            return POSITION_ATTACHMENTS;
-        }  
-        
-        @Override
-        public Icon getIcon(boolean bln) 
-        {
-            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
-            return provider.getIcon(IconsProvider.ICON.ATTACHMENT);            
-        }                   
-        
-        @Override
-        public SortedSet<? extends NodeProvider> getNodes()
-        {
-            SortedSet<NodePositionProvider> sorted = new TreeSet<NodePositionProvider>(NodePositionProvider.positionComparator());
-            sorted.addAll(getAttachments());            
-            return sorted.reversed();
-        }
-        
-        @Override
-        protected synchronized Map<String, TrelloAttachment> getAttachmentsById()
-        {
-            if(attachments == null)
-            {
-                attachments = new HashMap<>();
-                FileObject folder = getRootFolder();
-                if(folder !=  null)
-                {
-                    for (FileObject file : folder.getChildren()) 
-                    {
-                        try
-                        {
-                            TrelloAttachment attachment = factory.getAttachment(Utils.getProperties(file)); 
-                            attachments.put(attachment.getAttachmentID(), attachment);
-                        }
-                        catch(IOException e)
-                        {
-                            LOG.warning(e.getMessage());
-                        }                                                                                                                                             
-                    }                     
-                }                
-            }
-            return attachments;
-        } 
-        
-        @Override
-        public void createAttachmentLink(String url, String name)
-        {
-            TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
-            TrelloAttachment attachment = service.createAttachmentLink(getCardID(), name, url, factory, getTrelloAccount());   
-            try
-            {
-                OutputStream os = getRootFolder().createAndOpen(attachment.getAttachmentID() + "." + PropertiesProvider.EXTENSION);
-                attachment.getProperties().store(os, "Created by Trello project: " + getCardName()); 
-                os.close();
-                LOG.info("Trello attachment saved: " + attachment.getAttachmentID());  
-            }  
-            catch(FileAlreadyLockedException e)
-            {
-                LOG.warning(e.getMessage());
-            }                             
-            catch(IOException e)
-            {
-                LOG.warning(e.getMessage());
-            }            
-        } 
-        
-        @Override
-        public List<Action> getActions(TrelloAttachment attachment)
-        {
-            List<Action> actions = new ArrayList<>(1);
-            actions.add(new DeleteAttachment(getTrello(), TrelloCardProject.this, this, attachment));
-            return actions;
-        }
-
-        @Override
-        public FileObject getRootFolder() 
-        {
-            if(rootDir == null)
-            {
-                try
-                {                
-                    rootDir = getProjectDirectory().getFileObject(ROOT_FOLDER);
-                    if(rootDir == null)
-                    {
-                        rootDir = getProjectDirectory().createFolder(ROOT_FOLDER);
-                        LOG.info("Attachments root folder created: " + rootDir.getPath());                        
-                    } 
-                    rootDir.addFileChangeListener(this);                                        
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                
-            }
-            return rootDir;
-        }
-
-        @Override
-        public void addPropertyChangeListener(PropertyChangeListener listener) 
-        {
-            propertyChangeSupport.addPropertyChangeListener(SourceGroup.PROP_CONTAINERSHIP, listener);
-        }
-
-        @Override
-        public void removePropertyChangeListener(PropertyChangeListener listener) 
-        {
-            propertyChangeSupport.removePropertyChangeListener(SourceGroup.PROP_CONTAINERSHIP, listener);
-        }        
-        
-        @Override
-        public void fileFolderCreated(FileEvent evt) 
-        {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        }
-
-        @Override
-        public void fileDataCreated(FileEvent evt) 
-        {
-            FileObject file = evt.getFile();
-            try
-            {
-                TrelloAttachment attachment = factory.getAttachment(Utils.getProperties(file)); 
-                getAttachmentsById().put(attachment.getAttachmentID(), attachment);               
-                changeSupport.fireChange();
-            }           
-            catch(IOException e)
-            {
-                LOG.warning(e.getMessage());
-            }               
-        }
-
-        @Override
-        public void fileChanged(FileEvent evt) 
-        {
-            FileObject file = evt.getFile();
-            try
-            {
-                TrelloAttachment attachment = factory.getAttachment(Utils.getProperties(file)); 
-                getAttachmentsById().put(attachment.getAttachmentID(), attachment);               
-                changeSupport.fireChange();
-            }           
-            catch(IOException e)
-            {
-                LOG.warning(e.getMessage());
-            } 
-        }
-
-        @Override
-        public void fileDeleted(FileEvent evt) 
-        {
-            FileObject file = evt.getFile();
-            TrelloAttachment attachment = getAttachmentsById().remove(file.getName());  
-            if(attachment != null)
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void fileRenamed(FileRenameEvent fre) 
-        {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        }
-
-        @Override
-        public void fileAttributeChanged(FileAttributeEvent fae) 
-        {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        } 
-        
-        public LocalDateTime getLastSync()
-        {
-            String string = props.getProperty(PROP_TRELLO_SYNC_ATTACHMENT);
-            if(string != null)
-            {
-                return LocalDateTime.parse(string, DateTimeFormatter.ISO_DATE_TIME);
-            }
-            return null;
-        } 
-
-        public void setLastSync(LocalDateTime time)
-        {
-            if(time == null)
-            {
-                Object oldValue = props.remove(PROP_TRELLO_SYNC_ATTACHMENT);
-                if(oldValue != null)
-                {
-                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
-                }                
-                propertyChangeSupport.firePropertyChange(PROP_TRELLO_SYNC_ATTACHMENT, oldValue, time); 
-            }
-            else        
-            {
-                Object oldValue = props.setProperty(PROP_TRELLO_SYNC_ATTACHMENT, time.format(DateTimeFormatter.ISO_DATE_TIME)); 
-                if(oldValue != null)
-                {
-                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
-                }
-                propertyChangeSupport.firePropertyChange(PROP_TRELLO_SYNC_ATTACHMENT, oldValue, time); 
-            }
-        } 
-
-        @Override
-        public void run()
-        {
-            TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
-            if(service != null)
-            {
-                List<TrelloAttachment> attachments = service.getAttachments(TrelloCardProject.this, factory, getTrelloAccount());
-                Set<String> keys = new HashSet<>(getAttachmentsById().keySet());
-                for(TrelloAttachment attachment : attachments)
-                {                    
-                    if(keys.remove(attachment.getAttachmentID()))
-                    {
-                        TrelloAttachment old = getAttachmentsById().get(attachment.getAttachmentID());
-                        if(!old.getProperties().equals(attachment.getProperties()))
-                        {
-                            FileObject file = getRootFolder().getFileObject(attachment.getAttachmentID(), PropertiesProvider.EXTENSION);
-                            if(file != null)
-                            {
-                                try
-                                {
-                                    OutputStream os = file.getOutputStream();
-                                    attachment.getProperties().store(os, "Created by Trello project: " + getCardName()); 
-                                    os.close();
-                                    LOG.info("Trello attachment saved: " + attachment.getAttachmentID());  
-                                }  
-                                catch(FileAlreadyLockedException e)
-                                {
-                                    LOG.warning(e.getMessage());
-                                }                             
-                                catch(IOException e)
-                                {
-                                    LOG.warning(e.getMessage());
-                                }                                                             
-                            }                              
-                        }                                                                                                    
-                    }
-                    else
-                    {                                
-                        try
-                        {
-                            OutputStream os = getRootFolder().createAndOpen(attachment.getAttachmentID() + "." + PropertiesProvider.EXTENSION);                            
-                            attachment.getProperties().store(os, "Created by Trello project: " + getCardName()); 
-                            os.close();
-                            LOG.info("Trello attachment saved: " + attachment.getAttachmentID());                              
-                        }
-                        catch(IOException e)
-                        {
-                            LOG.warning(e.getMessage());
-                        }                                 
-                    }
-                }
-                if(!keys.isEmpty())
-                {
-                    for(String key : keys)
-                    {
-                        FileObject file = getRootFolder().getFileObject(key, PropertiesProvider.EXTENSION);
-                        if(file != null)
-                        {  
-                            try
-                            {
-                                file.delete();                                
-                            }
-                            catch(IOException e)
-                            {
-                                LOG.warning(e.getMessage());
-                            }
-                        }                      
-                    }
-                }                
-                setLastSync(LocalDateTime.now());
-            }
-        }  
-        
-        @Override
-        public int getPersistenceType() 
-        {
-            return TopComponent.PERSISTENCE_NEVER;
-        }
-
-        @Override
-        public HelpCtx getHelpCtx() 
-        {
-            return HelpCtx.DEFAULT_HELP;
-        }
-
-        @Override
-        public String preferredID() 
-        {
-            return "attachment";
-        }
-        
-        @Override
-        public Image getIcon() 
-        {
-            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
-            return provider.getImage(IconsProvider.ICON.ATTACHMENT);
-        }          
-
-        @Override
-        public MultiViewElement createElement() 
-        {
-            return new AttachmentsMultiViewElementImpl(this);
-        }           
-    }  
+    }       
     
     private final class TrelloCheckListProviderImpl extends TrelloCheckListProvider implements SourceGroupProvider, NodeActionsProvider<TrelloCheckList>, FileChangeListener, Runnable
     { 
@@ -2343,47 +1960,7 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
                 } 
             }
         }
-    }          
-    
-    private static final class DeleteAttachment extends AbstractAction
-    {  
-        private final Trello trello;
-        private final TrelloCard card;
-        private final TrelloAttachmentProvider provider; 
-        private final TrelloAttachment attachment;
-
-        public DeleteAttachment(Trello trello, TrelloCard card, TrelloAttachmentProvider provider, TrelloAttachment attachment) 
-        {
-            super("Delete");
-            this.trello = trello;
-            this.card = card;
-            this.provider = provider;
-            this.attachment = attachment;
-        }
-
-        @Override
-        public void actionPerformed(ActionEvent evt) 
-        {  
-            NotifyDescriptor d = new NotifyDescriptor.Confirmation("Do you want to delete: " + attachment.getAttachmentName(), "Delete Attachment", NotifyDescriptor.YES_NO_OPTION);
-            Object retVal = DialogDisplayer.getDefault().notify(d);
-            if (retVal == NotifyDescriptor.YES_OPTION) 
-            {
-                trello.deleteAttachment(card.getCardID(), attachment.getAttachmentID());  
-                FileObject fo = provider.getRootFolder().getFileObject(attachment.getAttachmentID(), PropertiesProvider.EXTENSION);       
-                if(fo != null)
-                {
-                    try
-                    {
-                        fo.delete();    
-                    }
-                    catch(IOException e)
-                    {
-                        LOG.warning(e.getMessage());
-                    }                            
-                } 
-            }                                   
-        }
-    }            
+    }                        
     
     private static final class RemoveLabel extends AbstractAction
     {             
@@ -2407,367 +1984,7 @@ public class TrelloCardProject implements Project, TrelloCard, BatchUpdateSuppor
                 //provider.removeLabel(label);                
             }                                    
         }
-    }      
-    
-    private static final class AttachmentsMultiViewElementImpl extends JPanel implements MultiViewElement, ActionListener, CefLoadHandler
-    {
-        private JToolBar toolbar;
-
-        private final DefaultComboBoxModel<TrelloAttachment> attachments = new DefaultComboBoxModel<>(); 
-        private final Map<String, RunnableFX> inits = new HashMap<>(); 
-        
-        private transient MultiViewElementCallback callback;  
-        
-        private final TrelloAttachmentProvider provider;
-        private final JComboBox comboBox;
-        
-        private CefClient client;
-
-        public AttachmentsMultiViewElementImpl(TrelloAttachmentProvider provider) 
-        {
-            this.provider = provider;
-            setLayout(new CardLayout());
-            SortedSet<TrelloAttachment> sorted = new TreeSet<TrelloAttachment>(NodePositionProvider.positionComparator());
-            sorted.addAll(provider.getAttachments());
-            attachments.addAll(sorted.reversed());
-            comboBox = new JComboBox(attachments);
-            comboBox.setRenderer(new NodeProvider.ListCellRendererImpl(TextFormat.PLAIN));                          
-        }                
-        
-        @Override
-        public UndoRedo getUndoRedo() 
-        {
-            return UndoRedo.NONE;
-        }
-
-        @Override
-        public void setMultiViewCallback(MultiViewElementCallback callback) 
-        {
-            this.callback = callback;
-        }
-
-        @Override
-        public CloseOperationState canCloseElement() 
-        {
-            return CloseOperationState.STATE_OK;
-        } 
-        
-        @Override
-        public JComponent getVisualRepresentation() 
-        {
-            return this;
-        }
-
-        @Override
-        public JComponent getToolbarRepresentation() 
-        {
-            if(toolbar == null)
-            {
-                toolbar = new JToolBar();
-                toolbar.add(comboBox);
-            }
-            return toolbar;
-        }
-
-        @Override
-        public Action[] getActions() 
-        {
-            return new Action[0];
-        }
-
-        @Override
-        public Lookup getLookup() 
-        {
-            return Lookup.EMPTY;
-        }        
-
-        @Override
-        public void componentOpened() 
-        {
-            CefAppProvider browserProvider = Lookup.getDefault().lookup(CefAppProvider.class);
-            if(browserProvider != null)
-            {
-                try
-                {
-                    client = browserProvider.getApp().createClient();   
-                    client.addLoadHandler(this);
-                }
-                catch(Exception e)
-                {
-                    LOG.warning(e.getMessage());
-                }
-            }  
-
-            for(TrelloAttachment attachment : provider.getAttachments())
-            {
-                Component comp = getVisualRepresentation(attachment);
-                if(comp != null)
-                {
-                    add(comp, attachment.getAttachmentID());                    
-                }
-            }              
-            
-            comboBox.addActionListener(this); 
-            if(comboBox.getItemCount() > 0)
-            {
-                comboBox.setSelectedIndex(0);
-            }
-        }
-
-        @Override
-        public void componentClosed() 
-        {
-            comboBox.removeActionListener(this);
-            if(client != null)
-            {
-                client.dispose();
-            }
-        }
-
-        @Override
-        public void componentShowing() 
-        {
-            
-        }
-
-        @Override
-        public void componentHidden() 
-        {
-            
-        }
-
-        @Override
-        public void componentActivated() 
-        {
-            
-        }
-
-        @Override
-        public void componentDeactivated() 
-        {
-            
-        }
-        
-        @Override
-        public void actionPerformed(ActionEvent evt) 
-        {
-            CardLayout layout = (CardLayout)getLayout();
-            TrelloAttachment attachment = (TrelloAttachment)attachments.getSelectedItem();
-            if(attachment != null)
-            {
-                RunnableFX init = inits.remove(attachment.getAttachmentID());
-                if(init != null)
-                {
-                    if(init.isFX())
-                    {
-                        Platform.runLater(init);                       
-                    }
-                    else
-                    {
-                        RP.post(init);
-                    }
-                }
-                layout.show(this, attachment.getAttachmentID());  
-            }          
-        }  
-        
-        private Component getVisualRepresentation(TrelloAttachment attachment) 
-        {
-            String mimeType = attachment.getAttachmentMimeType();
-            if(mimeType == null || mimeType.isEmpty())
-            {
-                String url = attachment.getAttachmentUrl();
-                if(url != null)
-                {
-                    try
-                    {
-                        CefBrowser browser = client.createBrowser(url, false, false); 
-                        return browser.getUIComponent();                             
-                    }
-                    catch(Exception e)
-                    {
-                        LOG.warning(e.getMessage());
-                    }
-                }                
-            } 
-            if(mimeType.equals(TrelloAttachmentFactory.MIME_TYPE_PDF))
-            {                
-                JFXPanel panel = new JFXPanel();
-                panel.setLayout(new BorderLayout());
-                LOG.info("Attachment URL: " + attachment.getAttachmentUrl());
-                
-                try
-                {
-                    HttpURLConnection conn = provider.getAttachmentConn(attachment);
-                    inits.put(attachment.getAttachmentID(), new PdfCard(panel, conn));                      
-                }
-                catch(MalformedURLException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                 
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }          
-                
-                return panel; 
-            } 
-            else if(mimeType.equals(TrelloAttachmentFactory.MIME_TYPE_JPEG) || mimeType.equals(TrelloAttachmentFactory.MIME_TYPE_PNG))
-            {                
-                JFXPanel panel = new JFXPanel();
-                panel.setLayout(new BorderLayout());
-                LOG.info("Attachment URL: " + attachment.getAttachmentUrl());
-                
-                try
-                {
-                    HttpURLConnection conn = provider.getAttachmentConn(attachment);
-                    inits.put(attachment.getAttachmentID(), new ImageCard(panel, conn));                      
-                }
-                catch(MalformedURLException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                 
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }          
-                
-                return panel; 
-            }             
-            return null;
-        }        
-
-        @Override
-        public void onLoadingStateChange(CefBrowser cb, boolean bln, boolean bln1, boolean bln2) 
-        {
-            SwingUtilities.invokeLater(() -> {
-                repaint();
-            });
-        }
-
-        @Override
-        public void onLoadStart(CefBrowser cb, CefFrame cf, CefRequest.TransitionType tt) 
-        {
-            SwingUtilities.invokeLater(() -> {
-                repaint();
-            });
-        }
-
-        @Override
-        public void onLoadEnd(CefBrowser cb, CefFrame cf, int i) 
-        {
-            SwingUtilities.invokeLater(() -> {
-                revalidate();
-                doLayout();
-                repaint();
-            });
-        }
-
-        @Override
-        public void onLoadError(CefBrowser cb, CefFrame cf, ErrorCode ec, String string, String string1) 
-        {
-            SwingUtilities.invokeLater(() -> {
-                repaint();
-            });
-        }
-    } 
-    
-    private static final class PdfCard implements RunnableFX
-    {
-        private final JFXPanel panel;
-        private final HttpURLConnection conn;
-
-        public PdfCard(JFXPanel panel, HttpURLConnection conn) {
-            this.panel = panel;
-            this.conn = conn;
-        }
-        
-        @Override
-        public boolean isFX()
-        {
-            return true;
-        }
-        
-        @Override
-        public void run()
-        {
-            try
-            {
-                PDFView pdfView = new PDFView();
-                pdfView.load(conn.getInputStream());                              
-
-                pdfView.setShowToolBar(false);
-                pdfView.setShowThumbnails(false);
-                pdfView.setCacheThumbnails(true);
-                //pdfView.setShowAll(true);
-                //pdfView.getStylesheets().setAll(Objects.requireNonNull(Installer.class.getResource("nord-dark.css")).toExternalForm(), Objects.requireNonNull(Installer.class.getResource("pdf-view-atlanta.css")).toExternalForm());                   
-                Scene scene = new Scene(pdfView);
-                /*
-                if (isDarkLaF)
-                {
-                    scene.getStylesheets().add(getClass().getResource("/openpkm/asciidoc/resources/javafx-nb-dark.css").toString());
-                    // Loading default content to force apply a content with css for dark background
-                    //browser.getEngine().loadContent(readLoadingPage());
-                }              
-                */
-                panel.setScene(scene);                                                                             
-            }
-            catch(IOException e)
-            {
-                LOG.warning(e.getMessage());
-            }
-        }
-    }
-    
-    private static final class ImageCard implements RunnableFX
-    {
-        private final JFXPanel panel;
-        private final HttpURLConnection conn;
-
-        public ImageCard(JFXPanel panel, HttpURLConnection conn) {
-            this.panel = panel;
-            this.conn = conn;
-        }
-        
-        @Override
-        public boolean isFX()
-        {
-            return true;
-        }
-        
-        @Override
-        public void run()
-        {            
-            ImageView imageView = new ImageView();            
-            BorderPane borderPane = new BorderPane();
-            borderPane.setCenter(imageView);                  
-            imageView.fitWidthProperty().bind(borderPane.widthProperty());
-            imageView.fitHeightProperty().bind(borderPane.heightProperty());  
-            imageView.setPreserveRatio(false);
-            imageView.setSmooth(true);
-            imageView.setCache(true);                  
-            Scene scene = new Scene(borderPane);
-            /*
-            if (isDarkLaF)
-            {
-                scene.getStylesheets().add(getClass().getResource("/openpkm/asciidoc/resources/javafx-nb-dark.css").toString());
-                // Loading default content to force apply a content with css for dark background
-                //browser.getEngine().loadContent(readLoadingPage());
-            }              
-            */
-            panel.setScene(scene);            
-            
-            try
-            {
-                javafx.scene.image.Image image = new javafx.scene.image.Image(conn.getInputStream());                
-                imageView.setImage(image); 
-            }                  
-            catch(IOException e)
-            {
-                LOG.warning(e.getMessage());
-            }             
-        }
-    }    
+    }         
 
     private static Comparator<DataObject> dateComparator() 
     {

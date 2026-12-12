@@ -35,8 +35,7 @@ public interface TrelloService
     List<TrelloCard> getCards(TrelloList trelloList, TrelloCardFactory factory, Trello trello);
     Properties createCard(String listID, String name, String description, TrelloAccount account);
     TrelloCardLink createLink(String listID, String url, TrelloCardFactory factory, TrelloAccount account);
-    TrelloCard getCard(String cardID, TrelloCardFactory factory, TrelloAccount account) throws UnirestException;
-    List<TrelloAttachment> getAttachments(TrelloCard trelloCard, TrelloAttachmentFactory factory, TrelloAccount account);    
+    Properties getCard(String cardID, TrelloAccount account) throws UnirestException; 
     List<TrelloCheckList> getCheckLists(TrelloCard trelloCard, TrelloCheckListFactory factory, TrelloAccount account);
     TrelloCheckList createCheckList(String cardID, String name, TrelloCheckListFactory factory, TrelloAccount account);    
     JSONObject createCheckListIem(String checkListID, String name, TrelloAccount account);

@@ -44,6 +44,8 @@ public interface TrelloCard extends Source, PropertiesProvider, StateSupport, Ti
     void setCardLabelsID(List<String> ids);
     String getCardUrl();
     String getCardShortUrl();
+    String getAttachments();
+    void setAttachments(String attachments);
     
     /*
     String getCardDescription();    

@@ -4,19 +4,33 @@
  */
 package openpkm.trello;
 
-import openpkm.base.NodePositionProvider;
-import openpkm.base.PropertiesProvider;
-import openpkm.base.StateSupport;
+import java.util.Comparator;
 
 /**
  *
  * @author Rok Koren
  */
-public interface TrelloAttachment extends StateSupport, PropertiesProvider, NodePositionProvider
+public interface TrelloAttachment
 {
     String getAttachmentID();
-    String getAttachmentUrl();
-    String getAttachmentName();    
-    String getAttachmentMimeType(); 
-    Integer getAttachmentPosition();     
+    String getUrl();
+    String getName();    
+    String getMimeType(); 
+    String getLink();
+    String getAuthorization();
+    int getPosition(); 
+    
+    public static Comparator<TrelloAttachment> positionComparator() 
+    {
+        return new Comparator<TrelloAttachment>() 
+        {
+            @Override
+            public int compare(TrelloAttachment attachment1, TrelloAttachment attachment2) 
+            {
+                Integer position1 = Integer.valueOf(attachment1.getPosition());
+                Integer position2 = Integer.valueOf(attachment2.getPosition());
+                return position1.compareTo(position2);      
+            }
+        };
+    }          
 }

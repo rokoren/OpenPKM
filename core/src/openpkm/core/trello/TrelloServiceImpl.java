@@ -339,37 +339,6 @@ public class TrelloServiceImpl implements TrelloService
         }                     
         return list;        
     }       
-    
-    @Override
-    public List<TrelloAttachment> getAttachments(TrelloCard card, TrelloAttachmentFactory factory, TrelloAccount account)
-    {
-        HttpResponse<JsonNode> response = Unirest.get("https://api.trello.com/1/cards/" + card.getCardID() + "/attachments")
-          .header("Accept", "application/json")
-          .queryString("key", account.getApiKey())
-          .queryString("token", account.getAccessToken())
-          .asJson();  
-        
-        List<TrelloAttachment> list = new ArrayList(); 
-        if(response.isSuccess())
-        {
-            JSONArray jsons = response.getBody().getArray();
-            for(int i=0; i<jsons.length(); i++)
-            {
-                JSONObject json = jsons.getJSONObject(i);
-                Properties props = new Properties();
-                props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_ID, json.getString("id"));
-                props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_NAME, json.getString("name")); 
-                if(!json.isNull("mimeType"))
-                {
-                    props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_MIME_TYPE, json.getString("mimeType"));                    
-                }
-                props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_URL, json.getString("url"));
-                props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_POSITION, json.getInt("pos") + "");          
-                list.add(factory.getAttachment(props));
-            }            
-        }
-        return list;                
-    } 
 
     @Override
     public List<TrelloCheckList> getCheckLists(TrelloCard card, TrelloCheckListFactory factory, TrelloAccount account)
@@ -460,15 +429,15 @@ public class TrelloServiceImpl implements TrelloService
     }      
     
     @Override
-    public TrelloCard getCard(String cardID,  TrelloCardFactory factory, TrelloAccount account) throws UnirestException
+    public Properties getCard(String cardID,  TrelloAccount account) throws UnirestException
     {
-        HttpResponse<JsonNode> response = Unirest.get("https://api.trello.com/1/cards/" + cardID)
+        HttpResponse<JsonNode> response1 = Unirest.get("https://api.trello.com/1/cards/" + cardID)
           .header("Accept", "application/json")
           .queryString("key", account.getApiKey())
           .queryString("token", account.getAccessToken())
           .asJson();  
         
-        JSONObject json = response.getBody().getObject();        
+        JSONObject json = response1.getBody().getObject();        
         
         JSONArray idLabels = json.getJSONArray("idLabels");
         StringJoiner joiner = new StringJoiner(",");
@@ -477,6 +446,12 @@ public class TrelloServiceImpl implements TrelloService
             String id = idLabels.getString(i);
             joiner.add(id);
         }
+        
+        HttpResponse<JsonNode> response2 = Unirest.get("https://api.trello.com/1/cards/" + cardID + "/attachments")
+          .header("Accept", "application/json")
+          .queryString("key", account.getApiKey())
+          .queryString("token", account.getAccessToken())
+          .asJson();         
          
         LocalDateTime now = LocalDateTime.now();
         
@@ -500,6 +475,29 @@ public class TrelloServiceImpl implements TrelloService
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
         }
         
+        if(response2.isSuccess())
+        {
+            JSONArray jsons2 = response2.getBody().getArray();   
+            if(!jsons2.isEmpty())
+            {
+                for(int i=0; i<jsons2.length(); i++)
+                {
+                    JSONObject json2 = jsons2.getJSONObject(i);
+                    if(json2.isNull("mimeType"))
+                    {
+                        String attachmentID = json2.getString("id");
+                        String attachmentName = json2.getString("name");
+                        String link = "https://api.trello.com/1/cards/" + cardID + "/attachments/" + attachmentID + "/download/" + attachmentName;
+                        json2.put("link", link);
+                        
+                        String authorization = "OAuth oauth_consumer_key=\"" + account.getApiKey() + "\", oauth_token=\"" + account.getAccessToken() + "\""; 
+                        json2.put("authorization", authorization);
+                    }
+                }  
+                props.setProperty(TrelloCardFactory.PROP_CARD_ATTACHMENTS, jsons2.toString());
+            }
+        }         
+        
         /*
         card.setSubscribed(json.getBoolean("subscribed"));
         card.setLabels(labels);
@@ -512,7 +510,7 @@ public class TrelloServiceImpl implements TrelloService
             card.setDue(DateUtils.asDate(odt.toLocalDate()));
         }
         */        
-        return factory.getCard(props);
+        return props;
     }   
     
     @Override
@@ -714,5 +712,5 @@ public class TrelloServiceImpl implements TrelloService
         public String getListID() {
             return listID;
         }                
-    }    
+    }     
 }

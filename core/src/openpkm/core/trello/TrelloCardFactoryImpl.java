@@ -4,39 +4,76 @@
  */
 package openpkm.core.trello;
 
+import com.dlsc.pdfviewfx.PDFView;
 import com.julienvey.trello.domain.Card;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Component;
 import java.awt.Image;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.SortedSet;
 import java.util.StringJoiner;
+import java.util.TreeSet;
 import java.util.logging.Logger;
+import javafx.application.Platform;
+import javafx.embed.swing.JFXPanel;
+import javafx.scene.Scene;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javax.swing.Action;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.Icon;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JToolBar;
+import javax.swing.ListCellRenderer;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeListener;
+import kong.unirest.json.JSONArray;
+import kong.unirest.json.JSONObject;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
+import openpkm.base.RunnableFX;
 import openpkm.base.Source;
+import openpkm.jcef.CefAppProvider;
 import openpkm.jcef.CefClientProvider;
+import openpkm.trello.TrelloAttachment;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.utils.DisplayNameProviderImpl;
 import openpkm.utils.ShortDescriptionProviderImpl;
+import openpkm.youtube.YouTubeUtils;
+import org.cef.CefClient;
 import org.cef.browser.CefBrowser;
+import org.cef.browser.CefFrame;
+import org.cef.handler.CefLoadHandler;
+import org.cef.network.CefRequest;
 import org.netbeans.core.spi.multiview.CloseOperationState;
 import org.netbeans.core.spi.multiview.MultiViewDescription;
 import org.netbeans.core.spi.multiview.MultiViewElement;
@@ -45,6 +82,7 @@ import org.openide.awt.UndoRedo;
 import org.openide.util.ChangeSupport;
 import org.openide.util.HelpCtx;
 import org.openide.util.Lookup;
+import org.openide.util.RequestProcessor;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import org.openide.windows.TopComponent;
@@ -83,7 +121,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         props.setProperty(PROP_CARD_CLOSED, Boolean.toString(card.isClosed()));
         props.setProperty(PROP_CARD_SUBSCRIBED, Boolean.toString(card.isSubscribed()));
         return getCard(props);
-    }            
+    }      
     
     @Override
     public void save(TrelloCard card, OutputStream os, String comments) throws IOException
@@ -453,14 +491,35 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         public String getCardRole() 
         {
             return props.getProperty(PROP_CARD_ROLE);
-        }          
+        } 
+        
+        @Override
+        public String getAttachments()
+        {
+            return props.getProperty(PROP_CARD_ATTACHMENTS);
+        }   
+        
+        @Override
+        public void setAttachments(String attachments)
+        {
+            if(attachments == null)
+            {
+                Object oldValue = props.remove(PROP_CARD_ATTACHMENTS);
+                firePropertyChange(PROP_CARD_ATTACHMENTS, oldValue, attachments);
+            }
+            else
+            {
+                Object oldValue = props.setProperty(PROP_CARD_ATTACHMENTS, attachments);
+                firePropertyChange(PROP_CARD_ATTACHMENTS, oldValue, attachments);            
+            }            
+        }
         
         @Override
         public Lookup getLookup() 
         {
             if (lkp == null) 
             { 
-                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl());              
+                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl(), new AttachmentsMultiViewDescription(this));              
             }
             return lkp;
         }  
@@ -741,5 +800,558 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             browser.setFocus(false);  
         }
-    }      
+    }  
+
+    private static final class TrelloAttachmentImpl implements TrelloAttachment
+    {         
+        private final JSONObject json;         
+        
+        public TrelloAttachmentImpl(JSONObject json)
+        {
+            this.json = json;              
+        }          
+        
+        @Override
+        public String getAttachmentID() 
+        {
+            return json.getString("id");
+        } 
+        
+        @Override
+        public String getUrl() 
+        {
+            return json.getString("url");
+        }         
+                
+        @Override
+        public String getName() 
+        {
+            return json.getString("name");
+        }
+        
+        @Override
+        public String getMimeType() 
+        {
+            return json.getString("mimeType");
+        }    
+        
+        @Override
+        public String getLink() 
+        {
+            return json.getString("link");
+        }      
+        
+        @Override
+        public String getAuthorization() 
+        {
+            return json.getString("authorization");
+        }          
+        
+        @Override
+        public int getPosition() 
+        {
+            return json.getInt("pos");
+        }  
+        
+        @Override
+        public String toString()
+        {
+            return getName();
+        }                            
+    }   
+    
+    private static final class AttachmentsMultiViewDescription implements MultiViewDescription
+    {
+        private final TrelloCard card;
+
+        public AttachmentsMultiViewDescription(TrelloCard card) 
+        {
+            this.card = card;
+        }                
+        
+        @Override
+        public String preferredID() 
+        {
+            return "attachments";
+        }         
+
+        @Override
+        public MultiViewElement createElement() 
+        {
+            return new AttachmentsMultiViewElement(getAttachments(card.getAttachments()));
+        } 
+
+        @Override
+        public HelpCtx getHelpCtx() 
+        {
+            return HelpCtx.DEFAULT_HELP;
+        }
+
+        @Override
+        public String getDisplayName() 
+        {
+            return "Attachments";
+        } 
+        
+        @Override
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.ATTACHMENT);
+        }          
+
+        @Override
+        public int getPersistenceType() 
+        {
+            return TopComponent.PERSISTENCE_NEVER;
+        }         
+    }
+    
+    private static final class AttachmentsMultiViewElement extends JPanel implements MultiViewElement, ActionListener, CefLoadHandler
+    {
+        private static final RequestProcessor RP = new RequestProcessor(AttachmentsMultiViewElement.class); 
+        
+        private JToolBar toolbar;
+
+        private final DefaultComboBoxModel<TrelloAttachment> model = new DefaultComboBoxModel<>(); 
+        private final Map<String, RunnableFX> inits = new HashMap<>(); 
+        
+        private transient MultiViewElementCallback callback;  
+        
+        private final List<TrelloAttachment> attachments;
+        private final JComboBox comboBox;
+        
+        private CefClient client;
+
+        public AttachmentsMultiViewElement(List<TrelloAttachment> attachments) 
+        {
+            this.attachments = attachments;
+            setLayout(new CardLayout());
+            SortedSet<TrelloAttachment> sorted = new TreeSet<TrelloAttachment>(TrelloAttachment.positionComparator());
+            sorted.addAll(attachments);
+            model.addAll(sorted.reversed());
+            comboBox = new JComboBox(model);
+            comboBox.setRenderer(new ListCellRendererImpl());                          
+        }                
+        
+        @Override
+        public UndoRedo getUndoRedo() 
+        {
+            return UndoRedo.NONE;
+        }
+
+        @Override
+        public void setMultiViewCallback(MultiViewElementCallback callback) 
+        {
+            this.callback = callback;
+        }
+
+        @Override
+        public CloseOperationState canCloseElement() 
+        {
+            return CloseOperationState.STATE_OK;
+        } 
+        
+        @Override
+        public JComponent getVisualRepresentation() 
+        {
+            return this;
+        }
+
+        @Override
+        public JComponent getToolbarRepresentation() 
+        {
+            if(toolbar == null)
+            {
+                toolbar = new JToolBar();
+                toolbar.add(comboBox);
+            }
+            return toolbar;
+        }
+
+        @Override
+        public Action[] getActions() 
+        {
+            return new Action[0];
+        }
+
+        @Override
+        public Lookup getLookup() 
+        {
+            return Lookup.EMPTY;
+        }        
+
+        @Override
+        public void componentOpened() 
+        {
+            CefAppProvider browserProvider = Lookup.getDefault().lookup(CefAppProvider.class);
+            if(browserProvider != null)
+            {
+                try
+                {
+                    client = browserProvider.getApp().createClient();   
+                    client.addLoadHandler(this);
+                }
+                catch(Exception e)
+                {
+                    LOG.warning(e.getMessage());
+                }
+            }  
+
+            for(TrelloAttachment attachment : attachments)
+            {
+                Component comp = getVisualRepresentation(attachment);
+                if(comp != null)
+                {
+                    add(comp, attachment.getAttachmentID());                    
+                }
+            }              
+            
+            comboBox.addActionListener(this); 
+            if(comboBox.getItemCount() > 0)
+            {
+                comboBox.setSelectedIndex(0);
+            }
+        }
+
+        @Override
+        public void componentClosed() 
+        {
+            comboBox.removeActionListener(this);
+            if(client != null)
+            {
+                client.dispose();
+            }
+        }
+
+        @Override
+        public void componentShowing() 
+        {
+            
+        }
+
+        @Override
+        public void componentHidden() 
+        {
+            
+        }
+
+        @Override
+        public void componentActivated() 
+        {
+            
+        }
+
+        @Override
+        public void componentDeactivated() 
+        {
+            
+        }
+        
+        @Override
+        public void actionPerformed(ActionEvent evt) 
+        {
+            CardLayout layout = (CardLayout)getLayout();
+            TrelloAttachment attachment = (TrelloAttachment)model.getSelectedItem();
+            if(attachment != null)
+            {
+                RunnableFX init = inits.remove(attachment.getAttachmentID());
+                if(init != null)
+                {
+                    if(init.isFX())
+                    {
+                        Platform.runLater(init);                       
+                    }
+                    else
+                    {
+                        RP.post(init);
+                    }
+                }
+                layout.show(this, attachment.getAttachmentID());  
+            }          
+        }  
+        
+        private Component getVisualRepresentation(TrelloAttachment attachment) 
+        {
+            String mimeType = attachment.getMimeType();
+            if(mimeType == null || mimeType.isEmpty())
+            {
+                String url = attachment.getUrl();
+                if(url != null)
+                {
+                    try
+                    {
+                        CefBrowser browser = client.createBrowser(url, false, false); 
+                        return browser.getUIComponent();                             
+                    }
+                    catch(Exception e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }                
+            } 
+            if(mimeType.equals(ATTACHMENT_MIME_TYPE_PDF))
+            {                
+                JFXPanel panel = new JFXPanel();
+                panel.setLayout(new BorderLayout());
+                LOG.info("Attachment URL: " + attachment.getUrl());
+                
+                try
+                {
+                    URL url = new URL(attachment.getLink());                     
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestProperty("Authorization", attachment.getAuthorization());                     
+                    inits.put(attachment.getAttachmentID(), new PdfCard(panel, conn));                      
+                }
+                catch(MalformedURLException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                 
+                catch(IOException e)
+                {
+                    LOG.warning(e.getMessage());
+                }          
+                
+                return panel; 
+            } 
+            else if(mimeType.equals(ATTACHMENT_MIME_TYPE_JPEG) || mimeType.equals(ATTACHMENT_MIME_TYPE_PNG))
+            {                
+                JFXPanel panel = new JFXPanel();
+                panel.setLayout(new BorderLayout());
+                LOG.info("Attachment URL: " + attachment.getUrl());
+                
+                try
+                {
+                    URL url = new URL(attachment.getLink());                     
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestProperty("Authorization", attachment.getAuthorization());   
+                    inits.put(attachment.getAttachmentID(), new ImageCard(panel, conn));                      
+                }
+                catch(MalformedURLException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                 
+                catch(IOException e)
+                {
+                    LOG.warning(e.getMessage());
+                }          
+                
+                return panel; 
+            }             
+            return null;
+        }        
+
+        @Override
+        public void onLoadingStateChange(CefBrowser cb, boolean bln, boolean bln1, boolean bln2) 
+        {
+            SwingUtilities.invokeLater(() -> {
+                repaint();
+            });
+        }
+
+        @Override
+        public void onLoadStart(CefBrowser cb, CefFrame cf, CefRequest.TransitionType tt) 
+        {
+            SwingUtilities.invokeLater(() -> {
+                repaint();
+            });
+        }
+
+        @Override
+        public void onLoadEnd(CefBrowser cb, CefFrame cf, int i) 
+        {
+            SwingUtilities.invokeLater(() -> {
+                revalidate();
+                doLayout();
+                repaint();
+            });
+        }
+
+        @Override
+        public void onLoadError(CefBrowser cb, CefFrame cf, ErrorCode ec, String string, String string1) 
+        {
+            SwingUtilities.invokeLater(() -> {
+                repaint();
+            });
+        }
+    } 
+    
+    private static final class PdfCard implements RunnableFX
+    {
+        private final JFXPanel panel;
+        private final HttpURLConnection conn;
+
+        public PdfCard(JFXPanel panel, HttpURLConnection conn) {
+            this.panel = panel;
+            this.conn = conn;
+        }
+        
+        @Override
+        public boolean isFX()
+        {
+            return true;
+        }
+        
+        @Override
+        public void run()
+        {
+            try
+            {
+                PDFView pdfView = new PDFView();
+                pdfView.load(conn.getInputStream());                              
+
+                pdfView.setShowToolBar(false);
+                pdfView.setShowThumbnails(false);
+                pdfView.setCacheThumbnails(true);
+                //pdfView.setShowAll(true);
+                //pdfView.getStylesheets().setAll(Objects.requireNonNull(Installer.class.getResource("nord-dark.css")).toExternalForm(), Objects.requireNonNull(Installer.class.getResource("pdf-view-atlanta.css")).toExternalForm());                   
+                Scene scene = new Scene(pdfView);
+                /*
+                if (isDarkLaF)
+                {
+                    scene.getStylesheets().add(getClass().getResource("/openpkm/asciidoc/resources/javafx-nb-dark.css").toString());
+                    // Loading default content to force apply a content with css for dark background
+                    //browser.getEngine().loadContent(readLoadingPage());
+                }              
+                */
+                panel.setScene(scene);                                                                             
+            }
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }
+        }
+    }
+    
+    private static final class ImageCard implements RunnableFX
+    {
+        private final JFXPanel panel;
+        private final HttpURLConnection conn;
+
+        public ImageCard(JFXPanel panel, HttpURLConnection conn) {
+            this.panel = panel;
+            this.conn = conn;
+        }
+        
+        @Override
+        public boolean isFX()
+        {
+            return true;
+        }
+        
+        @Override
+        public void run()
+        {            
+            ImageView imageView = new ImageView();            
+            BorderPane borderPane = new BorderPane();
+            borderPane.setCenter(imageView);                  
+            imageView.fitWidthProperty().bind(borderPane.widthProperty());
+            imageView.fitHeightProperty().bind(borderPane.heightProperty());  
+            imageView.setPreserveRatio(false);
+            imageView.setSmooth(true);
+            imageView.setCache(true);                  
+            Scene scene = new Scene(borderPane);
+            /*
+            if (isDarkLaF)
+            {
+                scene.getStylesheets().add(getClass().getResource("/openpkm/asciidoc/resources/javafx-nb-dark.css").toString());
+                // Loading default content to force apply a content with css for dark background
+                //browser.getEngine().loadContent(readLoadingPage());
+            }              
+            */
+            panel.setScene(scene);            
+            
+            try
+            {
+                javafx.scene.image.Image image = new javafx.scene.image.Image(conn.getInputStream());                
+                imageView.setImage(image); 
+            }                  
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }             
+        }
+    }  
+    
+    private static Icon getAttachmentIcon(String mimeType, String url) 
+    {
+        IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+        if(mimeType == null || mimeType.isEmpty())
+        {
+            if(url != null)
+            {
+                if(YouTubeUtils.isYouTube(url))
+                {
+                    return provider.getIcon(IconsProvider.ICON.YOUTUBE_VIDEO);
+                }
+                return provider.getIcon(IconsProvider.ICON.WEB_PAGE);
+            }                
+        }
+        if(mimeType.equals(ATTACHMENT_MIME_TYPE_PDF))
+        {
+            return provider.getIcon(IconsProvider.ICON.FILE_PDF);
+        }
+        else if(mimeType.equals(ATTACHMENT_MIME_TYPE_PNG))
+        {
+            return provider.getIcon(IconsProvider.ICON.FILE_PNG);
+        }   
+        else if(mimeType.equals(ATTACHMENT_MIME_TYPE_JPEG))
+        {
+            return provider.getIcon(IconsProvider.ICON.FILE_JPG);
+        }             
+        return provider.getIcon(IconsProvider.ICON.ATTACHMENT);
+    } 
+
+    private static class ListCellRendererImpl extends JLabel implements ListCellRenderer<TrelloAttachment>
+    {        
+        public ListCellRendererImpl() 
+        {
+            setOpaque(true);
+            setHorizontalAlignment(SwingConstants.LEADING);
+            setVerticalAlignment(CENTER);
+            setIconTextGap(10);
+        }                
+
+        @Override
+        public Component getListCellRendererComponent(JList list, TrelloAttachment attachment, int index, boolean isSelected, boolean cellHasFocus) 
+        {
+            if (isSelected) {
+                setBackground(list.getSelectionBackground());
+                setForeground(list.getSelectionForeground());
+            } else {
+                setBackground(list.getBackground());
+                setForeground(list.getForeground());
+            }
+
+            if(attachment == null)
+            {
+                setText("");
+                setIcon(null);
+            }
+            else
+            {  
+                setText(attachment.toString());  
+                setIcon(getAttachmentIcon(attachment.getMimeType(), attachment.getUrl())); 
+            }
+            
+            return this;
+        }
+    }  
+    
+    private static List<TrelloAttachment> getAttachments(String string)
+    {
+        if(string != null)
+        {
+            List<TrelloAttachment> attachments = new ArrayList<>();
+            JSONArray jsons = new JSONArray(string);  
+            for(int i=0; i<jsons.length(); i++)
+            {
+                JSONObject json = jsons.getJSONObject(i);
+                TrelloAttachment attachment = new TrelloAttachmentImpl(json);
+                attachments.add(attachment);
+            }  
+            return attachments;
+        }
+        return Collections.EMPTY_LIST;        
+    }    
 }

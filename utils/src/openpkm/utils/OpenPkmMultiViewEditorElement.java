@@ -5,6 +5,7 @@ import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
 import java.awt.dnd.DropTargetAdapter;
 import java.awt.dnd.DropTargetDropEvent;
+import java.util.Collection;
 import java.util.logging.Logger;
 import javax.swing.JEditorPane;
 import javax.swing.SwingUtilities;
@@ -61,7 +62,26 @@ public class OpenPkmMultiViewEditorElement extends MultiViewEditorElement
             {
                 Source source = sourceProvider.getSource();
                 if(source != null)
-                {                                         
+                {  
+                    Collection<? extends MultiViewDescription> coll = source.getLookup().lookupAll(MultiViewDescription.class);
+                    if(!coll.isEmpty())
+                    {
+                        MultiViewHandler handler = MultiViews.findMultiViewHandler(callback.getTopComponent());
+                        if(handler != null)
+                        {
+                            MultiViewPerspective perspective = handler.getSelectedPerspective();                            
+                            for(MultiViewDescription mvd : coll)
+                            {
+                                handler.addMultiViewDescription(mvd, -1);                                                      
+                            }                             
+                            SwingUtilities.invokeLater(() -> 
+                            {
+                                handler.requestActive(perspective);
+                            });                             
+                        }                         
+                    }                   
+                    
+                    /*
                     MultiViewDescription mvd = source.getLookup().lookup(MultiViewDescription.class);
                     if(mvd != null)
                     {
@@ -85,7 +105,8 @@ public class OpenPkmMultiViewEditorElement extends MultiViewEditorElement
                         {
                             OpenProjects.getDefault().open(projects, false);         
                         });                                                                                                          
-                    }                       
+                    }  
+                    */
                 }
             }
         }        

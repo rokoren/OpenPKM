@@ -3094,14 +3094,15 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         
                         if(isTime)
                         {
-                            TrelloCard oldCard = getCardsById().get(card.getId()); 
-                            TrelloCard newCard = service.getCard(card.getId(), getFactory(), getTrelloAccount());
+                            TrelloCard oldCard = getCardsById().get(card.getId());                                                      
+                            TrelloCard newCard = getFactory().getCard(service.getCard(card.getId(), getTrelloAccount()));
                             Source oldSource = oldCard.clone(null);                       
 
                             oldCard.setCardDueComplete(newCard.isCardDueComplete());
                             oldCard.setCardClosed(newCard.isCardClosed());
                             oldCard.setDescription(newCard.getDescription());   
-                            oldCard.setCardName(newCard.getCardName());                            
+                            oldCard.setCardName(newCard.getCardName()); 
+                            oldCard.setAttachments(newCard.getAttachments());
 
                             if(oldCard.isModified())
                             {
@@ -3114,10 +3115,10 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                     {
                         try
                         {
-                            TrelloCard trelloCard = service.getCard(card.getId(), getFactory(), getTrelloAccount());
-                            if(trelloCard instanceof TrelloCardLink link)
+                            TrelloCard newCard = getFactory().getCard(service.getCard(card.getId(), getTrelloAccount()));
+                            if(newCard instanceof TrelloCardLink link)
                             {
-                                String videoID = YouTubeUtils.getVideoID(trelloCard.getCardName());
+                                String videoID = YouTubeUtils.getVideoID(newCard.getCardName());
                                 if(videoID != null)
                                 {  
                                     YouTubeVideoFactory factory = Lookup.getDefault().lookup(YouTubeVideoFactory.class);
@@ -3136,13 +3137,13 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                 }                                                                                               
                             }
                             
-                            OutputStream os = root.createAndOpen(trelloCard.getSourceID() + "." + PropertiesProvider.EXTENSION);                            
-                            trelloCard.getProperties().store(os, "Created by Raindrop project: " + getTitle()); 
+                            OutputStream os = root.createAndOpen(newCard.getSourceID() + "." + PropertiesProvider.EXTENSION);                            
+                            newCard.getProperties().store(os, "Created by Raindrop project: " + getTitle()); 
                             os.close();
-                            FileObject file = createData(trelloCard, markdown); 
+                            FileObject file = createData(newCard, markdown); 
                                                                 
-                            NotificationDisplayer.getDefault().notify(trelloCard.getTitle(), getIcon(false), "New Trello Card", FileUtils.action2open(file));                                                          
-                            LOG.info("Trello Card saved with title: " + trelloCard.getTitle());                                                                                                                             
+                            NotificationDisplayer.getDefault().notify(newCard.getTitle(), getIcon(false), "New Trello Card", FileUtils.action2open(file));                                                          
+                            LOG.info("Trello Card saved with title: " + newCard.getTitle());                                                                                                                             
                         }
                         catch(Exception e)
                         {
