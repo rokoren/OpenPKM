@@ -22,7 +22,10 @@ public class IconsProviderImpl implements IconsProvider
     private static final String ICON_WEB_PAGE = "openpkm/core/resources/www_page.png";   
     
     @StaticResource()
-    private static final String ICON_RAINDROP = "openpkm/core/resources/raindrop.png";      
+    private static final String ICON_RAINDROP = "openpkm/core/resources/raindrop.png";  
+
+    @StaticResource()
+    private static final String ICON_TRELLO = "openpkm/core/resources/trello-logo-icon.png";     
     
     @StaticResource()
     private static final String ICON_NOTEBOOKS = "openpkm/core/resources/books_stack.png";   
@@ -208,7 +211,9 @@ public class IconsProviderImpl implements IconsProvider
             case WEB_PAGE:
             return ICON_WEB_PAGE;              
             case RAINDROP:
-            return ICON_RAINDROP;                          
+            return ICON_RAINDROP;                 
+            case TRELLO:
+            return ICON_TRELLO;                          
             case NOTEBOOKS:
             return ICON_NOTEBOOKS;              
             case PROJECTS:

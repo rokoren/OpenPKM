@@ -28,6 +28,7 @@ public interface TrelloCard extends Source, PropertiesProvider, StateSupport, Ti
     void setCardDescription(String desc);
     Integer getCardPosition();
     Boolean isCardClosed();
+    void setCardClosed(Boolean closed);      
     Boolean isCardSubsribed();
     Boolean isCardPinned();    
     Boolean isCardDueComplete(); 
@@ -41,6 +42,8 @@ public interface TrelloCard extends Source, PropertiesProvider, StateSupport, Ti
     String getCardRole();
     List<String> getCardLabelsID();
     void setCardLabelsID(List<String> ids);
+    String getCardUrl();
+    String getCardShortUrl();
     
     /*
     String getCardDescription();    

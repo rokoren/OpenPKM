@@ -81,6 +81,29 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
         return displayNameProvider;         
     }  
     
+    private ShortDescriptionProvider getShortDescriptionProvider()
+    {
+        if(shortDescriptionProvider == null)
+        {
+            if(getSourceProvider() != null)
+            {
+                Source source = getSourceProvider().getSource();
+                if(source != null)
+                {
+                    shortDescriptionProvider = source.getLookup().lookup(ShortDescriptionProvider.class);
+                    if(shortDescriptionProvider != null)
+                    {
+                        if(shortDescriptionProvider instanceof ChangeSupportProvider provider)
+                        {
+                            provider.addChangeListener(this);                    
+                        }                                             
+                    } 
+                }            
+            }                       
+        } 
+        return shortDescriptionProvider;         
+    }     
+    
     private IconProvider getIconProvider()
     {
         if(iconProvider == null)
@@ -192,7 +215,7 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
         DisplayNameProvider provider = getDisplayNameProvider();
         if(provider != null)
         {
-            return displayNameProvider.getDisplayName(TextFormat.PLAIN); 
+            return provider.getDisplayName(TextFormat.PLAIN); 
         } 
         return super.getDisplayName();
     }  
@@ -203,7 +226,7 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
         DisplayNameProvider provider = getDisplayNameProvider();
         if(provider != null)
         {
-            return displayNameProvider.getDisplayName(TextFormat.HTML); 
+            return provider.getDisplayName(TextFormat.HTML); 
         }         
         return super.getHtmlDisplayName();
     }    
@@ -211,24 +234,13 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
     @Override
     public String getShortDescription()
     {
-        if(shortDescriptionProvider == null)
+        ShortDescriptionProvider provider = getShortDescriptionProvider();
+        if(provider != null)
         {
-            shortDescriptionProvider = getLookup().lookup(ShortDescriptionProvider.class);
-            if(shortDescriptionProvider != null)
-            {
-                if(shortDescriptionProvider instanceof ChangeSupportProvider provider)
-                {
-                    provider.addChangeListener(this);                    
-                }                                  
-                return shortDescriptionProvider.getShortDescription();                
-            }
+            return provider.getShortDescription(); 
         } 
-        else
-        {
-            return shortDescriptionProvider.getShortDescription();             
-        }
-        return super.getShortDescription();       
-    }     
+        return super.getShortDescription();              
+    }       
 
     @Override
     public void stateChanged(ChangeEvent evt) 

@@ -5,6 +5,8 @@
 package openpkm.core.trello;
 
 import com.julienvey.trello.domain.Card;
+import java.awt.BorderLayout;
+import java.awt.Image;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -17,18 +19,35 @@ import java.util.List;
 import java.util.Properties;
 import java.util.StringJoiner;
 import java.util.logging.Logger;
+import javax.swing.Action;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.JToolBar;
+import javax.swing.event.ChangeListener;
+import openpkm.base.ChangeSupportProvider;
+import openpkm.base.IconProvider;
+import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
-import openpkm.base.RecycleBinProviderExt;
 import openpkm.base.Source;
+import openpkm.jcef.CefClientProvider;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.utils.DisplayNameProviderImpl;
 import openpkm.utils.ShortDescriptionProviderImpl;
+import org.cef.browser.CefBrowser;
+import org.netbeans.core.spi.multiview.CloseOperationState;
+import org.netbeans.core.spi.multiview.MultiViewDescription;
+import org.netbeans.core.spi.multiview.MultiViewElement;
+import org.netbeans.core.spi.multiview.MultiViewElementCallback;
+import org.openide.awt.UndoRedo;
+import org.openide.util.ChangeSupport;
+import org.openide.util.HelpCtx;
 import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
+import org.openide.windows.TopComponent;
 
 /**
  *
@@ -87,7 +106,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         return DataGroup.TASKS;
     }
     
-    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, RecycleBinProviderExt, PropertyChangeListener
+    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, RecycleBinProvider, PropertyChangeListener, MultiViewDescription
     {
         private final Properties props;       
         
@@ -277,6 +296,29 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             }
             return null;
         } 
+        
+        @Override
+        public void setCardClosed(Boolean closed)
+        {
+            if(closed == null)
+            {
+                Object oldValue = props.remove(PROP_CARD_CLOSED);
+                if(oldValue != null)
+                {
+                    oldValue = Boolean.parseBoolean(oldValue.toString());
+                }
+                firePropertyChange(PROP_CARD_CLOSED, oldValue, closed);
+            }
+            else
+            {
+                Object oldValue = props.setProperty(PROP_CARD_CLOSED, closed.toString());
+                if(oldValue != null)
+                {
+                    oldValue = Boolean.parseBoolean(oldValue.toString());
+                }
+                firePropertyChange(PROP_CARD_CLOSED, oldValue, closed);                
+            }
+        }        
 
         @Override
         public Boolean isCardSubsribed() 
@@ -418,7 +460,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             if (lkp == null) 
             { 
-                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this));              
+                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl());              
             }
             return lkp;
         }  
@@ -452,19 +494,8 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         @Override
         public boolean isRecycleBin()
         {
-            String string = props.getProperty(PROP_RECYCLE_BIN);
-            if(string != null)
-            {
-                return Boolean.parseBoolean(string);
-            }
-            return false;
+            return isCardClosed();
         }
-        
-        @Override
-        public void setRecycleBin(boolean recycleBin)
-        {
-            props.setProperty(PROP_RECYCLE_BIN, Boolean.toString(recycleBin));
-        }  
 
         @Override
         public Source clone(PropertiesProvider provider)
@@ -506,5 +537,209 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         public void setCardDueDate(LocalDate date) {
             throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
         }
+        
+        @Override
+        public String getCardUrl() 
+        {
+            return props.getProperty(PROP_CARD_URL);
+        }
+
+        @Override
+        public String getCardShortUrl() 
+        {
+            return props.getProperty(PROP_CARD_SHORT_URL);
+        }        
+        
+        @Override
+        public String preferredID() 
+        {
+            return "trello_card";
+        }         
+
+        @Override
+        public MultiViewElement createElement() 
+        {
+            return new MultiViewElementImpl(this);
+        } 
+
+        @Override
+        public HelpCtx getHelpCtx() 
+        {
+            return HelpCtx.DEFAULT_HELP;
+        }
+
+        @Override
+        public String getDisplayName() 
+        {
+            return "Trello";
+        } 
+        
+        @Override
+        public Image getIcon() 
+        {  
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.TRELLO);
+        }          
+
+        @Override
+        public int getPersistenceType() 
+        {
+            return TopComponent.PERSISTENCE_NEVER;
+        }   
+        
+        private final class IconProviderImpl implements IconProvider, ChangeSupportProvider, PropertyChangeListener
+        { 
+            private final ChangeSupport changeSupport = new ChangeSupport(this);  
+
+            public IconProviderImpl() 
+            {
+                addPropertyChangeListener(PROP_CARD_DUE_COMPLETE, this);
+            }
+
+            @Override
+            public Image getIcon(int type) 
+            {
+                IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+                if(isCardDueComplete())
+                {
+                    return provider.getImage(IconsProvider.ICON.HEART);
+                }
+                return provider.getImage(IconsProvider.ICON.TRELLO);
+            }
+
+            @Override
+            public void addChangeListener(ChangeListener listener) 
+            {
+                changeSupport.addChangeListener(listener);
+            }
+
+            @Override
+            public void removeChangeListener(ChangeListener listener) 
+            {
+                changeSupport.removeChangeListener(listener);
+            }
+
+            @Override
+            public void propertyChange(PropertyChangeEvent evt) 
+            {
+                changeSupport.fireChange();
+            }                        
+        }
     }
+    
+    private static final class MultiViewElementImpl extends JPanel implements MultiViewElement
+    {
+        private CefBrowser browser; 
+        private JToolBar toolbar;
+
+        private transient MultiViewElementCallback callback;  
+
+        private final TrelloCard card;
+
+        public MultiViewElementImpl(TrelloCard card) 
+        {
+            this.card = card;
+            setLayout(new BorderLayout());
+        }                
+
+        @Override
+        public UndoRedo getUndoRedo() 
+        {
+            return UndoRedo.NONE;
+        }
+
+        @Override
+        public void setMultiViewCallback(MultiViewElementCallback callback) 
+        {
+            this.callback = callback;
+        }
+
+        @Override
+        public CloseOperationState canCloseElement() 
+        {
+            return CloseOperationState.STATE_OK;
+        } 
+
+        @Override
+        public JComponent getVisualRepresentation() 
+        {
+            return this;
+        }
+
+        @Override
+        public JComponent getToolbarRepresentation() 
+        {
+            if(toolbar == null)
+            {
+                toolbar = new JToolBar();
+            }
+            return toolbar;
+        }
+
+        @Override
+        public Action[] getActions() 
+        {
+            return new Action[0];
+        }
+
+        @Override
+        public Lookup getLookup() 
+        {
+            return card.getLookup();
+        }        
+
+        @Override
+        public void componentOpened() 
+        {
+            if(browser == null)
+            {
+                CefClientProvider provider = Lookup.getDefault().lookup(CefClientProvider.class);
+                if(provider != null)
+                {
+                    try
+                    {
+                        browser = provider.getCefClient().createBrowser(card.getCardShortUrl(), true, false); 
+                        add(browser.getUIComponent(), BorderLayout.CENTER);
+                    }
+                    catch(Exception e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }
+            }            
+        }
+
+        @Override
+        public void componentClosed() 
+        {
+            if(browser != null)
+            {
+                browser.close(true);
+            }
+        }
+
+        @Override
+        public void componentShowing() 
+        {
+
+        }
+
+        @Override
+        public void componentHidden() 
+        {
+
+        }
+
+        @Override
+        public void componentActivated() 
+        {
+            browser.setFocus(true); 
+        }
+
+        @Override
+        public void componentDeactivated() 
+        {
+            browser.setFocus(false);  
+        }
+    }      
 }

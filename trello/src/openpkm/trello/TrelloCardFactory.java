@@ -34,6 +34,8 @@ public interface TrelloCardFactory extends SourceFactory<TrelloCard>
     String PROP_CARD_START_DATE         = "card.start.date";
     String PROP_CARD_DUE_DATE           = "card.due.date";
     String PROP_CARD_DATE_LAST_ACTIVITY = "card.date.last.activity";
+    String PROP_CARD_URL                = "card.url";
+    String PROP_CARD_SHORT_URL          = "card.url.short";
 
     TrelloCard getCard(Properties props);  
     TrelloCardLink getCardLink(Properties props);

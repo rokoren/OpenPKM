@@ -20,6 +20,7 @@ public interface IconsProvider
     {
         WEB_PAGE,
         RAINDROP,
+        TRELLO,
         NOTEBOOKS,
         PROJECTS,
         HOME_PAGE,

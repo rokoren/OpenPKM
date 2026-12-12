@@ -563,6 +563,8 @@ public class TrelloServiceImpl implements TrelloService
         {
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
         }
+        props.setProperty(TrelloCardFactory.PROP_CARD_URL, json.getString("url"));
+        props.setProperty(TrelloCardFactory.PROP_CARD_SHORT_URL, json.getString("shortUrl"));
         
         return props;
     } 

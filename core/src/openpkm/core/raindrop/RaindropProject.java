@@ -3080,19 +3080,12 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         {
                             TrelloCard oldCard = getCardsById().get(card.getId()); 
                             TrelloCard newCard = service.getCard(card.getId(), getFactory(), getTrelloAccount());
-                            Source oldSource = oldCard.clone(null);
-
-                            if(oldCard instanceof RecycleBinProviderExt provider)
-                            {
-                                if(provider.isRecycleBin())
-                                {
-                                    provider.setRecycleBin(false);
-                                }
-                            }                        
+                            Source oldSource = oldCard.clone(null);                       
 
                             oldCard.setCardDueComplete(newCard.isCardDueComplete());
+                            oldCard.setCardClosed(newCard.isCardClosed());
                             oldCard.setDescription(newCard.getDescription());   
-                            oldCard.setCardName(newCard.getCardName());
+                            oldCard.setCardName(newCard.getCardName());                            
 
                             if(oldCard.isModified())
                             {
@@ -3144,23 +3137,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 if(!keys.isEmpty())
                 {
                     for(String key : keys)
-                    {
-                        FileObject fo = getRootFolder().getFileObject(key, PropertiesProvider.EXTENSION);
-                        if(fo == null)
-                        { 
-                            fo = getRootFolder().getFileObject(key);
-                        }        
-                        if(fo != null)
+                    {                                                                                                                                                                   
+                        TrelloCard card = getCardsById().get(key); 
+                        if(card != null)
                         {
-                            try
-                            {
-                                fo.delete();    
-                                getCardsById().remove(key);
-                            }
-                            catch(IOException e)
-                            {
-                                LOG.warning(e.getMessage());
-                            }                            
+                            card.notifyDeleted();
                         }
                     }
                 }                 
