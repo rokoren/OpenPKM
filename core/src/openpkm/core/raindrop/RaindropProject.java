@@ -2834,7 +2834,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void open()
         {
-            RP.post(this, 2000);            
+            RP.post(this, 3000);            
         }         
         
         @Override
@@ -4132,7 +4132,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void open()
         {
-            RP.post(this, 2000);            
+            RP.post(this, 3000);            
         }        
         
         @Override

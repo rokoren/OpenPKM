@@ -474,6 +474,8 @@ public class TrelloServiceImpl implements TrelloService
         {
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
         }
+        props.setProperty(TrelloCardFactory.PROP_CARD_URL, json.getString("url"));
+        props.setProperty(TrelloCardFactory.PROP_CARD_SHORT_URL, json.getString("shortUrl"));          
         
         if(response2.isSuccess())
         {
@@ -483,16 +485,18 @@ public class TrelloServiceImpl implements TrelloService
                 for(int i=0; i<jsons2.length(); i++)
                 {
                     JSONObject json2 = jsons2.getJSONObject(i);
-                    if(json2.isNull("mimeType"))
+                    if(!json2.has("link"))
                     {
                         String attachmentID = json2.getString("id");
                         String attachmentName = json2.getString("name");
                         String link = "https://api.trello.com/1/cards/" + cardID + "/attachments/" + attachmentID + "/download/" + attachmentName;
                         json2.put("link", link);
-                        
+                    }
+                    if(!json2.has("authorization"))
+                    {                        
                         String authorization = "OAuth oauth_consumer_key=\"" + account.getApiKey() + "\", oauth_token=\"" + account.getAccessToken() + "\""; 
                         json2.put("authorization", authorization);
-                    }
+                    }                    
                 }  
                 props.setProperty(TrelloCardFactory.PROP_CARD_ATTACHMENTS, jsons2.toString());
             }
@@ -610,7 +614,7 @@ public class TrelloServiceImpl implements TrelloService
         if(!json.isNull("cardRole"))
         {
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
-        }
+        }      
         
         return factory.getCardLink(props);
     }      
