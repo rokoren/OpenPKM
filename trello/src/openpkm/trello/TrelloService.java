@@ -9,6 +9,8 @@ import com.julienvey.trello.domain.Card;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Properties;
+import kong.unirest.HttpResponse;
+import kong.unirest.JsonNode;
 import kong.unirest.UnirestException;
 import kong.unirest.json.JSONObject;
 
@@ -36,14 +38,13 @@ public interface TrelloService
     Properties createCard(String listID, String name, String description, TrelloAccount account);
     TrelloCardLink createLink(String listID, String url, TrelloCardFactory factory, TrelloAccount account);
     Properties getCard(String cardID, TrelloAccount account) throws UnirestException; 
-    List<TrelloCheckList> getCheckLists(TrelloCard trelloCard, TrelloCheckListFactory factory, TrelloAccount account);
-    TrelloCheckList createCheckList(String cardID, String name, TrelloCheckListFactory factory, TrelloAccount account);    
+    HttpResponse<JsonNode> createCheckList(String cardID, String name, TrelloCheckListFactory factory, TrelloAccount account);    
     JSONObject createCheckListIem(String checkListID, String name, TrelloAccount account);
     TrelloAttachment createAttachmentLink(String cardID, String name, String url, TrelloAttachmentFactory factory, TrelloAccount account);
     TrelloComment createComment(String cardID, String text, TrelloActionFactory actionFactory, TrelloCommentFactory commentFactory, TrelloAccount account, Trello trello);
     int deleteComment(String cardID, String actionID, TrelloAccount account);
     int deleteCheckListItem(TrelloCheckList checkList, TrelloCheckListItem item, TrelloAccount account);  
-    int setCheckListItemState(TrelloCheckList checkList, TrelloCheckListItem item, TrelloAccount account);   
+    int setCheckListItemState(TrelloCard card, TrelloCheckListItem item, TrelloAccount account);   
     int addLabel(TrelloCard card, TrelloLabel label, TrelloAccount account);
     int removeLabel(TrelloCard card, TrelloLabel label, TrelloAccount account);
 }

@@ -117,6 +117,7 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
     public void archive(boolean recycleBin) 
     {
         Source source = getSource();
+        Source oldSource = source.clone(null);
         
         if(source instanceof ReadLaterProviderExt provider)
         {
@@ -161,7 +162,7 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
                 SourceProviders sourceProviders = provider.getProvider().getLookup().lookup(SourceProviders.class);
                 if(sourceProviders != null)
                 {
-                    sourceProviders.sourceModified(new SourceEventImpl(provider, source));
+                    sourceProviders.fireSourceChanged(new SourceModifiedEventImpl(provider, oldSource, source));
                 }                  
             }
         }                     

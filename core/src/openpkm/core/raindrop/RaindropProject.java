@@ -11,7 +11,6 @@ import com.google.api.services.youtube.model.ActivityListResponse;
 import com.google.api.services.youtube.model.VideoListResponse;
 import com.julienvey.trello.domain.Argument;
 import com.julienvey.trello.domain.Card;
-import com.julienvey.trello.domain.Label;
 import com.rometools.rome.feed.synd.SyndEnclosure;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
@@ -67,13 +66,16 @@ import javax.swing.event.ChangeListener;
 import javax.swing.event.EventListenerList;
 import openpkm.base.ActionsProvider;
 import openpkm.base.Article;
+import openpkm.base.ArticleEventListener;
 import openpkm.base.ArticleProvider;
 import openpkm.base.AsciiDocSupport;
 import openpkm.base.BatchUpdateSupport;
 import openpkm.base.Book;
+import openpkm.base.BookEventListener;
 import openpkm.base.BookProvider;
 import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
+import openpkm.base.ChannelEventListener;
 import openpkm.base.ChildrenDomain;
 import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
@@ -140,7 +142,6 @@ import org.netbeans.api.progress.ProgressHandleFactory;
 import openpkm.youtube.YouTubeVideoFactory;
 import openpkm.reference.ReferenceFactory;
 import openpkm.base.SourceEventListener;
-import openpkm.utils.SourceEventImpl;
 import org.openide.loaders.DataFolder;
 import org.openide.loaders.DataObjectNotFoundException;
 import openpkm.raindrop.Raindrop;
@@ -155,14 +156,18 @@ import openpkm.raindrop.RaindropTag;
 import openpkm.raindrop.RaindropUtils;
 import openpkm.base.DataProvider;
 import openpkm.base.DescriptionProviderExt;
+import openpkm.base.DocumentEventListener;
 import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.DrawboardPdf;
 import openpkm.base.DrawboardPdfFactory;
+import openpkm.base.LinkEventListener;
 import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteProvider;
+import openpkm.base.NoteEventListener;
 import openpkm.base.OpenSupport;
+import openpkm.base.PictureEventListener;
 import openpkm.base.SourceFactory;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
@@ -186,8 +191,14 @@ import openpkm.youtube.GooglePasswordProvider;
 import openpkm.youtube.YouTubeService;
 import openpkm.base.WatchLaterDataGroupProvider;
 import openpkm.base.ReadLaterDataGroupProvider;
+import openpkm.base.ReadLaterEventListener;
 import openpkm.base.RecycleBinDataGroupProvider;
+import openpkm.base.RecycleBinEventListener;
 import openpkm.base.RecycleBinProviderExt;
+import openpkm.base.SourceEventsListener;
+import openpkm.base.TaskEventListener;
+import openpkm.base.VideoEventListener;
+import openpkm.base.WatchLaterEventListener;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloBoard;
@@ -195,12 +206,12 @@ import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCardProvider;
-import openpkm.trello.TrelloLabel;
-import openpkm.trello.TrelloLabelFactory;
-import openpkm.trello.TrelloLabelProvider;
 import openpkm.trello.TrelloService;
 import openpkm.utils.DateTimeUtils;
 import openpkm.utils.ShortDescriptionProviderImpl;
+import openpkm.utils.SourceAddedEventImpl;
+import openpkm.utils.SourceDeletedEventImpl;
+import openpkm.utils.SourceModifiedEventImpl;
 import openpkm.youtube.YouTubeUtils;
 
 /**
@@ -375,31 +386,109 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     }
     
     @Override
-    public void sourceDeleted(SourceEvent evt)
+    public void addSourceListener(SourceEventsListener listener)
     {
-        for(SourceEventListener listener : listeners.getListeners(SourceEventListener.class))
-        {
-            listener.sourceDeleted(evt);
-        }
+        listeners.add(SourceEventsListener.class, listener);
     }
     
     @Override
-    public void sourceModified(SourceEvent evt)
+    public void removeSourceListener(SourceEventsListener listener)
     {
-        for(SourceEventListener listener : listeners.getListeners(SourceEventListener.class))
-        {
-            listener.sourceModified(evt);
-        }
-    }   
-    
+        listeners.remove(SourceEventsListener.class, listener);
+    }    
+
     @Override
-    public void sourceAdded(SourceEvent evt)
+    public void fireSourceChanged(SourceEvent evt)
     {
+        if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
+        {
+            for(BookEventListener listener : listeners.getListeners(BookEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }
+        if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
+        {
+            for(DocumentEventListener listener : listeners.getListeners(DocumentEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }          
+        if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
+        {
+            for(ArticleEventListener listener : listeners.getListeners(ArticleEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }  
+        if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
+        {
+            for(PictureEventListener listener : listeners.getListeners(PictureEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }  
+        if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
+        {
+            for(VideoEventListener listener : listeners.getListeners(VideoEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }  
+        if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
+        {
+            for(NoteEventListener listener : listeners.getListeners(NoteEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }    
+        if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
+        {
+            for(LinkEventListener listener : listeners.getListeners(LinkEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }  
+        if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
+        {
+            for(ChannelEventListener listener : listeners.getListeners(ChannelEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        } 
+        if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
+        {
+            for(TaskEventListener listener : listeners.getListeners(TaskEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        } 
+        if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
+        {
+            for(ReadLaterEventListener listener : listeners.getListeners(ReadLaterEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }    
+        if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
+        {
+            for(WatchLaterEventListener listener : listeners.getListeners(WatchLaterEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }  
+        if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
+        {
+            for(RecycleBinEventListener listener : listeners.getListeners(RecycleBinEventListener.class))
+            {
+                listener.sourceChanged();
+            }            
+        }         
         for(SourceEventListener listener : listeners.getListeners(SourceEventListener.class))
         {
-            listener.sourceAdded(evt);
-        }
-    }     
+            listener.sourceChanged();
+        }           
+    }   
     
     @Override
     public SourceProvider getSourceProvider(String folder)
@@ -492,9 +581,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new ReadLaterProviderImpl()); 
                 list.add(new WatchLaterProviderImpl()); 
                 list.add(new RecycleBinProviderImpl());  
-                list.add(new DataProviderImpl()); 
-                
-                list.add(new TrelloLabelProviderImpl()); 
+                list.add(new DataProviderImpl());                 
             }                                   
             
             lkp = Lookups.fixed(list.toArray(new Object[list.size()]));              
@@ -1140,19 +1227,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
 
         @Override
-        public void sourceDeleted(SourceEvent evt) 
-        {
-            changeSupport.fireChange();
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            changeSupport.fireChange();
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
+        public void sourceChanged() 
         {
             changeSupport.fireChange();
         } 
@@ -1160,14 +1235,14 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
 // TODO DataGroup    
 
-    private final class ReadLaterProviderImpl implements ReadLaterDataGroupProvider, BulletIconProvider, SourceEventListener
+    private final class ReadLaterProviderImpl implements ReadLaterDataGroupProvider, BulletIconProvider, ReadLaterEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public ReadLaterProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(ReadLaterEventListener.class, this);
         }              
         
         @Override
@@ -1317,41 +1392,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }                     
 
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.READ_LATER))
-            {
-                changeSupport.fireChange();
-            }
+            changeSupport.fireChange();
         } 
     }      
     
-    private final class WatchLaterProviderImpl implements WatchLaterDataGroupProvider, BulletIconProvider, SourceEventListener
+    private final class WatchLaterProviderImpl implements WatchLaterDataGroupProvider, BulletIconProvider, WatchLaterEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public WatchLaterProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(WatchLaterEventListener.class, this);
         }              
         
         @Override
@@ -1501,41 +1555,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         } 
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.WATCH_LATER))
-            {
-                changeSupport.fireChange();
-            }
+            changeSupport.fireChange();
         }         
     }     
     
-    private final class RecycleBinProviderImpl implements RecycleBinDataGroupProvider, SourceEventListener
+    private final class RecycleBinProviderImpl implements RecycleBinDataGroupProvider, RecycleBinEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public RecycleBinProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(RecycleBinEventListener.class, this);
         }              
         
         @Override
@@ -1657,41 +1690,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
 
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.RECYCLE_BIN))
-            {
-                changeSupport.fireChange();
-            }
-        } 
+            changeSupport.fireChange();
+        }  
     }        
     
-    private final class ChannelProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class ChannelProviderImpl implements DataGroupProvider, ChannelEventListener
     {                        
         private final ChangeSupport changeSupport; 
 
         public ChannelProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(ChannelEventListener.class, this);
         }        
         
         @Override
@@ -1775,41 +1787,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }           
 
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.CHANNELS))
-            {
-                changeSupport.fireChange();
-            }
-        }
+            changeSupport.fireChange();
+        }  
     }      
     
-    private final class NoteProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class NoteProviderImpl implements DataGroupProvider, NoteEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public NoteProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(NoteEventListener.class, this);
         }        
         
         @Override
@@ -1893,41 +1884,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.NOTES))
-            {
-                changeSupport.fireChange();
-            }
-        }        
+            changeSupport.fireChange();
+        }         
     }  
     
-    private final class BookProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class BookProviderImpl implements DataGroupProvider, BookEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public BookProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(BookEventListener.class, this);
         }              
         
         @Override
@@ -2011,41 +1981,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.BOOKS))
-            {
-                changeSupport.fireChange();
-            }
-        }         
+            changeSupport.fireChange();
+        }        
     }   
     
-    private final class ArticleProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class ArticleProviderImpl implements DataGroupProvider, ArticleEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public ArticleProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(ArticleEventListener.class, this);
         }              
         
         @Override
@@ -2129,41 +2078,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.ARTICLES))
-            {
-                changeSupport.fireChange();
-            }
-        }          
+            changeSupport.fireChange();
+        }           
     } 
     
-    private final class DocumentProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class DocumentProviderImpl implements DataGroupProvider, DocumentEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public DocumentProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(DocumentEventListener.class, this);
         }        
         
         @Override
@@ -2247,41 +2175,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.DOCUMENTS))
-            {
-                changeSupport.fireChange();
-            }
+            changeSupport.fireChange();
         }         
     }  
 
-    private final class LinkProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class LinkProviderImpl implements DataGroupProvider, LinkEventListener
     {        
         private final ChangeSupport changeSupport; 
 
         public LinkProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(LinkEventListener.class, this);
         }               
         
         @Override
@@ -2365,41 +2272,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.LINKS))
-            {
-                changeSupport.fireChange();
-            }
+            changeSupport.fireChange();
         }          
     }  
 
-    private final class PictureProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class PictureProviderImpl implements DataGroupProvider, PictureEventListener
     {        
         private final ChangeSupport changeSupport; 
                 
         public PictureProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(PictureEventListener.class, this);
         } 
         
         @Override
@@ -2483,41 +2369,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.PICTURES))
-            {
-                changeSupport.fireChange();
-            }
+            changeSupport.fireChange();
         }         
     } 
     
-    private final class VideoProviderImpl implements DataGroupProvider, SourceEventListener
+    private final class VideoProviderImpl implements DataGroupProvider, VideoEventListener
     {        
         private final ChangeSupport changeSupport; 
                 
         public VideoProviderImpl()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(VideoEventListener.class, this);
         } 
         
         @Override
@@ -2601,41 +2466,20 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.VIDEOS))
-            {
-                changeSupport.fireChange();
-            }
+            changeSupport.fireChange();
         }         
     } 
     
-    private final class TasksProvider implements DataGroupProvider, SourceEventListener
+    private final class TasksProvider implements DataGroupProvider, TaskEventListener
     {                        
         private final ChangeSupport changeSupport; 
 
         public TasksProvider()
         {
             changeSupport = new ChangeSupport(this); 
-            listeners.add(SourceEventListener.class, this);
+            listeners.add(TaskEventListener.class, this);
         }        
         
         @Override
@@ -2719,63 +2563,11 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }           
 
         @Override
-        public void sourceDeleted(SourceEvent evt) 
+        public void sourceChanged() 
         {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceModified(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
-
-        @Override
-        public void sourceAdded(SourceEvent evt) 
-        {
-            if(evt.isDataGroup(SourceFactory.DataGroup.TASKS))
-            {
-                changeSupport.fireChange();
-            }
-        }
+            changeSupport.fireChange();
+        } 
     }     
-    
-    private final class TrelloLabelProviderImpl implements TrelloLabelProvider
-    {
-        private Map<String, TrelloLabel> labels;
-        
-        private synchronized Map<String, TrelloLabel> getLabelsById()
-        {
-            if(labels == null)
-            {
-                labels = new HashMap<>();
-                TrelloLabelFactory factory = Lookup.getDefault().lookup(TrelloLabelFactory.class);
-                for(Label label : getTrelloAccount().getTrello().getBoardLabels(getTrelloBoard().getBoardID()))                
-                {
-                    labels.put(label.getId(), factory.createLabel(label));
-                }                
-            }
-            return labels;            
-        }
-        
-        @Override
-        public TrelloLabel getLabel(String labelID)
-        {
-            return getLabelsById().get(labelID);
-        }
-        
-        @Override
-        public Collection<TrelloLabel> getLabels()
-        {
-            return Collections.unmodifiableCollection(getLabelsById().values());
-        }
-    }
     
 // TODO SourceGroup          
 
@@ -2973,7 +2765,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 TrelloCard card = factory.getCard(Utils.getProperties(file)); 
                 getCardsById().put(card.getSourceID(), card);               
-                sourceAdded(new SourceEventImpl(this, card));
+                fireSourceChanged(new SourceAddedEventImpl(this, card));
             }           
             catch(IOException e)
             {
@@ -3002,7 +2794,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(card != null)
             {
                 card.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, card)); 
+                fireSourceChanged(new SourceDeletedEventImpl(this, card)); 
             }
         }
 
@@ -3098,6 +2890,14 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             TrelloCard newCard = getFactory().getCard(service.getCard(card.getId(), getTrelloAccount()));
                             Source oldSource = oldCard.clone(null);                       
 
+                            oldCard.setCheckLists(newCard.getCheckLists());
+                            if(oldCard.isModified())
+                            {
+                                oldCard.getCheckListFactory().reset();
+                            }
+                            
+                            oldCard.setCardStartDate(newCard.getCardStartDate());
+                            oldCard.setCardDueDate(newCard.getCardDueDate());
                             oldCard.setCardDueComplete(newCard.isCardDueComplete());
                             oldCard.setCardClosed(newCard.isCardClosed());
                             oldCard.setDescription(newCard.getDescription());   
@@ -3106,8 +2906,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
 
                             if(oldCard.isModified())
                             {
-                                sourceModified(new SourceEventImpl(this, oldSource));
-                                sourceModified(new SourceEventImpl(this, oldCard));
+                                fireSourceChanged(new SourceModifiedEventImpl(this, oldSource, oldCard));
                             }                                                         
                         }                           
                     }
@@ -3351,7 +3150,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 Content content = factory.getContent(Utils.getProperties(file)); 
                 getContentsById().put(content.getSourceID(), content);               
-                sourceAdded(new SourceEventImpl(this, content));
+                fireSourceChanged(new SourceAddedEventImpl(this, content));
             }           
             catch(IOException e)
             {
@@ -3380,7 +3179,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(content != null)
             {
                 content.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, content)); 
+                fireSourceChanged(new SourceDeletedEventImpl(this, content)); 
             }
         }
 
@@ -3573,7 +3372,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 DrawboardPdf pdf = factory.getDrawboardPdf(Utils.getProperties(file)); 
                 getPdfsById().put(pdf.getSourceID(), pdf);               
-                sourceAdded(new SourceEventImpl(this, pdf));
+                fireSourceChanged(new SourceAddedEventImpl(this, pdf));
             }           
             catch(IOException e)
             {
@@ -3602,7 +3401,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(pdf != null)
             {
                 pdf.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, pdf)); 
+                fireSourceChanged(new SourceDeletedEventImpl(this, pdf)); 
             }
         }
 
@@ -3778,7 +3577,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 Reference reference = factory.getReference(Utils.getProperties(file)); 
                 getReferencesById().put(reference.getSourceID(), reference);               
-                sourceAdded(new SourceEventImpl(this, reference));             
+                fireSourceChanged(new SourceAddedEventImpl(this, reference));             
             }           
             catch(IOException e)
             {
@@ -3807,7 +3606,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(reference != null)
             {
                 reference.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, reference));                          
+                fireSourceChanged(new SourceDeletedEventImpl(this, reference));                          
             }
         }
 
@@ -3981,7 +3780,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 WebPage page = factory.getWebPage(Utils.getProperties(file)); 
                 getPages().addPage(page);                             
-                sourceAdded(new SourceEventImpl(this, page));              
+                fireSourceChanged(new SourceAddedEventImpl(this, page));              
             }           
             catch(IOException e)
             {
@@ -4009,7 +3808,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(page != null)
             {
                 page.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, page)); 
+                fireSourceChanged(new SourceDeletedEventImpl(this, page)); 
             }
         }
 
@@ -4377,8 +4176,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                         
                         if(oldRaindrop.isModified())
                         {
-                            sourceModified(new SourceEventImpl(this, oldSource));
-                            sourceModified(new SourceEventImpl(this, oldRaindrop));
+                            fireSourceChanged(new SourceModifiedEventImpl(this, oldSource, oldRaindrop));
                         }
                     }
                     else
@@ -4428,8 +4226,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                             provider.setRecycleBin(true);   
                             if(raindrop.isModified())
                             {
-                                sourceModified(new SourceEventImpl(this, oldRaindrop));
-                                sourceModified(new SourceEventImpl(this, raindrop));                                
+                                fireSourceChanged(new SourceModifiedEventImpl(this, oldRaindrop, raindrop));                               
                             }
                         }
                         else
@@ -4614,7 +4411,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 Raindrop raindrop = getFactory().getRaindrop(Utils.getProperties(file)); 
                 getRaindropsById().put(raindrop.getSourceID(), raindrop);                  
-                sourceAdded(new SourceEventImpl(this, raindrop));                             
+                fireSourceChanged(new SourceAddedEventImpl(this, raindrop));                             
             }           
             catch(IOException e)
             {
@@ -4643,7 +4440,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(raindrop != null)
             {              
                 raindrop.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, raindrop));
+                fireSourceChanged(new SourceDeletedEventImpl(this, raindrop));
             }
         }
 
@@ -4810,7 +4607,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 YouTubeVideo video = factory.getVideo(Utils.getProperties(file)); 
                 getVideosById().put(video.getSourceID(), video); 
-                sourceAdded(new SourceEventImpl(this, video));            
+                fireSourceChanged(new SourceAddedEventImpl(this, video));            
             }           
             catch(IOException e)
             {
@@ -4839,7 +4636,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(video != null)
             {
                 video.notifyDeleted();   
-                sourceDeleted(new SourceEventImpl(this, video));
+                fireSourceChanged(new SourceDeletedEventImpl(this, video));
             }
         }
 
@@ -5157,6 +4954,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         @Override
         public void fileFolderCreated(FileEvent evt) 
         {
+            /*
             FileObject folder = evt.getFile();
             if(!getChannelsById().containsKey(folder.getName()))
             {
@@ -5177,7 +4975,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 {
                     LOG.warning(e.getMessage());
                 }                 
-            }  
+            } 
+            */
         }
 
         @Override
@@ -5190,7 +4989,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 if(channel != null)
                 {
                     getChannelsById().put(channel.getChannelID(), channel); 
-                    sourceAdded(new SourceEventImpl(this, channel));                      
+                    fireSourceChanged(new SourceAddedEventImpl(this, channel));                      
                 }          
             }           
             catch(IOException e)
@@ -5212,7 +5011,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(channel != null)
             {
                 channel.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, channel));  
+                fireSourceChanged(new SourceDeletedEventImpl(this, channel));  
             }
         }
 
@@ -5499,7 +5298,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             {
                 RssChannel channel = factory.getChannel(Utils.getProperties(file)); 
                 getChannels().addChannel(channel);             
-                sourceAdded(new SourceEventImpl(this, channel));                
+                fireSourceChanged(new SourceAddedEventImpl(this, channel));                
             }           
             catch(IOException e)
             {
@@ -5527,7 +5326,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             if(channel != null)
             {
                 channel.notifyDeleted();
-                sourceDeleted(new SourceEventImpl(this, channel));
+                fireSourceChanged(new SourceDeletedEventImpl(this, channel));
             }
         }
 

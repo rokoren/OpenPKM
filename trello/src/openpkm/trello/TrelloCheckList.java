@@ -4,24 +4,32 @@
  */
 package openpkm.trello;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Collection;
-import openpkm.base.NodePositionProvider;
-import openpkm.base.PropertiesProvider;
-import openpkm.base.StateSupport;
-import org.openide.util.ChangeSupport;
+import kong.unirest.json.JSONObject;
 
 /**
  *
  * @author Rok Koren
  */
-public interface TrelloCheckList extends StateSupport, PropertiesProvider, NodePositionProvider
+public interface TrelloCheckList
 {
-    String getBoardID();
-    String getCardID();
     String getCheckListID();
-    String getCheckListName();
-    void setCheckListName(String name);
-    Integer getCheckListPosition(); 
+    String getName();
+    void setName(String name);
+    int getPosition(); 
+    void setPosition(int position);
+    LocalDate getStartDate();
+    void setStartDate(LocalDate date);
+    LocalTime getStartTime();
+    void setStartTime(LocalTime time);
+    LocalDate getEndDate();
+    void setEndDate(LocalDate date);    
+    LocalTime getEndTime();
+    void setEndTime(LocalTime time);       
     Collection<TrelloCheckListItem> getItems();
-    ChangeSupport getChangeSupport();
+    void addItem(JSONObject json);
+    void removeItem(String itemID);
+    JSONObject getJson();
 }

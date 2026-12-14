@@ -22,6 +22,7 @@ public interface TrelloCardFactory extends SourceFactory<TrelloCard>
     
     String PROP_APP_ID                  = "app.id";        
     String PROP_TIME_CREATED            = "time.created";   
+    String PROP_ACCOUNT_USERNAME        = "account.username";    
     String PROP_BOARD_ID                = "board.id";
     String PROP_LIST_ID                 = "list.id";
     String PROP_CARD_ID                 = "card.id";
@@ -41,7 +42,7 @@ public interface TrelloCardFactory extends SourceFactory<TrelloCard>
     String PROP_CARD_URL                = "card.url";
     String PROP_CARD_SHORT_URL          = "card.url.short";
     String PROP_CARD_ATTACHMENTS        = "card.attachments";
-    String PROP_CARD_CHECK_LISTS        = "card.check.lists";
+    String PROP_CARD_CHECK_LISTS        = "card.check.lists";    
 
     TrelloCard getCard(Properties props);  
     TrelloCardLink getCardLink(Properties props);

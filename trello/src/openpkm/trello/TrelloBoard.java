@@ -11,7 +11,7 @@ import java.util.Comparator;
  *
  * @author Rok Koren
  */
-public interface TrelloBoard 
+public interface TrelloBoard extends TrelloLabelProvider 
 {
     String getAccountUsername();    
     String getWorkspaceID();     

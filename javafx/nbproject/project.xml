@@ -30,7 +30,16 @@
                 <package>com.calendarfx.view.page</package>
                 <package>com.calendarfx.view.popover</package>
                 <package>com.calendarfx.view.print</package>
-                <package>com.gluonhq.richtextarea.samples.popup</package>
+                <package>com.dlsc.gemsfx</package>
+                <package>com.dlsc.gemsfx.binding</package>
+                <package>com.dlsc.gemsfx.daterange</package>
+                <package>com.dlsc.gemsfx.gridtable</package>
+                <package>com.dlsc.gemsfx.infocenter</package>
+                <package>com.dlsc.gemsfx.paging</package>
+                <package>com.dlsc.gemsfx.skins</package>
+                <package>com.dlsc.gemsfx.treeview</package>
+                <package>com.dlsc.gemsfx.treeview.link</package>
+                <package>com.dlsc.gemsfx.util</package>
                 <package>com.sun.glass.events</package>
                 <package>com.sun.glass.ui</package>
                 <package>com.sun.glass.ui.delegate</package>
@@ -295,6 +304,14 @@
             <class-path-extension>
                 <runtime-relative-path>ext/javafx.web.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/javafx.web.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/ikonli-fontawesome-pack-12.4.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/ikonli-fontawesome-pack-12.4.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/gemsfx-4.2.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/gemsfx-4.2.1.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
                 <runtime-relative-path>ext/javafx.graphics.jar</runtime-relative-path>

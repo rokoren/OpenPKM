@@ -6,11 +6,10 @@ package openpkm.base;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public interface SourceEvent 
 {
     SourceProvider getProvider();
-    Source getSource();
     boolean isDataGroup(SourceFactory.DataGroup group);
 }

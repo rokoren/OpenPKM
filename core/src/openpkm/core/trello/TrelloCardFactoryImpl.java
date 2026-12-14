@@ -4,6 +4,7 @@
  */
 package openpkm.core.trello;
 
+import com.calendarfx.model.Calendar;
 import com.dlsc.pdfviewfx.PDFView;
 import com.julienvey.trello.domain.Card;
 import java.awt.BorderLayout;
@@ -60,12 +61,20 @@ import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
 import openpkm.base.RunnableFX;
 import openpkm.base.Source;
+import openpkm.javafx.CalendarEntriesProvider;
+import openpkm.javafx.CalendarFullDayEntryProvider;
+import openpkm.javafx.CalendarProvider;
 import openpkm.jcef.CefAppProvider;
 import openpkm.jcef.CefClientProvider;
+import openpkm.trello.TrelloAccount;
+import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloAttachment;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
+import openpkm.trello.TrelloCheckListFactory;
+import openpkm.trello.TrelloLabel;
+import openpkm.trello.TrelloLabelProvider;
 import openpkm.utils.DisplayNameProviderImpl;
 import openpkm.utils.ShortDescriptionProviderImpl;
 import openpkm.youtube.YouTubeUtils;
@@ -94,8 +103,8 @@ import org.openide.windows.TopComponent;
 @ServiceProvider(service=TrelloCardFactory.class)
 public class TrelloCardFactoryImpl implements TrelloCardFactory
 { 
-    private static final Logger LOG = Logger.getLogger(TrelloCardFactory.class.getName());     
-    
+    private static final Logger LOG = Logger.getLogger(TrelloCardFactory.class.getName());   
+            
     @Override
     public TrelloCard getCard(Properties props)
     {
@@ -144,18 +153,29 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         return DataGroup.TASKS;
     }
     
-    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, RecycleBinProvider, PropertyChangeListener, MultiViewDescription
+    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CalendarProvider, CalendarFullDayEntryProvider, RecycleBinProvider, PropertyChangeListener, MultiViewDescription
     {
         private final Properties props;       
         
         private Lookup lkp;  
         private State state; 
+        private TrelloCheckListFactory factory;
 
         public TrelloCardImpl(Properties props) 
         {
             super(props);
             this.props = props;
             addPropertyChangeListener(this);
+        }
+        
+        @Override
+        public TrelloCheckListFactory getCheckListFactory()
+        {
+            if(factory == null)
+            {
+                factory = new TrelloCheckListFactoryImpl(this);
+            }
+            return factory;
         }
         
         @Override
@@ -197,6 +217,12 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             }
             return null;
         }         
+
+        @Override
+        public String getAccountUsername() 
+        {
+            return props.getProperty(PROP_ACCOUNT_USERNAME);
+        }  
         
         @Override
         public String getBoardID() 
@@ -515,6 +541,27 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         }
         
         @Override
+        public String getCheckLists()
+        {
+            return props.getProperty(PROP_CARD_CHECK_LISTS);
+        }   
+        
+        @Override
+        public void setCheckLists(String checkLists)
+        {
+            if(checkLists == null)
+            {
+                Object oldValue = props.remove(PROP_CARD_CHECK_LISTS);
+                firePropertyChange(PROP_CARD_CHECK_LISTS, oldValue, checkLists);
+            }
+            else
+            {
+                Object oldValue = props.setProperty(PROP_CARD_CHECK_LISTS, checkLists);
+                firePropertyChange(PROP_CARD_CHECK_LISTS, oldValue, checkLists);            
+            }            
+        }        
+        
+        @Override
         public Lookup getLookup() 
         {
             if (lkp == null) 
@@ -585,24 +632,56 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         }
 
         @Override
-        public LocalDate getCardStartDate() {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        public LocalDateTime getCardStartDate() 
+        {
+            String string = props.getProperty(PROP_CARD_START_DATE);
+            if(string != null)
+            {                           
+                return LocalDateTime.parse(string, DateTimeFormatter.ISO_DATE_TIME);
+            }
+            return null;
         }
 
         @Override
-        public void setCardStartDate(LocalDate date) {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        public void setCardStartDate(LocalDateTime time) 
+        {
+            LocalDateTime oldValue = getCardStartDate();
+            if(time == null)
+            {
+                props.remove(PROP_CARD_START_DATE);
+            }
+            else
+            {
+                props.setProperty(PROP_CARD_START_DATE, time.format(DateTimeFormatter.ISO_DATE_TIME));
+            }
+            firePropertyChange(PROP_CARD_START_DATE, oldValue, time);
+        }       
+
+        @Override
+        public LocalDateTime getCardDueDate() 
+        {
+            String string = props.getProperty(PROP_CARD_DUE_DATE);
+            if(string != null)
+            {
+                return LocalDateTime.parse(string, DateTimeFormatter.ISO_DATE_TIME);
+            }
+            return null;
         }
 
         @Override
-        public LocalDate getCardDueDate() {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        }
-
-        @Override
-        public void setCardDueDate(LocalDate date) {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-        }
+        public void setCardDueDate(LocalDateTime date) 
+        {
+            LocalDateTime oldValue = getCardDueDate();
+            if(date == null)
+            {
+                props.remove(PROP_CARD_DUE_DATE);
+            }
+            else
+            {
+                props.setProperty(PROP_CARD_DUE_DATE, date.format(DateTimeFormatter.ISO_DATE_TIME));
+            }
+            firePropertyChange(PROP_CARD_DUE_DATE, oldValue, date);
+        }               
         
         @Override
         public String getCardUrl() 
@@ -652,6 +731,110 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             return TopComponent.PERSISTENCE_NEVER;
         }   
+
+        @Override
+        public Calendar.Style getStyle() 
+        {
+            List<String> labelsID = getCardLabelsID();
+            if(!labelsID.isEmpty())
+            {
+                String username = props.getProperty(PROP_ACCOUNT_USERNAME);
+                if (username != null)
+                {
+                    TrelloAccountsProvider accountProvider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
+                    if(accountProvider != null)
+                    {
+                        TrelloAccount account = accountProvider.getAccount(username);  
+                        if(account != null)
+                        {
+                            TrelloLabelProvider labelProvider = account.getBoard(getBoardID());
+                            if(labelProvider != null)
+                            {
+                                TrelloLabel label = labelProvider.getLabel(labelsID.getFirst());
+                                if(label != null)
+                                {
+                                    if(label.getLabelName().equalsIgnoreCase("Style 1"))
+                                    {
+                                        return Calendar.Style.STYLE1;
+                                    }
+                                    else if(label.getLabelName().equalsIgnoreCase("Style 2"))
+                                    {
+                                        return Calendar.Style.STYLE2;
+                                    }
+                                    else if(label.getLabelName().equalsIgnoreCase("Style 2"))
+                                    {
+                                        return Calendar.Style.STYLE3;
+                                    }   
+                                    else if(label.getLabelName().equalsIgnoreCase("Style 4"))
+                                    {
+                                        return Calendar.Style.STYLE4;
+                                    }
+                                    else if(label.getLabelName().equalsIgnoreCase("Style 5"))
+                                    {
+                                        return Calendar.Style.STYLE3;
+                                    }  
+                                    else if(label.getLabelName().equalsIgnoreCase("Style 6"))
+                                    {
+                                        return Calendar.Style.STYLE6;
+                                    }
+                                    else if(label.getLabelName().equalsIgnoreCase("Style 6"))
+                                    {
+                                        return Calendar.Style.STYLE6;
+                                    }                                     
+                                }
+                            }
+                        }
+                    }         
+                }                 
+            }                         
+            return Calendar.Style.STYLE1;
+        }
+
+        @Override
+        public LocalDate getStartDate() 
+        {
+            LocalDateTime start = getCardStartDate();
+            if(start != null)
+            {
+                return start.toLocalDate();    
+            }
+            return null;
+        }
+        
+        @Override
+        public void setStartDate(LocalDate date)
+        {
+            setCardStartDate(date.atStartOfDay());
+        }
+
+        @Override
+        public LocalDate getEndDate() 
+        {
+            LocalDateTime end = getCardDueDate();
+            if(end != null)
+            {
+                return end.toLocalDate();    
+            }                        
+            return null;
+        }
+        
+        @Override
+        public void setEndDate(LocalDate date)
+        {
+            setCardDueDate(date.atStartOfDay());
+        }        
+
+        @Override
+        public boolean isHidden() 
+        {
+            return isCardClosed();
+        }
+        
+        @Override
+        public CalendarEntriesProvider getCalendarEntryProvider()
+        {
+            return (CalendarEntriesProvider)getCheckListFactory();
+        }
         
         private final class IconProviderImpl implements IconProvider, ChangeSupportProvider, PropertyChangeListener
         { 
@@ -865,7 +1048,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             return getName();
         }                            
-    }   
+    } 
     
     private static final class AttachmentsMultiViewDescription implements MultiViewDescription
     {

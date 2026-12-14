@@ -6,23 +6,22 @@ package openpkm.trello;
 
 import java.util.Arrays;
 import java.util.Optional;
-import openpkm.base.ActionsProvider;
-import openpkm.base.NodePositionProvider;
-import openpkm.base.PreferredActionProvider;
-import openpkm.base.PropertiesProvider;
+import kong.unirest.json.JSONObject;
 
 /**
  *
  * @author Rok Koren
  */
-public interface TrelloCheckListItem extends PropertiesProvider, NodePositionProvider, ActionsProvider, PreferredActionProvider
+public interface TrelloCheckListItem
 {
+    JSONObject getJson();
     String getCheckListItemID();
-    String getCheckListItemName();
-    void setCheckListItemName(String name);
-    Integer getCheckListItemPosition(); 
-    State getCheckListItemState();
-    void setCheckListItemState(State state);   
+    String getName();
+    void setName(String name);
+    int getPosition(); 
+    void setPosition(int position);
+    State getState();
+    void setState(State state);   
     
     public enum State 
     {

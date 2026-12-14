@@ -4,7 +4,7 @@
  */
 package openpkm.trello;
 
-import java.time.LocalDate;
+import java.beans.PropertyChangeListener;
 import java.time.LocalDateTime;
 import java.util.List;
 import openpkm.base.DescriptionProviderExt;
@@ -19,6 +19,7 @@ import openpkm.base.TitleProviderExt;
  */
 public interface TrelloCard extends Source, PropertiesProvider, StateSupport, TitleProviderExt, DescriptionProviderExt
 {    
+    String getAccountUsername();    
     String getBoardID();
     String getListID();
     String getCardID();
@@ -33,10 +34,10 @@ public interface TrelloCard extends Source, PropertiesProvider, StateSupport, Ti
     Boolean isCardPinned();    
     Boolean isCardDueComplete(); 
     void setCardDueComplete(Boolean complete);     
-    LocalDate getCardStartDate();
-    void setCardStartDate(LocalDate date);        
-    LocalDate getCardDueDate();
-    void setCardDueDate(LocalDate date);
+    LocalDateTime getCardStartDate();
+    void setCardStartDate(LocalDateTime time);        
+    LocalDateTime getCardDueDate();
+    void setCardDueDate(LocalDateTime date);
     Boolean isCardTemplate(); 
     LocalDateTime getDateLastActivity();
     String getCardRole();
@@ -46,6 +47,11 @@ public interface TrelloCard extends Source, PropertiesProvider, StateSupport, Ti
     String getCardShortUrl();
     String getAttachments();
     void setAttachments(String attachments);
+    String getCheckLists();
+    void setCheckLists(String checkLists);  
+    TrelloCheckListFactory getCheckListFactory();
+    void addPropertyChangeListener(PropertyChangeListener listener);
+    void removePropertyChangeListener(PropertyChangeListener listener);
     
     /*
     String getCardDescription();    

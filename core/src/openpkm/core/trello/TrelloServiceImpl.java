@@ -9,6 +9,7 @@ import com.julienvey.trello.domain.Action;
 import com.julienvey.trello.domain.Argument;
 import com.julienvey.trello.domain.Board;
 import com.julienvey.trello.domain.Card;
+import com.julienvey.trello.domain.Label;
 import com.julienvey.trello.domain.Member;
 import com.julienvey.trello.domain.TList;
 import java.awt.Color;
@@ -17,7 +18,11 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.StringJoiner;
 import java.util.logging.Logger;
@@ -48,8 +53,10 @@ import openpkm.trello.TrelloAttachmentFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCheckListFactory;
 import openpkm.trello.TrelloInbox;
+import openpkm.trello.TrelloLabelFactory;
 import openpkm.trello.TrelloMemberFactory;
 import openpkm.trello.TrelloListFactory;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -185,12 +192,12 @@ public class TrelloServiceImpl implements TrelloService
     }  
 
     @Override
-    public int setCheckListItemState(TrelloCheckList checkList, TrelloCheckListItem item, TrelloAccount account)
+    public int setCheckListItemState(TrelloCard card, TrelloCheckListItem item, TrelloAccount account)
     {
-        HttpResponse<String> response = Unirest.put("https://api.trello.com/1/cards/" + checkList.getCardID() + "/checkItem/" + item.getCheckListItemID())
+        HttpResponse<String> response = Unirest.put("https://api.trello.com/1/cards/" + card.getCardID() + "/checkItem/" + item.getCheckListItemID())
           .queryString("key", account.getApiKey())
           .queryString("token", account.getAccessToken())
-          .queryString("state", item.getCheckListItemState().toString())                
+          .queryString("state", item.getState().toString())                
           .asString();   
         
         return response.getStatus(); 
@@ -339,38 +346,9 @@ public class TrelloServiceImpl implements TrelloService
         }                     
         return list;        
     }       
-
-    @Override
-    public List<TrelloCheckList> getCheckLists(TrelloCard card, TrelloCheckListFactory factory, TrelloAccount account)
-    {
-        HttpResponse<JsonNode> response = Unirest.get("https://api.trello.com/1/cards/" + card.getCardID() + "/checklists")
-          .header("Accept", "application/json")
-          .queryString("key", account.getApiKey())
-          .queryString("token", account.getAccessToken())
-          .asJson();  
-        
-        List<TrelloCheckList> list = new ArrayList(); 
-        if(response.isSuccess())
-        {
-            JSONArray jsons = response.getBody().getArray();
-            for(int i=0; i<jsons.length(); i++)
-            {
-                JSONObject json = jsons.getJSONObject(i);
-                Properties props = new Properties();
-                props.setProperty(TrelloCheckListFactory.PROP_BOARD_ID, json.getString("idBoard"));
-                props.setProperty(TrelloCheckListFactory.PROP_CARD_ID, json.getString("idCard"));            
-                props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_ID, json.getString("id"));
-                props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_NAME, json.getString("name"));
-                props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_POSITION, json.getInt("pos") + "");
-                props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_ITEMS, json.getJSONArray("checkItems").toString());            
-                list.add(factory.getCheckList(props));
-            }            
-        }
-        return list;        
-    } 
     
     @Override
-    public TrelloCheckList createCheckList(String cardID, String name, TrelloCheckListFactory factory, TrelloAccount account)
+    public HttpResponse<JsonNode> createCheckList(String cardID, String name, TrelloCheckListFactory factory, TrelloAccount account)
     {
         HttpResponse<JsonNode> response = Unirest.post("https://api.trello.com/1/cards/" + cardID + "/checklists")
           .header("Accept", "application/json")
@@ -379,17 +357,18 @@ public class TrelloServiceImpl implements TrelloService
           .queryString("key", account.getApiKey())
           .queryString("token", account.getAccessToken())
           .asJson();  
-        
+        /*
         JSONArray json1 = response.getBody().getArray();
         JSONObject json = json1.getJSONObject(0);
 
         Properties props = new Properties();
-        props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_ID, json.getString("id"));
+        props.setProperty(TrelloCheckListFactory.PROP_CHECK_LIST_ID, json.getString("id"));
         props.setProperty(TrelloCheckListFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCheckListFactory.PROP_CARD_ID, json.getString("idCard"));            
         props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_NAME, json.getString("name"));
         props.setProperty(TrelloCheckListFactory.PROP_CHECKLIST_POSITION, json.getInt("pos") + "");
-        return factory.getCheckList(props);
+        */
+        return response;
     }
     
     @Override
@@ -437,7 +416,9 @@ public class TrelloServiceImpl implements TrelloService
           .queryString("token", account.getAccessToken())
           .asJson();  
         
-        JSONObject json = response1.getBody().getObject();        
+        JSONObject json = response1.getBody().getObject();  
+        
+        LOG.info("Card (" + json.getString("name") + ") " + json.toString());
         
         JSONArray idLabels = json.getJSONArray("idLabels");
         StringJoiner joiner = new StringJoiner(",");
@@ -451,7 +432,13 @@ public class TrelloServiceImpl implements TrelloService
           .header("Accept", "application/json")
           .queryString("key", account.getApiKey())
           .queryString("token", account.getAccessToken())
-          .asJson();         
+          .asJson();  
+        
+        HttpResponse<JsonNode> response3 = Unirest.get("https://api.trello.com/1/cards/" + cardID + "/checklists")
+          .header("Accept", "application/json")
+          .queryString("key", account.getApiKey())
+          .queryString("token", account.getAccessToken())
+          .asJson();                
          
         LocalDateTime now = LocalDateTime.now();
         
@@ -475,16 +462,26 @@ public class TrelloServiceImpl implements TrelloService
             props.setProperty(TrelloCardFactory.PROP_CARD_ROLE, json.getString("cardRole"));            
         }
         props.setProperty(TrelloCardFactory.PROP_CARD_URL, json.getString("url"));
-        props.setProperty(TrelloCardFactory.PROP_CARD_SHORT_URL, json.getString("shortUrl"));          
+        props.setProperty(TrelloCardFactory.PROP_CARD_SHORT_URL, json.getString("shortUrl"));   
+        
+        if(!json.isNull("due"))
+        {
+            props.setProperty(TrelloCardFactory.PROP_CARD_DUE_DATE, json.getString("due"));            
+        }   
+        
+        if(!json.isNull("start"))
+        {
+            props.setProperty(TrelloCardFactory.PROP_CARD_START_DATE, json.getString("start"));            
+        }            
         
         if(response2.isSuccess())
         {
-            JSONArray jsons2 = response2.getBody().getArray();   
-            if(!jsons2.isEmpty())
+            JSONArray jsons = response2.getBody().getArray();   
+            if(!jsons.isEmpty())
             {
-                for(int i=0; i<jsons2.length(); i++)
+                for(int i=0; i<jsons.length(); i++)
                 {
-                    JSONObject json2 = jsons2.getJSONObject(i);
+                    JSONObject json2 = jsons.getJSONObject(i);
                     if(!json2.has("link"))
                     {
                         String attachmentID = json2.getString("id");
@@ -498,9 +495,15 @@ public class TrelloServiceImpl implements TrelloService
                         json2.put("authorization", authorization);
                     }                    
                 }  
-                props.setProperty(TrelloCardFactory.PROP_CARD_ATTACHMENTS, jsons2.toString());
+                props.setProperty(TrelloCardFactory.PROP_CARD_ATTACHMENTS, jsons.toString());
             }
-        }         
+        } 
+
+        if(response3.isSuccess())
+        {
+            JSONArray jsons = response3.getBody().getArray();
+            props.setProperty(TrelloCardFactory.PROP_CARD_CHECK_LISTS, jsons.toString());
+        }
         
         /*
         card.setSubscribed(json.getBoolean("subscribed"));
@@ -622,7 +625,9 @@ public class TrelloServiceImpl implements TrelloService
     private static final class TrelloBoardImpl implements TrelloBoard
     {
         private final TrelloAccount account;
-        private final Board board;        
+        private final Board board;   
+        
+        private Map<String, TrelloLabel> labels;             
 
         public TrelloBoardImpl(TrelloAccount account, Board board) 
         {
@@ -689,12 +694,38 @@ public class TrelloServiceImpl implements TrelloService
         {
             throw new UnsupportedOperationException("Color not found");
         }
+        
+        private synchronized Map<String, TrelloLabel> getLabelsById()
+        {
+            if(labels == null)
+            {
+                labels = new HashMap<>();
+                TrelloLabelFactory factory = Lookup.getDefault().lookup(TrelloLabelFactory.class);
+                for(Label label : account.getTrello().getBoardLabels(board.getId()))                
+                {
+                    labels.put(label.getId(), factory.createLabel(label));
+                }                
+            }
+            return labels;            
+        }
+        
+        @Override
+        public TrelloLabel getLabel(String labelID)
+        {
+            return getLabelsById().get(labelID);
+        }
+        
+        @Override
+        public Collection<TrelloLabel> getLabels()
+        {
+            return Collections.unmodifiableCollection(getLabelsById().values());
+        }           
 
         @Override
         public String toString()
         {
             return getBoardName();
-        }         
+        }                  
     } 
 
     private static final class TrelloInboxImpl implements TrelloInbox

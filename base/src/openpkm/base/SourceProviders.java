@@ -20,7 +20,7 @@ public interface SourceProviders
     SourceProvider getSourceProvider(String name);
     FileObject getDataDirectory() throws IOException;
     FileObject getFileWithAttrs(FileObject file, boolean refresh) throws IOException, PropertyVetoException;
-    void sourceDeleted(SourceEvent evt);
-    void sourceModified(SourceEvent evt);
-    void sourceAdded(SourceEvent evt);
+    void fireSourceChanged(SourceEvent evt);
+    void addSourceListener(SourceEventsListener listener);
+    void removeSourceListener(SourceEventsListener listener);
 }

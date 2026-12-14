@@ -4,8 +4,8 @@
  */
 package openpkm.trello;
 
-import com.julienvey.trello.domain.CheckList;
-import java.util.Properties;
+import java.util.Collection;
+import kong.unirest.json.JSONObject;
 
 /**
  *
@@ -13,13 +13,23 @@ import java.util.Properties;
  */
 public interface TrelloCheckListFactory 
 {
-    String PROP_BOARD_ID           = "board.id";
-    String PROP_CARD_ID            = "card.id";    
-    String PROP_CHECKLIST_ID       = "checklist.id";
-    String PROP_CHECKLIST_NAME     = "checklist.name";        
-    String PROP_CHECKLIST_POSITION = "checklist.position";   
-    String PROP_CHECKLIST_ITEMS    = "checklist.items";  
+    String PROP_CHECK_LIST_ID         = "id"; 
+    String PROP_CHECK_LIST_NAME       = "name";    
+    String PROP_CHECK_LIST_POSITION   = "pos";  
+    String PROP_CHECK_LIST_START_DATE = "startDate";     
+    String PROP_CHECK_LIST_START_TIME = "startTime"; 
+    String PROP_CHECK_LIST_END_DATE   = "endDate";
+    String PROP_CHECK_LIST_END_TIME   = "endTime";     
+    String PROP_CHECK_LIST_ITEMS      = "checkItems";      
     
-    TrelloCheckList getCheckList(Properties props);
-    TrelloCheckList createCheckList(CheckList checkList);      
+    String PROP_CHECK_LIST_ITEM_ID       = "id";
+    String PROP_CHECK_LIST_ITEM_NAME     = "name";        
+    String PROP_CHECK_LIST_ITEM_POSITION = "pos"; 
+    String PROP_CHECK_LIST_ITEM_STATE    = "state";     
+       
+    void reset();     
+    Collection<TrelloCheckList> getCheckLists();    
+    TrelloCheckList getCheckList(String checkListID);    
+    void addCheckList(JSONObject json);    
+    void removeCheckList(String checkListID);  
 }

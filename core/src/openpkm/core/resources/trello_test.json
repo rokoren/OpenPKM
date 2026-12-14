@@ -1,0 +1,73 @@
+{
+    "id": "6b1b7674876eeab748fcf605",
+    "agent": null,
+    "badges": {
+        "attachments": 0,
+        "fogbugz": "",
+        "checkItems": 0,
+        "checkItemsChecked": 0,
+        "checkItemsEarliestDue": null,
+        "comments": 0,
+        "description": true,
+        "due": "2026-12-17T14:00:00.000Z",
+        "dueComplete": false,
+        "lastUpdatedByAi": false,
+        "start": "2026-12-14T07:00:37.797Z",
+        "externalSource": null,
+        "attachmentsByType": {
+            "trello": {
+                "board": 0,
+                "card": 0
+            }
+        },
+        "location": false,
+        "votes": 0,
+        "maliciousAttachments": 0,
+        "viewingMemberVoted": false,
+        "subscribed": false
+    },
+    "checkItemStates": [],
+    "closed": false,
+    "dueComplete": false,
+    "dateLastActivity": "2026-12-14T14:15:07.454Z",
+    "desc": "To je Card Test 1.",
+    "descData": {
+        "emoji": {}
+    },
+    "due": "2026-12-17T14:00:00.000Z",
+    "dueReminder": 1440,
+    "email": null,
+    "idBoard": "6915b7c8c1fd831ff809c79a",
+    "idChecklists": [],
+    "idList": "6a987035fd56196f4d0053cf",
+    "idMembers": [],
+    "idMembersVoted": [],
+    "idShort": 175,
+    "idAttachmentCover": null,
+    "labels": [],
+    "idLabels": [],
+    "lastSummaryChangeEventAt": null,
+    "manifest": null,
+    "manualCoverAttachment": false,
+    "name": "Test 1",
+    "nodeId": "ari:cloud:trello::card/workspace/6915b56ef2abc31d700f29bd/6b1b7674876eeab748fcf605",
+    "pinned": false,
+    "pos": 140737488502784,
+    "shortLink": "dR3vWo6p",
+    "shortUrl": "https://trello.com/c/dR3vWo6p",
+    "start": "2026-12-14T07:00:37.797Z",
+    "subscribed": false,
+    "url": "https://trello.com/c/dR3vWo6p/175-test-1",
+    "cover": {
+        "idAttachment": null,
+        "color": null,
+        "idUploadedBackground": null,
+        "size": "normal",
+        "brightness": "dark",
+        "yPosition": 0.5,
+        "idPlugin": null
+    },
+    "isTemplate": false,
+    "cardRole": null,
+    "mirrorSourceId": null
+}

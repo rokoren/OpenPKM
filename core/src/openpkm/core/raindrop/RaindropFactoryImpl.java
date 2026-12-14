@@ -131,7 +131,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         }         
         else if(getDataGroup(raindrop) == DataGroup.VIDEOS)
         {
-            return "Video-Category-Name";
+            return CATEGORY_VIDEO;
         }        
         return null;
     }      
