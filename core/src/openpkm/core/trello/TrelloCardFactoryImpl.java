@@ -23,6 +23,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -62,7 +63,7 @@ import openpkm.base.RecycleBinProvider;
 import openpkm.base.RunnableFX;
 import openpkm.base.Source;
 import openpkm.javafx.CalendarEntriesProvider;
-import openpkm.javafx.CalendarFullDayEntryProvider;
+import openpkm.javafx.CalendarEntryProvider;
 import openpkm.javafx.CalendarProvider;
 import openpkm.jcef.CefAppProvider;
 import openpkm.jcef.CefClientProvider;
@@ -153,7 +154,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         return DataGroup.TASKS;
     }
     
-    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CalendarProvider, CalendarFullDayEntryProvider, RecycleBinProvider, PropertyChangeListener, MultiViewDescription
+    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CalendarProvider, CalendarEntryProvider, RecycleBinProvider, PropertyChangeListener, MultiViewDescription
     {
         private final Properties props;       
         
@@ -733,6 +734,16 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         }   
 
         @Override
+        public boolean isCalendar()
+        {
+            if(getCardDueDate() != null)
+            {
+                return true;
+            }
+            return false;
+        }
+        
+        @Override
         public Calendar.Style getStyle() 
         {
             List<String> labelsID = getCardLabelsID();
@@ -798,7 +809,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             {
                 return start.toLocalDate();    
             }
-            return null;
+            return LocalDate.now();
         }
         
         @Override
@@ -806,6 +817,22 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             setCardStartDate(date.atStartOfDay());
         }
+        
+        @Override
+        public LocalTime getStartTime() 
+        {
+            LocalDateTime start = getCardStartDate();
+            if(start != null)
+            {
+                return start.toLocalTime();    
+            }
+            return null;
+        }
+
+        @Override
+        public void setStartTime(LocalTime time) 
+        {
+        }        
 
         @Override
         public LocalDate getEndDate() 
@@ -821,14 +848,41 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         @Override
         public void setEndDate(LocalDate date)
         {
-            setCardDueDate(date.atStartOfDay());
-        }        
+        } 
+        
+        @Override
+        public LocalTime getEndTime() 
+        {
+            LocalDateTime end = getCardDueDate();
+            if(end != null)
+            {
+                return end.toLocalTime();    
+            }
+            return null;
+        }
+
+        @Override
+        public void setEndTime(LocalTime time) 
+        {
+        }          
 
         @Override
         public boolean isHidden() 
         {
             return isCardClosed();
         }
+        
+        @Override
+        public String getEntryID() 
+        {
+            return getCardID();
+        }
+
+        @Override
+        public boolean isFullDay() 
+        {
+            return true;
+        }        
         
         @Override
         public CalendarEntriesProvider getCalendarEntryProvider()

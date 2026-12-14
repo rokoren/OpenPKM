@@ -24,5 +24,5 @@ public interface CalendarEntryProvider
     LocalTime getEndTime();
     void setEndTime(LocalTime time);          
     boolean isFullDay();
-    boolean isHidden();    
+    boolean isHidden(); 
 }

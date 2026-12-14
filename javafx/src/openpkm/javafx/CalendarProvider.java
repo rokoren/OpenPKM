@@ -14,5 +14,6 @@ public interface CalendarProvider
 {
     String getTitle();
     Style getStyle();
+    boolean isCalendar();
     CalendarEntriesProvider getCalendarEntryProvider();
 }
