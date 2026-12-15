@@ -31,5 +31,4 @@ public interface TrelloCheckList
     Collection<TrelloCheckListItem> getItems();
     void addItem(JSONObject json);
     void removeItem(String itemID);
-    JSONObject getJson();
 }

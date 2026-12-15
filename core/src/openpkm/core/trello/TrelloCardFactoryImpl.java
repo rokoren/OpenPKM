@@ -62,7 +62,6 @@ import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
 import openpkm.base.RunnableFX;
 import openpkm.base.Source;
-import openpkm.javafx.CalendarEntriesProvider;
 import openpkm.javafx.CalendarEntryProvider;
 import openpkm.javafx.CalendarProvider;
 import openpkm.jcef.CefAppProvider;
@@ -96,6 +95,7 @@ import org.openide.util.RequestProcessor;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import org.openide.windows.TopComponent;
+import openpkm.javafx.CalendarEntryFactory;
 
 /**
  *
@@ -174,7 +174,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             if(factory == null)
             {
-                factory = new TrelloCheckListFactoryImpl(this);
+                factory = new TrelloCheckListFactoryImpl(this, this);
             }
             return factory;
         }
@@ -560,7 +560,28 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
                 Object oldValue = props.setProperty(PROP_CARD_CHECK_LISTS, checkLists);
                 firePropertyChange(PROP_CARD_CHECK_LISTS, oldValue, checkLists);            
             }            
-        }        
+        }  
+        
+        @Override
+        public String getCalendarEntries()
+        {
+            return props.getProperty(PROP_CALENDAR_ENTRIES);
+        }   
+        
+        @Override
+        public void setCalendarEntries(String calendarEntries)
+        {
+            if(calendarEntries == null)
+            {
+                Object oldValue = props.remove(PROP_CALENDAR_ENTRIES);
+                firePropertyChange(PROP_CALENDAR_ENTRIES, oldValue, calendarEntries);
+            }
+            else
+            {
+                Object oldValue = props.setProperty(PROP_CALENDAR_ENTRIES, calendarEntries);
+                firePropertyChange(PROP_CALENDAR_ENTRIES, oldValue, calendarEntries);            
+            }            
+        }         
         
         @Override
         public Lookup getLookup() 
@@ -881,9 +902,9 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         }        
         
         @Override
-        public CalendarEntriesProvider getCalendarEntryProvider()
+        public CalendarEntryFactory getCalendarEntryFactory()
         {
-            return (CalendarEntriesProvider)getCheckListFactory();
+            return (CalendarEntryFactory)getCheckListFactory();
         }
         
         private final class IconProviderImpl implements IconProvider, ChangeSupportProvider, PropertyChangeListener

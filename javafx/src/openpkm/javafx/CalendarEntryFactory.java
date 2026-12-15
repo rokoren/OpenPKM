@@ -11,9 +11,15 @@ import javax.swing.event.ChangeListener;
  *
  * @author Rok Koren
  */
-public interface CalendarEntriesProvider
+public interface CalendarEntryFactory
 {
-    List<CalendarEntryProvider> getEntries();    
+    String PROP_ENTRY_START_DATE = "startDate";     
+    String PROP_ENTRY_START_TIME = "startTime"; 
+    String PROP_ENTRY_END_DATE   = "endDate";
+    String PROP_ENTRY_END_TIME   = "endTime";     
+    
+    List<CalendarEntryProvider> getEntries();   
+    boolean isCalendarEntryProperty(String name);
     void addListener(ChangeListener listener);
     void removeListener(ChangeListener listener);      
 }

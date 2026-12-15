@@ -213,10 +213,10 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                                 });                                     
                                             }                                    
 
-                                            CalendarEntriesProvider entriesProvider = calendarProvider.getCalendarEntryProvider();
-                                            if(entriesProvider != null)
+                                            CalendarEntryFactory factory = calendarProvider.getCalendarEntryFactory();
+                                            if(factory != null)
                                             {
-                                                for(CalendarEntryProvider provider : entriesProvider.getEntries())
+                                                for(CalendarEntryProvider provider : factory.getEntries())
                                                 {  
                                                     Platform.runLater(new Runnable() 
                                                     {
@@ -238,7 +238,7 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                                         }
                                                     });                                  
                                                 }                                 
-                                                entriesProvider.addListener(this);                                      
+                                                factory.addListener(this);                                      
                                             } 
 
                                             calendars.add(calendar);

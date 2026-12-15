@@ -12,7 +12,7 @@ import java.time.LocalTime;
  * @author Rok Koren
  */
 public interface CalendarEntryProvider
-{
+{        
     String getEntryID();
     String getTitle();    
     LocalDate getStartDate();

@@ -12,8 +12,12 @@ import com.calendarfx.model.Calendar.Style;
  */
 public interface CalendarProvider 
 {
+    String PROP_CALENDAR_ENTRIES = "calendar.entries"; 
+    
     String getTitle();
     Style getStyle();
     boolean isCalendar();
-    CalendarEntriesProvider getCalendarEntryProvider();
+    String getCalendarEntries();
+    void setCalendarEntries(String calendarEntries);     
+    CalendarEntryFactory getCalendarEntryFactory();
 }

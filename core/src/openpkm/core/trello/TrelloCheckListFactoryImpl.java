@@ -20,11 +20,12 @@ import java.util.Optional;
 import java.util.logging.Logger;
 import javax.swing.event.ChangeListener;
 import kong.unirest.json.JSONArray;
+import kong.unirest.json.JSONException;
 import kong.unirest.json.JSONObject;
-import openpkm.javafx.CalendarEntriesProvider;
 import openpkm.javafx.CalendarEntryItem;
 import openpkm.javafx.CalendarEntryProvider;
 import openpkm.javafx.CalendarEntryProviderExt;
+import openpkm.javafx.CalendarProvider;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloCard;
@@ -34,33 +35,67 @@ import openpkm.trello.TrelloCheckListItem;
 import openpkm.trello.TrelloService;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
+import openpkm.javafx.CalendarEntryFactory;
 
 /**
  *
  * @author Rok Koren
  */
-public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, CalendarEntriesProvider
+public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, CalendarEntryFactory
 {
     private static final Logger LOG = Logger.getLogger(TrelloCheckListFactory.class.getName()); 
     
     private final TrelloCard card;
+    private final CalendarProvider calendarProvider;
     private final ChangeSupport changeSupport;
     
-    private Map<String, TrelloCheckList> checklists;    
-    private JSONArray jsons;
+    private Map<String, TrelloCheckListImpl> checklists;    
+    private JSONArray jsons1, jsons2;
 
-    public TrelloCheckListFactoryImpl(TrelloCard card) {
+    public TrelloCheckListFactoryImpl(TrelloCard card, CalendarProvider calendarProvider)
+    {
         this.card = card;
+        this.calendarProvider = calendarProvider;
         if(card.getCheckLists() == null)
         {
-            jsons = new JSONArray();
+            jsons1 = new JSONArray();
         }
         else
         {
-            jsons = new JSONArray(card.getCheckLists());            
+            jsons1 = new JSONArray(card.getCheckLists());            
         }
+        if(calendarProvider.getCalendarEntries() == null)
+        {
+            jsons2 = new JSONArray();
+        }
+        else
+        {
+            jsons2 = new JSONArray(calendarProvider.getCalendarEntries());            
+        }        
         changeSupport = new ChangeSupport(card);
     }  
+    
+    @Override
+    public boolean isCalendarEntryProperty(String name)
+    {
+        if(name.equals(PROP_ENTRY_START_DATE))
+        {
+            return true;
+        }
+        if(name.equals(PROP_ENTRY_START_TIME))
+        {
+            return true;
+        }   
+        if(name.equals(PROP_ENTRY_END_DATE))
+        {
+            return true;
+        }
+        if(name.equals(PROP_ENTRY_END_TIME))
+        {
+            return true;
+        }          
+        return false;
+    }
     
     @Override
     public void addListener(ChangeListener listener)
@@ -74,15 +109,26 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         changeSupport.removeChangeListener(listener);
     }    
     
-    private synchronized Map<String, TrelloCheckList> getChecklistsById()
+    private synchronized Map<String, TrelloCheckListImpl> getChecklistsById()
     {
         if(checklists == null)
         {
             checklists = new HashMap();
-            for(int i=0; i<jsons.length(); i++)
+            for(int i=0; i<jsons1.length(); i++)
             {
-                JSONObject json = jsons.getJSONObject(i);
-                TrelloCheckList checkList = new TrelloCheckListImpl(json);
+                JSONObject json1 = jsons1.getJSONObject(i);
+                JSONObject json2 = null;
+                try
+                {
+                    json2 = jsons2.getJSONObject(i);                      
+                }
+                catch(JSONException e)
+                {
+                    LOG.fine(e.getMessage());
+                    json2 = new JSONObject();
+                    jsons2.put(json2);
+                }              
+                TrelloCheckListImpl checkList = new TrelloCheckListImpl(json1, json2);
                 checklists.put(checkList.getCheckListID(), checkList);
             }             
         }
@@ -93,12 +139,13 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
     public synchronized void reset()
     {
         checklists = null;
-        jsons = new JSONArray(card.getCheckLists());
+        jsons1 = new JSONArray(card.getCheckLists());
+        jsons2 = new JSONArray(calendarProvider.getCalendarEntries());
         changeSupport.fireChange();
     }    
     
     @Override
-    public Collection<TrelloCheckList> getCheckLists()
+    public Collection<TrelloCheckListImpl> getCheckLists()
     {
         return Collections.unmodifiableCollection(getChecklistsById().values());
     }
@@ -110,30 +157,36 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
     }
     
     @Override
-    public void addCheckList(JSONObject json)
+    public void addCheckList(JSONObject json1)
     {
-        TrelloCheckList checkList = new TrelloCheckListImpl(json);
+        JSONObject json2 = new JSONObject();
+        TrelloCheckListImpl checkList = new TrelloCheckListImpl(json1, json2);
         getChecklistsById().put(checkList.getCheckListID(), checkList);
-        jsons.put(json);
-        card.setCheckLists(jsons.toString());       
+        jsons1.put(json1);
+        jsons2.put(json2);
+        card.setCheckLists(jsons1.toString()); 
+        calendarProvider.setCalendarEntries(jsons2.toString());       
     }
     
     @Override
     public void removeCheckList(String checkListID)
     {
         getChecklistsById().remove(checkListID);
-        jsons = new JSONArray();
-        for(TrelloCheckList checkList : getCheckLists())
+        jsons1 = new JSONArray();
+        jsons2 = new JSONArray();
+        for(TrelloCheckListImpl checkList : getCheckLists())
         {
-            jsons.put(checkList.getJson());
+            jsons1.put(checkList.getJson1());
+            jsons2.put(checkList.getJson2());
         }                        
-        card.setCheckLists(jsons.toString());
+        card.setCheckLists(jsons1.toString());
+        calendarProvider.setCalendarEntries(jsons2.toString());
     }    
 
     @Override
     public List<CalendarEntryProvider> getEntries() 
     {
-        Collection<TrelloCheckList> checkLists = getCheckLists();
+        Collection<TrelloCheckListImpl> checkLists = getCheckLists();
         if(!checkLists.isEmpty())
         {
             List<CalendarEntryProvider> entries = new ArrayList<>(); 
@@ -151,14 +204,16 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
     
     private final class TrelloCheckListImpl extends PropertyChangeSupport implements TrelloCheckList, CalendarEntryProviderExt, PropertyChangeListener
     {
-        private final JSONObject json;  
+        private final JSONObject json1;  
+        private final JSONObject json2; 
         
         private Map<String, TrelloCheckListItem> items;
         
-        public TrelloCheckListImpl(JSONObject json)
+        public TrelloCheckListImpl(JSONObject json1, JSONObject json2)
         {
-            super(json);
-            this.json = json; 
+            super(card);
+            this.json1 = json1; 
+            this.json2 = json2; 
             addPropertyChangeListener(this);
         } 
         
@@ -167,7 +222,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             if(items == null)
             {
                 items = new HashMap<>();
-                JSONArray jsons = json.getJSONArray(PROP_CHECK_LIST_ITEMS);
+                JSONArray jsons = json1.getJSONArray(PROP_CHECK_LIST_ITEMS);
                 for(int i=0; i<jsons.length(); i++)
                 {
                     JSONObject json = jsons.getJSONObject(i);
@@ -178,52 +233,56 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             return items;
         }
         
-        @Override
-        public JSONObject getJson()
+        public JSONObject getJson1()
         {
-            return json;
+            return json1;
         }
+        
+        public JSONObject getJson2()
+        {
+            return json1;
+        }        
         
         @Override
         public String getCheckListID() 
         {
-            return json.getString(PROP_CHECK_LIST_ID);
+            return json1.getString(PROP_CHECK_LIST_ID);
         } 
         
         @Override
         public String getName() 
         {
-            return json.getString(PROP_CHECK_LIST_NAME);
+            return json1.getString(PROP_CHECK_LIST_NAME);
         }         
                 
         @Override
         public void setName(String name) 
         {
             String oldValue = getName();
-            json.put(PROP_CHECK_LIST_NAME, name);
+            json1.put(PROP_CHECK_LIST_NAME, name);
             firePropertyChange(PROP_CHECK_LIST_NAME, oldValue, name);
         }        
 
         @Override
         public int getPosition() 
         {
-            return json.getInt(PROP_CHECK_LIST_POSITION);
+            return json1.getInt(PROP_CHECK_LIST_POSITION);
         }
         
         @Override
         public void setPosition(int position) 
         {
             int oldValue = getPosition();
-            json.put(PROP_CHECK_LIST_POSITION, position);
+            json1.put(PROP_CHECK_LIST_POSITION, position);
             firePropertyChange(PROP_CHECK_LIST_POSITION, oldValue, position);
         } 
         
         @Override
         public LocalDate getStartDate() 
         {
-            if(json.has(PROP_CHECK_LIST_START_DATE))
+            if(json2.has(PROP_ENTRY_START_DATE))
             {
-                String string = json.getString(PROP_CHECK_LIST_START_DATE);
+                String string = json2.getString(PROP_ENTRY_START_DATE);
                 if(string != null)
                 {
                     return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
@@ -238,21 +297,21 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             LocalDate oldValue = getStartDate();
             if(date == null)
             {
-                json.remove(PROP_CHECK_LIST_START_DATE);
+                json2.remove(PROP_ENTRY_START_DATE);
             }
             else
             {
-                json.put(PROP_CHECK_LIST_START_DATE, date.format(DateTimeFormatter.ISO_DATE));
+                json2.put(PROP_ENTRY_START_DATE, date.format(DateTimeFormatter.ISO_DATE));
             }
-            firePropertyChange(PROP_CHECK_LIST_START_DATE, oldValue, date);
+            firePropertyChange(PROP_ENTRY_START_DATE, oldValue, date);
         }          
 
         @Override
         public LocalTime getStartTime() 
         {
-            if(json.has(PROP_CHECK_LIST_START_TIME))
+            if(json2.has(PROP_ENTRY_START_TIME))
             {
-                String string = json.getString(PROP_CHECK_LIST_START_TIME);
+                String string = json2.getString(PROP_ENTRY_START_TIME);
                 if(string != null)
                 {
                     return LocalTime.parse(string, DateTimeFormatter.ISO_TIME);
@@ -267,21 +326,21 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             LocalTime oldValue = getStartTime();
             if(time == null)
             {
-                json.remove(PROP_CHECK_LIST_START_TIME);               
+                json2.remove(PROP_ENTRY_START_TIME);               
             }
             else        
             {
-                json.put(PROP_CHECK_LIST_START_TIME, time.format(DateTimeFormatter.ISO_TIME)); 
+                json2.put(PROP_ENTRY_START_TIME, time.format(DateTimeFormatter.ISO_TIME)); 
             }
-            firePropertyChange(PROP_CHECK_LIST_START_TIME, oldValue, time); 
+            firePropertyChange(PROP_ENTRY_START_TIME, oldValue, time); 
         } 
         
         @Override
         public LocalDate getEndDate() 
         {
-            if(json.has(PROP_CHECK_LIST_END_DATE))
+            if(json2.has(PROP_ENTRY_END_DATE))
             {
-                String string = json.getString(PROP_CHECK_LIST_END_DATE);
+                String string = json2.getString(PROP_ENTRY_END_DATE);
                 if(string != null)
                 {
                     return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
@@ -296,21 +355,21 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             LocalDate oldValue = getEndDate();
             if(date == null)
             {
-                json.remove(PROP_CHECK_LIST_END_DATE);
+                json2.remove(PROP_ENTRY_END_DATE);
             }
             else
             {
-                json.put(PROP_CHECK_LIST_END_DATE, date.format(DateTimeFormatter.ISO_DATE));
+                json2.put(PROP_ENTRY_END_DATE, date.format(DateTimeFormatter.ISO_DATE));
             }
-            firePropertyChange(PROP_CHECK_LIST_END_DATE, oldValue, date);
+            firePropertyChange(PROP_ENTRY_END_DATE, oldValue, date);
         }         
 
         @Override
         public LocalTime getEndTime() 
         {
-            if(json.has(PROP_CHECK_LIST_END_TIME))
+            if(json2.has(PROP_ENTRY_END_TIME))
             {
-                String string = json.getString(PROP_CHECK_LIST_END_TIME);
+                String string = json2.getString(PROP_ENTRY_END_TIME);
                 if(string != null)
                 {
                     return LocalTime.parse(string, DateTimeFormatter.ISO_TIME);
@@ -325,13 +384,13 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             LocalTime oldValue = getStartTime();
             if(time == null)
             {
-                json.remove(PROP_CHECK_LIST_END_TIME);               
+                json2.remove(PROP_ENTRY_END_TIME);               
             }
             else        
             {
-                json.put(PROP_CHECK_LIST_END_TIME, time.format(DateTimeFormatter.ISO_TIME)); 
+                json2.put(PROP_ENTRY_END_TIME, time.format(DateTimeFormatter.ISO_TIME)); 
             }
-            firePropertyChange(PROP_CHECK_LIST_END_TIME, oldValue, time);             
+            firePropertyChange(PROP_ENTRY_END_TIME, oldValue, time);             
         } 
         
         @Override
@@ -397,18 +456,25 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         public void removeItem(String itemID)
         {
             getItemsById().remove(itemID);
-            jsons = new JSONArray();
+            jsons1 = new JSONArray();
             for(TrelloCheckListItem item : getItems())
             {
-                jsons.put(item.getJson());
+                jsons1.put(item.getJson());
             }                        
-            card.setCheckLists(jsons.toString());            
+            card.setCheckLists(jsons1.toString());            
         }
 
         @Override
         public void propertyChange(PropertyChangeEvent evt) 
         {
-            card.setCheckLists(jsons.toString());
+            if(isCalendarEntryProperty(evt.getPropertyName()))
+            {
+                calendarProvider.setCalendarEntries(jsons2.toString());
+            }
+            else
+            {
+                card.setCheckLists(jsons1.toString());                
+            }
         }
     }
     
@@ -488,7 +554,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         @Override
         public void propertyChange(PropertyChangeEvent evt)
         {
-            card.setCheckLists(jsons.toString());
+            card.setCheckLists(jsons1.toString());
             
             if(evt.getPropertyName().equals(PROP_CHECK_LIST_ITEM_STATE))
             {  
