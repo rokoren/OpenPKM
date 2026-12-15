@@ -11,7 +11,7 @@ import openpkm.base.ActionsProvider;
 
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
 public abstract class AbstractCardActionsProvider implements ActionsProvider
 {

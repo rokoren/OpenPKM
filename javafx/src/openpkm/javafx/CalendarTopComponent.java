@@ -110,8 +110,7 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                 calendarView.setEntryContextMenuCallback(param -> null);
                 
                 calendarView.setEntryDetailsPopOverContentCallback(param -> null);
-                calendarView.setEntryDetailsCallback(param -> openEntry(param));  
-                
+                calendarView.setEntryDetailsCallback(param -> openEntry(param));                  
                 calendarView.getStylesheets().add(getClass().getResource("/openpkm/javafx/resources/checklist-day-entry-view.css").toExternalForm());  
                 
                 DayPage dayPage = calendarView.getDayPage();

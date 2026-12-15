@@ -40,6 +40,7 @@ import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.Icon;
@@ -55,6 +56,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeListener;
 import kong.unirest.json.JSONArray;
 import kong.unirest.json.JSONObject;
+import openpkm.base.ActionProvider;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
@@ -62,6 +64,7 @@ import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
 import openpkm.base.RunnableFX;
 import openpkm.base.Source;
+import openpkm.base.SourceProvider;
 import openpkm.javafx.CalendarEntryProvider;
 import openpkm.javafx.CalendarProvider;
 import openpkm.jcef.CefAppProvider;
@@ -96,6 +99,9 @@ import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import org.openide.windows.TopComponent;
 import openpkm.javafx.CalendarEntryFactory;
+import openpkm.trello.TrelloService;
+import org.openide.DialogDisplayer;
+import org.openide.NotifyDescriptor;
 
 /**
  *
@@ -154,7 +160,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         return DataGroup.TASKS;
     }
     
-    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CalendarProvider, CalendarEntryProvider, RecycleBinProvider, PropertyChangeListener, MultiViewDescription
+    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CalendarProvider, CalendarEntryProvider, RecycleBinProvider, ActionProvider, PropertyChangeListener, MultiViewDescription
     {
         private final Properties props;       
         
@@ -906,6 +912,21 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             return (CalendarEntryFactory)getCheckListFactory();
         }
+
+        @Override
+        public Action getAction(SourceProvider provider) 
+        {
+            TrelloAccountsProvider accountProvider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
+            if(accountProvider != null)
+            {
+                TrelloAccount account = accountProvider.getAccount(this);  
+                if(account != null)
+                {
+                    return new CardAction(this, account);                        
+                }            
+            }
+            return null;
+        }
         
         private final class IconProviderImpl implements IconProvider, ChangeSupportProvider, PropertyChangeListener
         { 
@@ -1614,5 +1635,54 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             return attachments;
         }
         return Collections.EMPTY_LIST;        
-    }    
+    }   
+    
+    private static final class CardAction extends AbstractAction
+    {             
+        private final TrelloCard card;
+        private final TrelloAccount account;
+
+        public CardAction(TrelloCard card, TrelloAccount account) 
+        {
+            super(getActionName(card));       
+            this.card = card;
+            this.account = account;
+        }
+        
+        private static String getActionName(TrelloCard card)
+        {
+            if(Boolean.TRUE.equals(card.isCardDueComplete()))
+            {
+                return "Mark Incomplete";
+            }
+            return "Mark Complete";
+        }
+        
+        private static boolean getComplete(Boolean dueComplete)
+        {
+            if(dueComplete != null)
+            {
+                return !dueComplete;
+            }
+            return false;
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent evt) 
+        {
+            TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
+            if(service == null)
+            {
+                LOG.warning("No Trello service found");
+                NotifyDescriptor descriptor = new NotifyDescriptor.Message("No Trello service found", NotifyDescriptor.WARNING_MESSAGE);
+                DialogDisplayer.getDefault().notify(descriptor);                
+            }
+            else
+            {
+                boolean complete = getComplete(card.isCardDueComplete());
+                int status = service.setCardDueComplete(card.getCardID(), complete, account);
+                card.setCardDueComplete(complete);                         
+            }
+        }
+    }     
 }

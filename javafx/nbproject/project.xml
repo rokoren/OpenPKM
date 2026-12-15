@@ -115,6 +115,10 @@
                 </dependency>
             </module-dependencies>
             <public-packages>
+                <package>atlantafx.base.controls</package>
+                <package>atlantafx.base.layout</package>
+                <package>atlantafx.base.theme</package>
+                <package>atlantafx.base.util</package>
                 <package>com.calendarfx.model</package>
                 <package>com.calendarfx.util</package>
                 <package>com.calendarfx.view</package>
@@ -442,6 +446,10 @@
             <class-path-extension>
                 <runtime-relative-path>ext/javafx.swing.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/javafx.swing.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/atlantafx-base-2.0.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/atlantafx-base-2.0.1.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
                 <runtime-relative-path>ext/javafx.controls.jar</runtime-relative-path>
