@@ -508,7 +508,10 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             {
                 setState(State.COMPLETE);
             }
-            setState(State.INCOMPLETE);
+            else
+            {
+                setState(State.INCOMPLETE);                
+            }
         }
     }
 }
