@@ -21,7 +21,9 @@ import javax.swing.event.ChangeListener;
 import kong.unirest.json.JSONArray;
 import kong.unirest.json.JSONObject;
 import openpkm.javafx.CalendarEntriesProvider;
+import openpkm.javafx.CalendarEntryItem;
 import openpkm.javafx.CalendarEntryProvider;
+import openpkm.javafx.CalendarEntryProviderExt;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCheckList;
 import openpkm.trello.TrelloCheckListFactory;
@@ -140,7 +142,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         return Collections.EMPTY_LIST;
     }
     
-    private final class TrelloCheckListImpl extends PropertyChangeSupport implements TrelloCheckList, CalendarEntryProvider, PropertyChangeListener
+    private final class TrelloCheckListImpl extends PropertyChangeSupport implements TrelloCheckList, CalendarEntryProviderExt, PropertyChangeListener
     {
         private final JSONObject json;  
         
@@ -220,7 +222,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
                     return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
                 }
             }
-            return null;            
+            return LocalDate.now();            
         }
 
         @Override
@@ -249,7 +251,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
                     return LocalTime.parse(string, DateTimeFormatter.ISO_TIME);
                 }
             }
-            return null;
+            return LocalTime.now();
         } 
         
         @Override
@@ -278,7 +280,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
                     return LocalDate.parse(string, DateTimeFormatter.ISO_DATE);
                 }
             }
-            return null;            
+            return getStartDate();            
         }
 
         @Override
@@ -307,7 +309,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
                     return LocalTime.parse(string, DateTimeFormatter.ISO_TIME);
                 }
             }
-            return null;
+            return getStartTime().plusHours(1);
         } 
         
         @Override
@@ -347,7 +349,26 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         public boolean isHidden() 
         {
             return false;
-        }        
+        }    
+        
+        @Override
+        public List<CalendarEntryItem> getEntryItems()
+        {
+            Collection<TrelloCheckListItem> items = getItems();
+            if(!items.isEmpty())
+            {
+                List<CalendarEntryItem> entryItems = new ArrayList<>();
+                for(TrelloCheckListItem item : items)
+                {
+                    if(item instanceof CalendarEntryItem entryItem)
+                    {
+                        entryItems.add(entryItem);
+                    }
+                }
+                return entryItems;
+            }            
+            return Collections.EMPTY_LIST;
+        }
 
         @Override
         public Collection<TrelloCheckListItem> getItems() 
@@ -384,7 +405,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         }
     }
     
-    private final class TrelloCheckListItemImpl extends PropertyChangeSupport implements TrelloCheckListItem, PropertyChangeListener
+    private final class TrelloCheckListItemImpl extends PropertyChangeSupport implements TrelloCheckListItem, CalendarEntryItem, PropertyChangeListener
     {
         private final JSONObject json;         
         
@@ -461,6 +482,33 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         public void propertyChange(PropertyChangeEvent evt)
         {
             card.setCheckLists(jsons.toString());
+        }
+
+        @Override
+        public String getText() 
+        {
+            return getName();
+        }
+
+        @Override
+        public boolean isSelected() 
+        {
+            State state = getState();
+            if(state != null)
+            {
+                return state == State.COMPLETE;
+            }
+            return false;
+        }
+
+        @Override
+        public void setSelected(boolean selected) 
+        {
+            if(selected)
+            {
+                setState(State.COMPLETE);
+            }
+            setState(State.INCOMPLETE);
         }
     }
 }

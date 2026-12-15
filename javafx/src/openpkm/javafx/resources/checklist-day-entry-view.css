@@ -1,0 +1,29 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : 14. dec. 2026, 23:50:00
+    Author     : Rok Koren
+*/
+
+.checklist-box {
+    -fx-spacing: 2px;
+    -fx-padding: 3px 0 0 0;
+}
+
+.checklist-item-row {
+    -fx-spacing: 6px;
+    -fx-alignment: center-left;
+}
+
+.checklist-checkbox {
+    -fx-padding: 0;
+}
+
+.checklist-item-text {
+    -fx-font-size: 10px;
+    -fx-fill: -fx-text-base-color;
+}
+
+

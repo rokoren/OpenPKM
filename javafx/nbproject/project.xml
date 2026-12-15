@@ -7,6 +7,65 @@
             <suite-component/>
             <module-dependencies>
                 <dependency>
+                    <code-name-base>openpkm.base</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>1.0</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.netbeans.modules.projectapi</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <release-version>1</release-version>
+                        <specification-version>1.104</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.netbeans.modules.projectuiapi.base</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <release-version>1</release-version>
+                        <specification-version>1.118.0.9</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.netbeans.modules.settings</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <release-version>1</release-version>
+                        <specification-version>1.81</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.openide.awt</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>7.100</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.openide.filesystems</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>9.45</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.openide.loaders</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>7.102</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
                     <code-name-base>org.openide.modules</code-name-base>
                     <build-prerequisite/>
                     <compile-dependency/>
@@ -15,11 +74,43 @@
                     </run-dependency>
                 </dependency>
                 <dependency>
+                    <code-name-base>org.openide.nodes</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>7.77</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.openide.util</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>9.40</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.openide.util.lookup</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>8.66</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
                     <code-name-base>org.openide.util.ui</code-name-base>
                     <build-prerequisite/>
                     <compile-dependency/>
                     <run-dependency>
                         <specification-version>9.39</specification-version>
+                    </run-dependency>
+                </dependency>
+                <dependency>
+                    <code-name-base>org.openide.windows</code-name-base>
+                    <build-prerequisite/>
+                    <compile-dependency/>
+                    <run-dependency>
+                        <specification-version>6.109</specification-version>
                     </run-dependency>
                 </dependency>
             </module-dependencies>
@@ -188,6 +279,7 @@
                 <package>com.sun.webkit.plugin</package>
                 <package>com.sun.webkit.security</package>
                 <package>com.sun.webkit.text</package>
+                <package>groovy.runtime.metaclass.net.fortuna.ical4j.model</package>
                 <package>impl.com.calendarfx.view</package>
                 <package>impl.com.calendarfx.view.page</package>
                 <package>impl.com.calendarfx.view.popover</package>
@@ -248,6 +340,27 @@
                 <package>javafx.stage</package>
                 <package>javafx.util</package>
                 <package>javafx.util.converter</package>
+                <package>net.fortuna.ical4j.agent</package>
+                <package>net.fortuna.ical4j.data</package>
+                <package>net.fortuna.ical4j.filter</package>
+                <package>net.fortuna.ical4j.filter.expression</package>
+                <package>net.fortuna.ical4j.filter.predicate</package>
+                <package>net.fortuna.ical4j.groovy</package>
+                <package>net.fortuna.ical4j.model</package>
+                <package>net.fortuna.ical4j.model.component</package>
+                <package>net.fortuna.ical4j.model.parameter</package>
+                <package>net.fortuna.ical4j.model.property</package>
+                <package>net.fortuna.ical4j.model.property.immutable</package>
+                <package>net.fortuna.ical4j.transform</package>
+                <package>net.fortuna.ical4j.transform.compliance</package>
+                <package>net.fortuna.ical4j.transform.component</package>
+                <package>net.fortuna.ical4j.transform.itip</package>
+                <package>net.fortuna.ical4j.transform.recurrence</package>
+                <package>net.fortuna.ical4j.util</package>
+                <package>net.fortuna.ical4j.validate</package>
+                <package>net.fortuna.ical4j.validate.component</package>
+                <package>net.fortuna.ical4j.validate.property</package>
+                <package>net.fortuna.ical4j.validate.schema</package>
                 <package>netscape.javascript</package>
                 <package>openpkm.javafx</package>
                 <package>org.controlsfx.control</package>
@@ -274,12 +387,17 @@
                 <package>org.controlsfx.validation</package>
                 <package>org.controlsfx.validation.decoration</package>
                 <package>org.kordamp.ikonli</package>
+                <package>org.kordamp.ikonli.fontawesome</package>
                 <package>org.kordamp.ikonli.javafx</package>
                 <package>org.kordamp.ikonli.materialdesign</package>
             </public-packages>
             <class-path-extension>
                 <runtime-relative-path>ext/javafx-swt.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/javafx-swt.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/ical4j-4.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/ical4j-4.1.1.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
                 <runtime-relative-path>ext/ikonli-javafx-12.4.0.jar</runtime-relative-path>

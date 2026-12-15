@@ -2,13 +2,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/NetBeansModuleDevelopment-files/templateTopComponent637.java to edit this template
  */
-package openpkm.core.task;
+package openpkm.javafx;
 
 import com.calendarfx.model.Calendar;
 import com.calendarfx.model.CalendarEvent;
 import com.calendarfx.model.CalendarSource;
 import com.calendarfx.model.Entry;
 import com.calendarfx.view.CalendarView;
+import com.calendarfx.view.DateControl;
+import com.calendarfx.view.DayEntryView;
+import com.calendarfx.view.DayView;
+import com.calendarfx.view.page.DayPage;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -21,6 +25,7 @@ import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.event.Event;
 import javafx.scene.Scene;
+import javafx.scene.control.Skin;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.Source;
@@ -28,9 +33,6 @@ import openpkm.base.SourceEventsListener;
 import openpkm.base.SourceFactory;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.SourceProviders;
-import openpkm.javafx.CalendarEntriesProvider;
-import openpkm.javafx.CalendarEntryProvider;
-import openpkm.javafx.CalendarProvider;
 import org.netbeans.api.project.Project;
 import org.netbeans.api.project.ProjectInformation;
 import org.netbeans.api.project.ProjectUtils;
@@ -38,6 +40,7 @@ import org.netbeans.api.project.ui.OpenProjects;
 import org.netbeans.api.settings.ConvertAsProperties;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
+import org.openide.cookies.OpenCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
@@ -49,16 +52,16 @@ import org.openide.util.RequestProcessor;
  * Top component which displays something.
  */
 @ConvertAsProperties(
-        dtd = "-//openpkm.core.task//Calendar//EN",
+        dtd = "-//openpkm.javafx//Calendar//EN",
         autostore = false
 )
 @TopComponent.Description(
         preferredID = "CalendarTopComponent",
-        iconBase = "openpkm/core/resources/calendar_edit.png",
+        iconBase = "openpkm/javafx/resources/calendar.png",
         persistenceType = TopComponent.PERSISTENCE_ALWAYS
 )
 @TopComponent.Registration(mode = "editor", openAtStartup = true)
-@ActionID(category = "Window", id = "openpkm.core.task.CalendarTopComponent")
+@ActionID(category = "Window", id = "openpkm.javafx.CalendarTopComponent")
 @ActionReference(path = "Menu/Window" /*, position = 333 */)
 @TopComponent.OpenActionRegistration(
         displayName = "#CTL_CalendarAction",
@@ -77,13 +80,13 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
     
     private final Map<Project, CalendarSource> calendarSourceMap = new HashMap<>();
     private final Map<String, Calendar> calendarMap = new HashMap<>();
-    private final Map<String, CalendarEntry> entryMap = new HashMap<>();
+    private final Map<String, Entry> entryMap = new HashMap<>();
     
     private CalendarView calendarView;
     private JFXPanel panel;
     
     public CalendarTopComponent() 
-    {
+    { 
         initComponents();
         setName(Bundle.CTL_CalendarTopComponent());
         setToolTipText(Bundle.HINT_CalendarTopComponent());
@@ -95,7 +98,7 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
         {
             @Override
             public void run() 
-            {                          
+            {                                              
                 calendarView = new CalendarView(); 
                 calendarView.setShowAddCalendarButton(false);
                 calendarView.setShowSearchField(true);
@@ -107,9 +110,18 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                 calendarView.setEntryContextMenuCallback(param -> null);
                 
                 calendarView.setEntryDetailsPopOverContentCallback(param -> null);
-                //calendarView.setEntryDetailsCallback(param -> openEntry(param));
-
+                calendarView.setEntryDetailsCallback(param -> openEntry(param));  
                 
+                calendarView.getStylesheets().add(getClass().getResource("/openpkm/javafx/resources/checklist-day-entry-view.css").toExternalForm());  
+                
+                DayPage dayPage = calendarView.getDayPage();
+
+                DayView dayView = dayPage.getDetailedDayView().getDayView();
+
+                dayView.setEntryViewFactory(
+                    entry -> new CalendarDayEntryView(entry)
+                );                                                
+                                       
                 Thread updateTimeThread = new Thread("Calendar: Update Time Thread") {
                     @Override
                     public void run() {
@@ -140,6 +152,18 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
         });          
     }
     
+    private Boolean openEntry(DateControl.EntryDetailsParameter event)
+    {
+        if(event.getEntry() instanceof CalendarEntry entry)
+        {
+            DataObject data = entry.getUserObject();
+            OpenCookie open = data.getCookie (OpenCookie.class);
+            open.open();   
+            return true;  
+        }
+        return false;
+    }     
+    
     private CalendarSource createCalendarSource(Project project)
     {
         if(project instanceof SourceProviders providers)
@@ -165,6 +189,7 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                     { 
                                         if(calendarProvider.isCalendar())
                                         {
+                                            System.out.println("Source ID " + source.getSourceID() + ", File: " + file.getName());
                                             Calendar calendar = new Calendar(calendarProvider.getTitle());
                                             calendar.addEventHandler(evt -> handleEvent(evt));                  
                                             calendar.setStyle(calendarProvider.getStyle());              
@@ -176,7 +201,7 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                                     @Override
                                                     public void run() 
                                                     {
-                                                        Entry entry = new DataObjectEntry(provider.getTitle(), provider.getEntryID());
+                                                        Entry entry = new CalendarEntry(provider);
                                                         entry.setId(provider.getEntryID());
                                                         entry.setUserObject(data);
                                                         entry.changeStartDate(provider.getStartDate());     
@@ -198,9 +223,9 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                                         @Override
                                                         public void run() 
                                                         {
-                                                            CalendarEntry entry = new CalendarEntry(provider.getTitle(), provider.getEntryID());
+                                                            Entry entry = new CalendarEntry(provider);
                                                             entry.setId(provider.getEntryID());
-                                                            entry.setUserObject(provider);
+                                                            entry.setUserObject(data);
                                                             entry.setFullDay(provider.isFullDay()); 
                                                             entry.setHidden(provider.isHidden());
                                                             entry.changeStartDate(provider.getStartDate());                                                     
@@ -360,50 +385,17 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
 
-    private final class DataObjectEntry extends Entry<DataObject>
+    private static class CalendarDayEntryView extends DayEntryView
     {
-        public DataObjectEntry(String title, String id) 
+        public CalendarDayEntryView(Entry<?> entry) 
         {
-            super(title, id);
+            super(entry);
         }
-        
-        @Override
-        public boolean matches(String searchTerm) 
-        {
-            String id = getId();
-            if (id != null) 
-            {
-                return id.equals(searchTerm);
-            }
-            return false;
-        }       
-    }  
 
-    
-    private final class CalendarEntry extends Entry<CalendarEntryProvider>
-    {
-        public CalendarEntry(String title, String id) 
-        {
-            super(title, id);
-        }
-        
         @Override
-        public boolean matches(String searchTerm) 
+        protected Skin<?> createDefaultSkin() 
         {
-            String id = getId();
-            if (id != null) {
-                return id.equals(searchTerm);
-            }
-            return false;
+            return new CalendarDayEntryViewSkin(this);
         }  
-        
-        public void modify() 
-        {
-            CalendarEntryProvider provider = getUserObject();
-            provider.setStartDate(getStartDate());
-            provider.setStartTime(getStartTime());
-            provider.setEndDate(getEndDate());
-            provider.setEndTime(getEndTime());                       
-        }        
-    }     
+    }
 }
