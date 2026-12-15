@@ -15,6 +15,7 @@ public interface TrelloAccountsProvider
 {
     Collection<TrelloAccount> getAccounts(); 
     TrelloAccount getAccount(String username);
+    TrelloAccount getAccount(TrelloCard card);
     void addAccount(TrelloAccount account);
     void removeAccount(TrelloAccount account);
     void store(TrelloAccount account);

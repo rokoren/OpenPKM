@@ -19,6 +19,7 @@ import javax.swing.event.ChangeListener;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloBoard;
+import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloInbox;
 import openpkm.trello.TrelloService;
 import org.openide.util.ChangeSupport;
@@ -68,6 +69,17 @@ public class TrelloAccountsProviderImpl implements TrelloAccountsProvider
         return accounts.getAccounts().get(username);
     }
 
+    @Override
+    public TrelloAccount getAccount(TrelloCard card) 
+    {
+        String username = card.getAccountUsername();
+        if(username != null)
+        {
+            return accounts.getAccounts().get(username);            
+        }
+        return null;
+    }    
+    
     @Override
     public Collection<TrelloAccount> getAccounts() 
     {

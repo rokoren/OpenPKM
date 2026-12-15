@@ -446,6 +446,7 @@ public class TrelloServiceImpl implements TrelloService
         props.setProperty(TrelloCardFactory.PROP_APP_ID, Utils.getAppID());
         props.setProperty(TrelloCardFactory.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));        
         props.setProperty(TrelloCardFactory.PROP_CARD_ID, json.getString("id"));
+        props.setProperty(TrelloCardFactory.PROP_ACCOUNT_USERNAME, account.getUsername());
         props.setProperty(TrelloCardFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCardFactory.PROP_LIST_ID, json.getString("idList"));            
         props.setProperty(TrelloCardFactory.PROP_CARD_NAME, json.getString("name"));
@@ -549,6 +550,7 @@ public class TrelloServiceImpl implements TrelloService
         props.setProperty(TrelloCardFactory.PROP_APP_ID, Utils.getAppID());
         props.setProperty(TrelloCardFactory.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));        
         props.setProperty(TrelloCardFactory.PROP_CARD_ID, json.getString("id"));
+        props.setProperty(TrelloCardFactory.PROP_ACCOUNT_USERNAME, account.getUsername());
         props.setProperty(TrelloCardFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCardFactory.PROP_LIST_ID, json.getString("idList"));            
         props.setProperty(TrelloCardFactory.PROP_CARD_NAME, json.getString("name"));
@@ -603,6 +605,7 @@ public class TrelloServiceImpl implements TrelloService
         props.setProperty(TrelloCardFactory.PROP_APP_ID, Utils.getAppID());
         props.setProperty(TrelloCardFactory.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));        
         props.setProperty(TrelloCardFactory.PROP_CARD_ID, json.getString("id"));
+        props.setProperty(TrelloCardFactory.PROP_ACCOUNT_USERNAME, account.getUsername());
         props.setProperty(TrelloCardFactory.PROP_BOARD_ID, json.getString("idBoard"));
         props.setProperty(TrelloCardFactory.PROP_LIST_ID, json.getString("idList"));            
         props.setProperty(TrelloCardFactory.PROP_CARD_NAME, json.getString("name"));

@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Logger;
 import javax.swing.event.ChangeListener;
 import kong.unirest.json.JSONArray;
 import kong.unirest.json.JSONObject;
@@ -24,18 +25,24 @@ import openpkm.javafx.CalendarEntriesProvider;
 import openpkm.javafx.CalendarEntryItem;
 import openpkm.javafx.CalendarEntryProvider;
 import openpkm.javafx.CalendarEntryProviderExt;
+import openpkm.trello.TrelloAccount;
+import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCheckList;
 import openpkm.trello.TrelloCheckListFactory;
 import openpkm.trello.TrelloCheckListItem;
+import openpkm.trello.TrelloService;
 import org.openide.util.ChangeSupport;
+import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
 public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, CalendarEntriesProvider
-{    
+{
+    private static final Logger LOG = Logger.getLogger(TrelloCheckListFactory.class.getName()); 
+    
     private final TrelloCard card;
     private final ChangeSupport changeSupport;
     
@@ -482,6 +489,21 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         public void propertyChange(PropertyChangeEvent evt)
         {
             card.setCheckLists(jsons.toString());
+            
+            if(evt.getPropertyName().equals(PROP_CHECK_LIST_ITEM_STATE))
+            {  
+                TrelloAccountsProvider accountProvider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
+                if(accountProvider != null)
+                {
+                    TrelloAccount account = accountProvider.getAccount(card);  
+                    if(account != null)
+                    {  
+                         TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
+                         int status = service.setCheckListItemState(card, this, account);
+                         LOG.info("Trello checklist item state change status: " + status);
+                    }  
+                }                
+            }
         }
 
         @Override

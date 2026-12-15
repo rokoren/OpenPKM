@@ -131,7 +131,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         props.setProperty(PROP_CARD_CLOSED, Boolean.toString(card.isClosed()));
         props.setProperty(PROP_CARD_SUBSCRIBED, Boolean.toString(card.isSubscribed()));
         return getCard(props);
-    }      
+    } 
     
     @Override
     public void save(TrelloCard card, OutputStream os, String comments) throws IOException
@@ -749,54 +749,50 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             List<String> labelsID = getCardLabelsID();
             if(!labelsID.isEmpty())
             {
-                String username = props.getProperty(PROP_ACCOUNT_USERNAME);
-                if (username != null)
+                TrelloAccountsProvider accountProvider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
+                if(accountProvider != null)
                 {
-                    TrelloAccountsProvider accountProvider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
-                    if(accountProvider != null)
+                    TrelloAccount account = accountProvider.getAccount(this);  
+                    if(account != null)
                     {
-                        TrelloAccount account = accountProvider.getAccount(username);  
-                        if(account != null)
+                        TrelloLabelProvider labelProvider = account.getBoard(getBoardID());
+                        if(labelProvider != null)
                         {
-                            TrelloLabelProvider labelProvider = account.getBoard(getBoardID());
-                            if(labelProvider != null)
+                            TrelloLabel label = labelProvider.getLabel(labelsID.getFirst());
+                            if(label != null)
                             {
-                                TrelloLabel label = labelProvider.getLabel(labelsID.getFirst());
-                                if(label != null)
+                                if(label.getLabelName().equalsIgnoreCase("Style 1"))
                                 {
-                                    if(label.getLabelName().equalsIgnoreCase("Style 1"))
-                                    {
-                                        return Calendar.Style.STYLE1;
-                                    }
-                                    else if(label.getLabelName().equalsIgnoreCase("Style 2"))
-                                    {
-                                        return Calendar.Style.STYLE2;
-                                    }
-                                    else if(label.getLabelName().equalsIgnoreCase("Style 2"))
-                                    {
-                                        return Calendar.Style.STYLE3;
-                                    }   
-                                    else if(label.getLabelName().equalsIgnoreCase("Style 4"))
-                                    {
-                                        return Calendar.Style.STYLE4;
-                                    }
-                                    else if(label.getLabelName().equalsIgnoreCase("Style 5"))
-                                    {
-                                        return Calendar.Style.STYLE3;
-                                    }  
-                                    else if(label.getLabelName().equalsIgnoreCase("Style 6"))
-                                    {
-                                        return Calendar.Style.STYLE6;
-                                    }
-                                    else if(label.getLabelName().equalsIgnoreCase("Style 6"))
-                                    {
-                                        return Calendar.Style.STYLE6;
-                                    }                                     
+                                    return Calendar.Style.STYLE1;
                                 }
+                                else if(label.getLabelName().equalsIgnoreCase("Style 2"))
+                                {
+                                    return Calendar.Style.STYLE2;
+                                }
+                                else if(label.getLabelName().equalsIgnoreCase("Style 2"))
+                                {
+                                    return Calendar.Style.STYLE3;
+                                }   
+                                else if(label.getLabelName().equalsIgnoreCase("Style 4"))
+                                {
+                                    return Calendar.Style.STYLE4;
+                                }
+                                else if(label.getLabelName().equalsIgnoreCase("Style 5"))
+                                {
+                                    return Calendar.Style.STYLE3;
+                                }  
+                                else if(label.getLabelName().equalsIgnoreCase("Style 6"))
+                                {
+                                    return Calendar.Style.STYLE6;
+                                }
+                                else if(label.getLabelName().equalsIgnoreCase("Style 6"))
+                                {
+                                    return Calendar.Style.STYLE6;
+                                }                                     
                             }
                         }
-                    }         
-                }                 
+                    }
+                }                
             }                         
             return Calendar.Style.STYLE1;
         }
