@@ -67,7 +67,7 @@ public class CollectionNode extends AbstractNode
         {
             new SelectCollection(provider, collection),
             new AddCollection(provider, collection),
-            new AddCollectionTrello(provider, collection)
+            //new AddCollectionTrello(provider, collection)
         };
     }  
     

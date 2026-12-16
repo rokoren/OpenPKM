@@ -28,9 +28,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.StringJoiner;
 import java.util.TreeSet;
@@ -58,6 +60,7 @@ import kong.unirest.json.JSONArray;
 import kong.unirest.json.JSONObject;
 import openpkm.base.ActionProvider;
 import openpkm.base.ChangeSupportProvider;
+import openpkm.base.CollectionsProvider;
 import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.PropertiesProvider;
@@ -160,7 +163,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         return DataGroup.TASKS;
     }
     
-    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CalendarProvider, CalendarEntryProvider, RecycleBinProvider, ActionProvider, PropertyChangeListener, MultiViewDescription
+    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CollectionsProvider, CalendarProvider, CalendarEntryProvider, RecycleBinProvider, ActionProvider, PropertyChangeListener, MultiViewDescription
     {
         private final Properties props;       
         
@@ -200,7 +203,15 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             }
             props.putAll(provider.getProperties());        
             return true;
-        }          
+        } 
+        
+        @Override
+        public Set<String> getCollections() 
+        {
+            Set<String> collections = new HashSet<>(1);
+            collections.add(getListID());
+            return collections;
+        }        
 
         @Override
         public String getSourceID()
