@@ -25,6 +25,7 @@ import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
+import openpkm.base.IconsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.core.raindrop.DomainRaindropWizardPanel1;
 import openpkm.raindrop.RaindropChildrenCollection;
@@ -37,6 +38,7 @@ import org.openide.WizardDescriptor;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
+import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
 
 /**
@@ -87,10 +89,15 @@ public class DomainNode extends AbstractNode
                 if(collection != null)
                 {
                     BufferedImage image = collection.getImage();
-                    if(image != null)
+                    if(image == null)
+                    {
+                        IconsProvider icons = Lookup.getDefault().lookup(IconsProvider.class);
+                        return icons.getImage(IconsProvider.ICON.RAINDROP);                           
+                    }         
+                    else
                     {
                         return Utils.resizeImage(image, 16, 16);
-                    }                    
+                    }
                 }
             }
             catch(NumberFormatException e)

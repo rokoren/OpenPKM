@@ -630,6 +630,7 @@ public class TrelloServiceImpl implements TrelloService
         private final TrelloAccount account;
         private final Board board;   
         
+        private Map<String, TrelloList> lists; 
         private Map<String, TrelloLabel> labels;             
 
         public TrelloBoardImpl(TrelloAccount account, Board board) 
@@ -698,6 +699,20 @@ public class TrelloServiceImpl implements TrelloService
             throw new UnsupportedOperationException("Color not found");
         }
         
+        private synchronized Map<String, TrelloList> getListsById()
+        {
+            if(lists == null)
+            {
+                lists = new HashMap<>();
+                TrelloListFactory factory = Lookup.getDefault().lookup(TrelloListFactory.class);
+                for(TList list : account.getTrello().getBoardLists(getBoardID()))                
+                {
+                    lists.put(list.getId(), factory.createList(list));
+                }                                
+            }
+            return lists;               
+        }        
+        
         private synchronized Map<String, TrelloLabel> getLabelsById()
         {
             if(labels == null)
@@ -722,7 +737,19 @@ public class TrelloServiceImpl implements TrelloService
         public Collection<TrelloLabel> getLabels()
         {
             return Collections.unmodifiableCollection(getLabelsById().values());
-        }           
+        }  
+        
+        @Override
+        public TrelloList getList(String listID)
+        {
+            return getListsById().get(listID);
+        }
+        
+        @Override
+        public Collection<TrelloList> getLists()
+        {
+            return Collections.unmodifiableCollection(getListsById().values());
+        }          
 
         @Override
         public String toString()

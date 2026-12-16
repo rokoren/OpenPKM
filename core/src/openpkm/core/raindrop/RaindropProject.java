@@ -206,6 +206,7 @@ import openpkm.base.WatchLaterEventListener;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloBoard;
+import openpkm.trello.TrelloBoardProvider;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
@@ -222,7 +223,7 @@ import openpkm.youtube.YouTubeUtils;
  *
  * @author Rok Koren
  */
-public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TitleProviderExt, DescriptionProviderExt, ActionsProvider, TagsProvider, SourceProviders, BatchUpdateSupport
+public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TrelloBoardProvider, TitleProviderExt, DescriptionProviderExt, ActionsProvider, TagsProvider, SourceProviders, BatchUpdateSupport
 {
     public static final String PROP_TITLE       = "title";
     public static final String PROP_DESCRIPTION = "description";
@@ -828,6 +829,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
 // TODO Trello
 
+    @Override
     public TrelloAccount getTrelloAccount()
     {
         if(trelloAccount == null)
@@ -845,6 +847,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         return trelloAccount;
     }     
     
+    @Override
     public TrelloBoard getTrelloBoard()
     {
         if(trelloBoard == null)

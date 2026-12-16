@@ -5,20 +5,16 @@
 package openpkm.trello;
 
 import java.util.Comparator;
-import openpkm.base.NodePositionProvider;
-import openpkm.base.PropertiesProvider;
-import openpkm.base.StateSupport;
 
 /**
  *
  * @author Rok Koren
  */
-public interface TrelloList extends StateSupport, PropertiesProvider, NodePositionProvider
+public interface TrelloList
 {
     String getBoardID();  
     String getListID();
     String getListName();
-    void setListName(String name);
     Integer getListPosition();  
 
     public static Comparator<TrelloList> nameComparator() 

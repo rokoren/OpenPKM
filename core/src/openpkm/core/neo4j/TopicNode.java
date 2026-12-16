@@ -23,6 +23,7 @@ import javax.swing.JComponent;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
+import openpkm.base.IconsProvider;
 import openpkm.base.Topic;
 import openpkm.base.VisibilityProvider;
 import openpkm.core.raindrop.TopicRaindropWizardPanel1;
@@ -38,6 +39,7 @@ import org.openide.nodes.Children;
 import org.openide.nodes.Node;
 import org.openide.util.lookup.Lookups;
 import openpkm.base.TopicsGraphProvider;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -87,10 +89,15 @@ public class TopicNode extends AbstractNode
                 if(collection != null)
                 {
                     BufferedImage image = collection.getImage();
-                    if(image != null)
+                    if(image == null)
                     {
-                        return Utils.resizeImage(image, 16, 16);
-                    }                    
+                        IconsProvider icons = Lookup.getDefault().lookup(IconsProvider.class);
+                        return icons.getImage(IconsProvider.ICON.RAINDROP);                        
+                    }
+                    else
+                    {
+                        return Utils.resizeImage(image, 16, 16);                        
+                    }
                 }
             }
             catch(NumberFormatException e)

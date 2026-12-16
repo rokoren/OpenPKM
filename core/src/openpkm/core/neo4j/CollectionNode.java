@@ -10,6 +10,7 @@ import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.SortedSet;
@@ -23,13 +24,20 @@ import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.CollectionsGraphProvider;
 import openpkm.base.GtdCollection;
+import openpkm.base.IconsProvider;
 import openpkm.base.VisibilityProvider;
+import openpkm.trello.TrelloAccountsProvider;
+import openpkm.trello.TrelloBoard;
+import openpkm.trello.TrelloBoardProvider;
+import openpkm.trello.TrelloList;
+import openpkm.utils.Utils;
 import org.netbeans.api.project.Project;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
+import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
 
 /**
@@ -66,35 +74,25 @@ public class CollectionNode extends AbstractNode
     @Override
     public Action getPreferredAction()
     {
-        return new SelectTopic(provider, topic);
+        return new SelectCollection(provider, collection);
     }    
     
     private Image getIcon(boolean opened) 
     {
-        RaindropCollectionProvider raindrop = provider.getProvider().getLookup().lookup(RaindropCollectionProvider.class);
-        if(raindrop != null)
+        TrelloBoardProvider trelloProvider = provider.getProvider().getLookup().lookup(TrelloBoardProvider.class);
+        if(trelloProvider != null)
         {
-            try
+            TrelloBoard board = trelloProvider.getTrelloBoard();
+            if(board != null)
             {
-                RaindropCollection collection = raindrop.getRaindropAccount().getCollection(Integer.parseInt(topic.getTopicID()));  
-                if(collection != null)
+                TrelloList list = board.getList(collection.getCollectionID());
+                if(list != null)
                 {
-                    BufferedImage image = collection.getImage();
-                    if(image != null)
-                    {
-                        return Utils.resizeImage(image, 16, 16);
-                    }                    
+                    IconsProvider icons = Lookup.getDefault().lookup(IconsProvider.class);
+                    return icons.getImage(IconsProvider.ICON.TRELLO);
                 }
-            }
-            catch(NumberFormatException e)
-            {
-                LOG.fine(e.getMessage());
-            }             
-            catch(IOException e)
-            {
-                LOG.warning(e.getMessage());
-            }            
-        }
+            }                
+        }          
         return Utils.getTreeFolderIcon(opened);
     }
 
@@ -243,34 +241,23 @@ public class CollectionNode extends AbstractNode
         private final CollectionsGraphProvider provider;      
         private final GtdCollection collection; 
         
-        private List<RaindropChildrenCollection> collections;        
+        private Collection<TrelloList> lists;        
 
         public AddCollectionTrello(CollectionsGraphProvider provider, GtdCollection collection) 
         {
-            super("Add Topic from Raindrop");
+            super("Add Collection from Trello");
             this.provider = provider;
             this.collection = collection;
-            RaindropCollectionProvider raindrop = provider.getProvider().getLookup().lookup(RaindropCollectionProvider.class);
-            if(raindrop != null)
+            TrelloBoardProvider trelloProvider = provider.getProvider().getLookup().lookup(TrelloBoardProvider.class);
+            if(trelloProvider != null)
             {
-                try
+                TrelloBoard board = trelloProvider.getTrelloBoard();
+                if(board != null)
                 {
-                    RaindropCollection collection = raindrop.getRaindropAccount().getCollection(Integer.parseInt(topic.getTopicID())); 
-                    if(collection != null)
-                    {
-                        collections = raindrop.getRaindropAccount().getChildrenCollections(collection.getCollectionID());                        
-                    }
-                }
-                catch(NumberFormatException e)
-                {
-                    LOG.fine(e.getMessage());
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                  
+                    lists = board.getLists();
+                }                
             }          
-            setEnabled(collections != null && !collections.isEmpty());            
+            setEnabled(lists != null && !lists.isEmpty());            
         }
 
         @Override
