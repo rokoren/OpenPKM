@@ -10,9 +10,10 @@ import javax.swing.event.ChangeListener;
 import openpkm.base.FileTypeProvider;
 import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
+import openpkm.trello.TrelloBoard;
+import openpkm.trello.TrelloBoardProvider;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloLabel;
-import openpkm.trello.TrelloLabelProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -103,11 +104,16 @@ public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<W
         Lookup.Provider provider = (Lookup.Provider)descriptor.getProperty("provider");
         if(provider != null)
         {
-            TrelloLabelProvider labelProvider = provider.getLookup().lookup(TrelloLabelProvider.class);
-            if(labelProvider != null)
+            TrelloBoardProvider trelloProvider = provider.getLookup().lookup(TrelloBoardProvider.class);
+            if(trelloProvider != null)
             {
-                getComponent().setLabels(labelProvider.getLabels());                                 
-            }            
+                TrelloBoard trelloBoard = trelloProvider.getTrelloBoard();
+                if(trelloBoard != null)
+                {
+                    getComponent().setTrelloLists(trelloBoard); 
+                    getComponent().setLabels(trelloBoard);          
+                }
+            }                        
         }          
     }
 

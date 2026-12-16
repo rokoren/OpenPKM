@@ -7,7 +7,6 @@ package openpkm.core.trello;
 import java.awt.Color;
 import java.awt.Component;
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.Set;
 import java.util.TreeSet;
 import javafx.application.Platform;
@@ -22,6 +21,7 @@ import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
 import openpkm.trello.TrelloLabel;
 import openpkm.trello.TrelloLabelFactory;
+import openpkm.trello.TrelloLabelProvider;
 import openpkm.trello.TrelloList;
 import openpkm.trello.TrelloListProvider;
 import openpkm.utils.CircleIcon;
@@ -76,10 +76,10 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         lists.addAll(sorted);           
     }     
     
-    public void setLabels(Collection<TrelloLabel> coll)
+    public void setLabels(TrelloLabelProvider provider)
     {
         labels.removeAllElements();
-        labels.addAll(coll);
+        labels.addAll(provider.getLabels());
     }
     
     @Override
