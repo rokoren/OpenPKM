@@ -18,10 +18,12 @@ import java.util.logging.Logger;
 import java.util.prefs.Preferences;
 import openpkm.base.ChildrenDomain;
 import openpkm.base.ChildrenGoal;
+import openpkm.base.ChildrenGtdCollection;
 import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
 import openpkm.base.Domain;
 import openpkm.base.Goal;
+import openpkm.base.GtdCollection;
 import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
 import openpkm.base.Topic;
@@ -580,6 +582,308 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public void removeChildrenTopic(ChildrenTopic topic) {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
+    
+// TODO GtdCollection    
+    
+    @Override
+    public List<GtdCollection> getRootCollections(String projectID) 
+    {
+        List<GtdCollection> collections = new ArrayList<>();
+        EagerResult result = getDriver().executableQuery("MATCH (c:Collection {project: $project}) RETURN c.id AS ID, c.name AS name, c.tag AS tag")
+                .withParameters(Map.of("project", projectID))
+                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
+                .execute();    
+        
+        var records = result.records();
+        records.forEach(r -> {
+            GtdCollection collection = new CollectionImpl(r.get("ID").asString());
+            collection.setName(r.get("name").asString());
+            collection.setTag(r.get("tag").asString());
+            collections.add(collection);
+        });
+        return collections;
+    }
+    
+    @Override
+    public List<ChildrenGtdCollection> getChildrenCollections(String parentID) 
+    {
+        List<ChildrenGtdCollection> collections = new ArrayList<>();
+        EagerResult result = getDriver().executableQuery("MATCH (c:Collection)-[:SUBCLASS]->(:Collection {id: $id}) RETURN c.id AS ID, c.name AS name, c.tag AS tag")
+                .withParameters(Map.of("id", parentID))
+                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
+                .execute();    
+        
+        var records = result.records();
+        records.forEach(r -> {
+            ChildrenCollectionImpl collection = new ChildrenCollectionImpl(r.get("ID").asString());
+            collection.setParentID(parentID);
+            collection.setName(r.get("name").asString());
+            collection.setTag(r.get("tag").asString());
+            Optional<VisibilityProvider.Modifier> visibility = VisibilityProvider.Modifier.get(r.get("visibility").asString());
+            if(visibility.isPresent())
+            {
+                collection.setModifier(visibility.get());                
+            }
+            collections.add(collection);
+        });
+        return collections;
+    }    
+
+    @Override
+    public GtdCollection addRootCollection(String projectID, String name, String tag) 
+    {
+        Session session = null;
+        try
+        {
+            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
+            String collectionID = session.executeWrite(tx -> createRootCollection(tx, projectID, name, tag));
+            GtdCollection collection = new CollectionImpl(collectionID);
+            collection.setName(name);
+            collection.setTag(tag);
+            return collection;
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }
+        return null;
+    }
+    
+    @Override
+    public GtdCollection addRootCollection(String projectID, String collectionID, String name, String tag) 
+    {
+        Session session = null;
+        try
+        {
+            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
+            session.executeWriteWithoutResult(tx -> createRootCollection(tx, projectID, collectionID, name, tag));
+            GtdCollection collection = new CollectionImpl(collectionID);
+            collection.setName(name);
+            collection.setTag(tag);
+            return collection;
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }
+        return null;
+    }    
+
+    @Override
+    public void removeRootCollection(String collectionID) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    {
+        Session session = null;
+        try
+        {
+            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
+            String collectionID = session.executeWrite(tx -> createChildrenCollection(tx, parentID, name, tag, modifier));
+            ChildrenCollectionImpl collection = new ChildrenCollectionImpl(collectionID);
+            collection.setParentID(parentID);
+            collection.setName(name);
+            collection.setTag(tag);
+            collection.setModifier(modifier);
+            return collection;
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }        
+        return null;
+    }
+    
+    @Override
+    public ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    {
+        Session session = null;
+        try
+        {
+            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
+            session.executeWriteWithoutResult(tx -> createChildrenCollection(tx, parentID, collectionID, name, tag, modifier));
+            ChildrenCollectionImpl collection = new ChildrenCollectionImpl(collectionID);
+            collection.setParentID(parentID);
+            collection.setName(name);
+            collection.setTag(tag);
+            collection.setModifier(modifier);
+            return collection;
+        }
+        catch(Exception e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(session != null)
+            {
+                session.close();
+            }
+        }        
+        return null;
+    }    
+
+    @Override
+    public void removeChildrenCollection(ChildrenGtdCollection collection) 
+    {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }  
+    
+    private static String createRootCollection(TransactionContext tx, String projectID, String name, String tag) 
+    {
+        var result = tx.run("""
+            CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, tag: $tag})
+            RETURN c.id AS ID
+        """, Map.of("project", projectID, "name", name, "tag", tag));
+        var collection = result.single();
+        var collectionID = collection.get("ID").asString();
+        return collectionID;
+    }  
+
+    private static void createRootCollection(TransactionContext tx, String projectID, String collectionID, String name, String tag) 
+    {
+        tx.run("""
+            CREATE (c:Collection {id: $collectionID, createdDate: datetime(), project: $project, name: $name, tag: $tag})
+        """, Map.of("project", projectID, "collectionID", collectionID, "name", name, "tag", tag));
+    } 
+    
+    private static String createChildrenCollection(TransactionContext tx, String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    {
+        var result = tx.run("""
+            CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), name: $name, tag: $tag})
+            RETURN c.id AS ID
+        """, Map.of("name", name, "tag", tag));
+        var record = result.single();
+        var collectionID = record.get("ID").asString();
+        addCollectionToParent(tx, parentID, collectionID, modifier);
+        return collectionID;
+    }  
+    
+    private static void createChildrenCollection(TransactionContext tx, String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    {
+        var result = tx.run("""
+            CREATE (c:Collection {id: $collectionID, createdDate: datetime(), name: $name, tag: $tag})
+        """, Map.of("collectionID", collectionID, "name", name, "tag", tag));
+        addCollectionToParent(tx, parentID, collectionID, modifier);
+    }      
+    
+    private static void addCollectionToParent(TransactionContext tx, String parentID, String collectionID, VisibilityProvider.Modifier modifier) 
+    {
+        tx.run("""
+            MATCH (c:Collection {id: $collectionID})
+            MATCH (p:Collection {id: $parentID})
+            MERGE (c)-[:SUBCLASS {accessibility: $accessibility}]->(p)
+            """, Map.of("collectionID", collectionID, "parentID", parentID, "accessibility", modifier.toString())
+        );
+    }     
+    
+    private static class CollectionImpl implements GtdCollection
+    {
+        private final String collectionID;
+        
+        private String name, tag;
+
+        public CollectionImpl(String collectionID) 
+        {
+            this.collectionID = collectionID;
+        }
+                
+        @Override
+        public String getCollectionID() 
+        {
+            return collectionID;
+        }
+
+        @Override
+        public String getName() 
+        {
+            return name;
+        }
+
+        @Override
+        public void setName(String name) 
+        {
+            this.name = name;
+        }
+        
+        @Override
+        public String getTag() 
+        {
+            return tag;
+        }
+
+        @Override
+        public void setTag(String tag) 
+        {
+            this.tag = tag;
+        }  
+        
+        @Override
+        public String toString()
+        {
+            return getName();
+        }
+    }  
+    
+    private static final class ChildrenCollectionImpl extends CollectionImpl implements ChildrenGtdCollection, VisibilityProvider
+    {
+        private String parentID;
+        private VisibilityProvider.Modifier modifier;
+
+        public ChildrenCollectionImpl(String collectionID) 
+        {
+            super(collectionID);
+        }
+                
+        @Override
+        public String getParentID() 
+        {
+            return parentID;
+        }
+
+        @Override
+        public void setParentID(String parentID)
+        {
+            this.parentID = parentID;
+        }
+        
+        @Override
+        public VisibilityProvider.Modifier getModifier() 
+        {
+            return modifier;
+        }
+
+        @Override
+        public void setModifier(VisibilityProvider.Modifier modifier) 
+        {
+            this.modifier = modifier;
+        }        
+    }     
+    
+// TODO Goal    
     
     @Override
     public Goal getGoal(String goalID) throws NoSuchElementException

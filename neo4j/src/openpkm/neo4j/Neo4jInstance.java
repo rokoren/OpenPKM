@@ -13,10 +13,12 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 import openpkm.base.ChildrenDomain;
 import openpkm.base.ChildrenGoal;
+import openpkm.base.ChildrenGtdCollection;
 import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
 import openpkm.base.Domain;
 import openpkm.base.Goal;
+import openpkm.base.GtdCollection;
 import openpkm.base.Thought;
 import openpkm.base.Topic;
 import openpkm.base.VisibilityProvider;
@@ -75,6 +77,15 @@ public interface Neo4jInstance
     ChildrenTopic addChildrenTopic(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
     ChildrenTopic addChildrenTopic(String parentID, String topicID, String name, String tag, VisibilityProvider.Modifier modifier);
     void removeChildrenTopic(ChildrenTopic topic);
+    
+    List<GtdCollection> getRootCollections(String collectionID);
+    List<ChildrenGtdCollection> getChildrenCollections(String parentID);
+    GtdCollection addRootCollection(String projectID, String name, String tag);
+    GtdCollection addRootCollection(String projectID, String topicID, String name, String tag);
+    void removeRootCollection(String collectionID);
+    ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
+    ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier);
+    void removeChildrenCollection(ChildrenGtdCollection collection);    
    
     /*
     List<Goal> getRootGoals(String projectID);    
