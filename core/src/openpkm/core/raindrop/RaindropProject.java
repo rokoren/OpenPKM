@@ -77,9 +77,12 @@ import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.ChannelEventListener;
 import openpkm.base.ChildrenDomain;
+import openpkm.base.ChildrenGtdCollection;
 import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
 import openpkm.base.CloseSupport;
+import openpkm.base.CollectionsGraphProvider;
+import openpkm.base.CollectionsProvider;
 import openpkm.base.Content;
 import openpkm.base.ContentFactory;
 import openpkm.base.HtmlFilesProvider;
@@ -162,6 +165,7 @@ import openpkm.base.DomainsGraphProvider;
 import openpkm.base.DomainsProvider;
 import openpkm.base.DrawboardPdf;
 import openpkm.base.DrawboardPdfFactory;
+import openpkm.base.GtdCollection;
 import openpkm.base.LinkEventListener;
 import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteProvider;
@@ -257,6 +261,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private final List<UpdateCookie> cookies = new ArrayList();  
     private final List<Domain> selectedDomains = new ArrayList(); 
     private final List<Topic> selectedTopics = new ArrayList();    
+    private final List<GtdCollection> selectedCollections = new ArrayList(); 
     private final List<Thought> selectedThoughts = new ArrayList();   
     private final List<Action> actions = new ArrayList<>();
     
@@ -565,6 +570,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new HtmlFilesProviderImpl());  
                 list.add(new DomainsGraphProviderImpl());
                 list.add(new TopicsGraphProviderImpl()); 
+                list.add(new CollectionsGraphProviderImpl()); 
                 list.add(new ThoughtsGraphProviderImpl());  
                                 
                 list.addAll(sources.values());
@@ -5921,7 +5927,297 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             selectedTopics.add(topic);          
             changeSupport.fireChange();  
         }
-    }   
+    }  
+    
+// TODO CollectionsGraphProvider     
+    
+    private final class CollectionsGraphProviderImpl implements CollectionsGraphProvider, ChangeSupportProvider
+    {
+        private List<GtdCollection> rootCollections; 
+        
+        private final Map<String, GtdCollection> collections = new HashMap<>();
+        private final Map<String, List<ChildrenGtdCollection>> childrenCollections = new HashMap<>();        
+        private final ChangeSupport changeSupport = new ChangeSupport(this);  
+        
+        private List<GtdCollection> getCollections(List<? extends GtdCollection> parentCollections)
+        {
+            List<GtdCollection> collections = new ArrayList<>();
+            for(GtdCollection collection : parentCollections)
+            {
+                List<ChildrenGtdCollection> childrenCollections = getChildrenCollections(collection.getCollectionID());
+                collections.addAll(childrenCollections);
+                collections.addAll(getCollections(childrenCollections));
+            }  
+            return collections;
+        }
+        
+        @Override
+        public List<GtdCollection> getCollections()
+        {
+            return Collections.unmodifiableList(getCollections(getRootCollections()));
+        }        
+        
+        @Override
+        public List<GtdCollection> getRootCollections()
+        {
+            if(rootCollections == null)
+            {
+                rootCollections = getNeo4jInstance().getRootCollections(getProjectDirectory().getName());
+                for(GtdCollection collection : rootCollections)
+                {
+                    collections.put(collection.getCollectionID(), collection);
+                }
+            }
+            return rootCollections;
+        }
+        
+        @Override
+        public List<ChildrenGtdCollection> getChildrenCollections(String parentID)
+        {
+            List<ChildrenGtdCollection> list = childrenCollections.get(parentID);
+            if(list == null)
+            {
+                list = getNeo4jInstance().getChildrenCollections(parentID);
+                childrenCollections.put(parentID, list);
+                for(GtdCollection collection : list)
+                {
+                    collections.put(collection.getCollectionID(), collection);
+                }
+            }  
+            return list;
+        }          
+        
+        @Override
+        public void addRootCollection(String name, String tag) 
+        {
+            GtdCollection collection = getNeo4jInstance().addRootCollection(getProjectDirectory().getName(), name, tag);
+            if(collection != null)
+            {
+                getRootCollections().add(collection);
+                collections.put(collection.getCollectionID(), collection);
+                changeSupport.fireChange();                 
+            }             
+        }
+        
+        @Override
+        public void addRootCollection(String collectionID, String name, String tag) 
+        {
+            GtdCollection collection = getNeo4jInstance().addRootCollection(getProjectDirectory().getName(), collectionID, name, tag);
+            if(collection != null)
+            {
+                getRootCollections().add(collection);
+                collections.put(collection.getCollectionID(), collection);
+                changeSupport.fireChange();                 
+            }             
+        }        
+
+        @Override
+        public void removeRootCollection(GtdCollection collection) 
+        {
+            getRootCollections().remove(collection); 
+            collections.remove(collection.getCollectionID());
+            changeSupport.fireChange();
+        }  
+        
+        @Override
+        public void addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        {
+            ChildrenGtdCollection collection = getNeo4jInstance().addChildrenCollection(parentID, name, tag, modifier);
+            if(collection != null)
+            {
+                getChildrenCollections(collection.getParentID()).add(collection);
+                collections.put(collection.getCollectionID(), collection);
+                changeSupport.fireChange();                 
+            }
+        }
+        
+        @Override
+        public void addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        {
+            ChildrenGtdCollection collection = getNeo4jInstance().addChildrenCollection(parentID, collectionID, name, tag, modifier);
+            if(collection != null)
+            {
+                getChildrenCollections(collection.getParentID()).add(collection);
+                collections.put(collection.getCollectionID(), collection);
+                changeSupport.fireChange();                 
+            }
+        }        
+
+        @Override
+        public void removeChildrenCollection(ChildrenGtdCollection collection) 
+        {
+            getChildrenCollections(collection.getParentID()).remove(collection);
+            collections.remove(collection.getCollectionID());
+            changeSupport.fireChange(); 
+        } 
+        
+        @Override
+        public List<String> getTags(GtdCollection collection)
+        {
+            List<ChildrenGtdCollection> collections = getChildrenCollections(collection.getCollectionID());
+            if(collections.isEmpty())
+            {
+                List<String> tags = new ArrayList<>(1);
+                tags.add(collection.getTag());
+                return Collections.unmodifiableList(tags);
+            }
+            List<String> tags = new ArrayList<>();
+            tags.add(collection.getTag());
+            for(ChildrenGtdCollection childrenCollection : collections)
+            {
+                tags.addAll(getTags(childrenCollection));                
+            }
+            return Collections.unmodifiableList(tags);
+        }
+
+        @Override
+        public Lookup.Provider getProvider() 
+        {
+            return RaindropProject.this;
+        }
+
+        @Override
+        public void addChangeListener(ChangeListener listener) 
+        {
+            changeSupport.addChangeListener(listener);
+        }
+
+        @Override
+        public void removeChangeListener(ChangeListener listener) 
+        {
+            changeSupport.removeChangeListener(listener);
+        }
+
+        @Override
+        public Collection<GtdCollection> getSelectedCollections() 
+        {
+            if(selectedCollections == null)
+            {
+                return Collections.EMPTY_LIST;
+            }
+            return Collections.unmodifiableCollection(selectedCollections);
+        }
+        
+        @Override
+        public void clearSelectedCollections()
+        {
+            selectedCollections.clear();
+            changeSupport.fireChange();
+        }
+
+        @Override
+        public boolean isTag(TagsProvider provider) 
+        {
+            if(selectedCollections.isEmpty())
+            {
+                return true;
+            }
+            else
+            {
+                Set<String> tags = getTags(getSelectedCollections());
+                for(String tag : provider.getTags())
+                {
+                    if(tags.contains(tag))
+                    {
+                        return true;
+                    }
+                }                
+            }
+            return false;
+        } 
+        
+        @Override
+        public boolean isCollection(CollectionsProvider provider)
+        {
+            Set<String> collections = provider.getCollections();
+            if(selectedCollections.isEmpty() || collections.isEmpty())
+            {
+                return true;
+            }
+            else
+            {
+                Iterator<GtdCollection> iterator1 = getSelectedCollections().iterator();
+                while(iterator1.hasNext())
+                {
+                    String treeID = getTreeID(iterator1.next());
+                    Iterator<String> iterator2 = collections.iterator();
+                    while(iterator2.hasNext())
+                    {
+                        if(iterator2.next().startsWith(treeID))
+                        {
+                            return true;
+                        }                        
+                    }
+                }                
+            }
+            return false;            
+        }
+        
+        @Override
+        public String getTreeID(GtdCollection collection)
+        {
+            if(collection instanceof ChildrenGtdCollection)
+            {
+                ChildrenGtdCollection childrenCollection = (ChildrenGtdCollection)collection;
+                GtdCollection parentCollection = collections.get(childrenCollection.getParentID());
+                if(parentCollection != null)
+                {
+                    StringBuilder sb = new StringBuilder();                        
+                    sb.append(getTreeID(parentCollection));
+                    sb.append(collection.getCollectionID());
+                    return sb.toString();
+                }  
+            }
+            return collection.getCollectionID();
+        }
+        
+        private Set<String> getRootCollections(Collection<GtdCollection> collections)
+        {
+            Set<String> rootCollections = new HashSet<>();
+            for(GtdCollection collection : collections)
+            {
+                GtdCollection rootCollection = getRootCollection(collection);
+                if(rootCollection != null)
+                {
+                    rootCollections.add(rootCollection.getCollectionID());                    
+                }
+            }
+            return Collections.unmodifiableSet(rootCollections);            
+        }
+        
+        private GtdCollection getRootCollection(GtdCollection collection)
+        {
+            if(collection instanceof ChildrenGtdCollection)
+            {
+                ChildrenGtdCollection childrenCollection = (ChildrenGtdCollection)collection;
+                GtdCollection parentCollection = collections.get(childrenCollection.getParentID());
+                if(parentCollection != null)
+                {
+                    return getRootCollection(parentCollection);
+                }   
+                return null;
+            }
+            return collection;
+        }
+        
+        @Override
+        public Set<String> getTags(Collection<GtdCollection> collections)
+        {
+            Set<String> tags = new HashSet<>();
+            for(GtdCollection collection : collections)
+            {
+                tags.addAll(getTags(collection));
+            }
+            return Collections.unmodifiableSet(tags);
+        }
+
+        @Override
+        public void selectCollection(GtdCollection collection) 
+        {
+            selectedCollections.add(collection);          
+            changeSupport.fireChange();  
+        }
+    }      
     
 // TODO ThoughtsGraphProvider    
     
