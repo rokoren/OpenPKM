@@ -17,6 +17,8 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ActionsProvider;
 import openpkm.base.ChangeSupportProvider;
+import openpkm.base.CollectionsGraphProvider;
+import openpkm.base.CollectionsProvider;
 import openpkm.base.DataGroupProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DisplayNameProvider.TextFormat;
@@ -195,6 +197,7 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
         private final FilterTagsProvider filterTags;
         private final DomainsGraphProvider domainProvider;
         private final TopicsGraphProvider topicProvider;
+        private final CollectionsGraphProvider collectionProvider;
         private final GoalsGraphProvider goalProvider;
         private final ThoughtsGraphProvider thoughtProvider;
 
@@ -219,6 +222,12 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
             {
                 csp.addChangeListener(this);
             }
+            
+            collectionProvider = provider.getProvider().getLookup().lookup(CollectionsGraphProvider.class);
+            if(collectionProvider instanceof ChangeSupportProvider csp)
+            {
+                csp.addChangeListener(this);
+            }            
             
             goalProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
             if(goalProvider instanceof ChangeSupportProvider csp)
@@ -274,6 +283,7 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
                                 boolean isTag = true;
                                 boolean isDomain = true;
                                 boolean isTopic = true;
+                                boolean isCollection = true;
                                 boolean isGoal = true;
                                 boolean isThought = true;
                                 boolean isDeleted = false;
@@ -312,6 +322,15 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
                                         isTopic = topicProvider.isTopic(topicsProvider);
                                     }                                                                                    
                                 }
+                                
+                                if(collectionProvider != null)
+                                {
+                                    CollectionsProvider collectionsProvider = source.getLookup().lookup(CollectionsProvider.class);
+                                    if(collectionsProvider != null)
+                                    {
+                                        isCollection = collectionProvider.isCollection(collectionsProvider);
+                                    }                                                                                    
+                                }                                
 
                                 if(goalProvider != null)
                                 {
@@ -331,7 +350,7 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
                                     }                                                                                   
                                 }                         
                                                                 
-                                if(isTag && isDomain && isTopic && isGoal && isThought && !isDeleted)                    
+                                if(isTag && isDomain && isTopic && isCollection && isGoal && isThought && !isDeleted)                    
                                 {                                                                      
                                     sorted.add(data);                  
                                 }                                                                                                                                                                                                                                                                                                  
@@ -378,7 +397,12 @@ public class DataGroupNode extends AbstractNode implements NodeSupport, ChangeLi
             if(topicProvider instanceof ChangeSupportProvider csp)
             {
                 csp.removeChangeListener(this);
-            }   
+            } 
+            
+            if(collectionProvider instanceof ChangeSupportProvider csp)
+            {
+                csp.removeChangeListener(this);
+            }               
             
             if(goalProvider instanceof ChangeSupportProvider csp)
             {

@@ -15,6 +15,8 @@ import java.util.logging.Logger;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
+import openpkm.base.CollectionsGraphProvider;
+import openpkm.base.CollectionsProvider;
 import openpkm.base.DataGroupProvider;
 import org.netbeans.api.settings.ConvertAsProperties;
 import org.openide.awt.ActionID;
@@ -191,6 +193,12 @@ public final class BookshelfTopComponent extends TopComponent implements Explore
                         csp.removeChangeListener(this);
                     }  
                     
+                    CollectionsGraphProvider collectionProvider = provider.getProvider().getLookup().lookup(CollectionsGraphProvider.class);
+                    if(collectionProvider instanceof ChangeSupportProvider csp)
+                    {
+                        csp.removeChangeListener(this);
+                    }                      
+                    
                     GoalsGraphProvider goalProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
                     if(goalProvider instanceof ChangeSupportProvider csp)
                     {
@@ -217,6 +225,12 @@ public final class BookshelfTopComponent extends TopComponent implements Explore
                     
                     TopicsGraphProvider topicProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
                     if(topicProvider instanceof ChangeSupportProvider csp)
+                    {
+                        csp.addChangeListener(this);
+                    }   
+                    
+                    CollectionsGraphProvider collectionProvider = provider.getProvider().getLookup().lookup(CollectionsGraphProvider.class);
+                    if(collectionProvider instanceof ChangeSupportProvider csp)
                     {
                         csp.addChangeListener(this);
                     }                      
@@ -284,6 +298,7 @@ public final class BookshelfTopComponent extends TopComponent implements Explore
                             boolean isTag = true;
                             boolean isDomain = true;
                             boolean isTopic = true;
+                            boolean isCollection = true;
                             boolean isGoal = true;
                             boolean isThought = true;
 
@@ -331,6 +346,24 @@ public final class BookshelfTopComponent extends TopComponent implements Explore
                                     }            
                                 }                                                                                    
                             }
+                            
+                            CollectionsGraphProvider collectionProvider = provider.getProvider().getLookup().lookup(CollectionsGraphProvider.class);
+                            if(collectionProvider != null)
+                            {
+                                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                                if(sourceProvider != null)
+                                {
+                                    Source source = sourceProvider.getSource();
+                                    if(source != null)
+                                    {
+                                        CollectionsProvider collectionsProvider = source.getLookup().lookup(CollectionsProvider.class);
+                                        if(collectionsProvider != null)
+                                        {
+                                            isCollection = collectionProvider.isCollection(collectionsProvider);
+                                        }                                                 
+                                    }            
+                                }                                                                                    
+                            }                            
 
                             GoalsGraphProvider goalProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
                             if(goalProvider != null)
@@ -360,7 +393,7 @@ public final class BookshelfTopComponent extends TopComponent implements Explore
                                 }                                                                                    
                             }                              
 
-                            if(isTag && isDomain && isTopic && isGoal && isThought)                    
+                            if(isTag && isDomain && isTopic && isCollection && isGoal && isThought)                    
                             {
                                 sorted.add(data);                  
                             }                        
