@@ -2,18 +2,29 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package openpkm.core.neo4j;
+package openpkm.core.trello;
+
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.logging.Logger;
+import javax.swing.DefaultComboBoxModel;
+import openpkm.trello.TrelloList;
+import openpkm.trello.TrelloListProvider;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
-public class DomainVisualPanel1 extends javax.swing.JPanel {
-
+public class CollectionTrelloVisualPanel1 extends javax.swing.JPanel 
+{
+    private static final Logger LOG = Logger.getLogger(CollectionTrelloVisualPanel1.class.getName());
+    
+    private final DefaultComboBoxModel<TrelloList> model = new DefaultComboBoxModel<>();
+    
     /**
-     * Creates new form DomainVisualPanel1
+     * Creates new form CollectionTrelloVisualPanel1
      */
-    public DomainVisualPanel1() {
+    public CollectionTrelloVisualPanel1() {
         initComponents();
     }
     
@@ -21,17 +32,25 @@ public class DomainVisualPanel1 extends javax.swing.JPanel {
     public String getName() 
     {
         return "General";
-    }    
-    
-    public String getDomainName()
+    }  
+
+    public void setTrelloLists(TrelloListProvider provider)
     {
-        return jTextField1.getText().trim();
+        Set<TrelloList> sorted = new TreeSet<TrelloList>(TrelloList.nameComparator());
+        model.removeAllElements();
+        sorted.addAll(provider.getLists());
+        model.addAll(sorted);           
+    }  
+    
+    public TrelloList getTrelloList()
+    {
+        return (TrelloList)model.getSelectedItem();
     }
     
-    public String getDomainTag()
+    public String getTag()
     {
-        return jTextField2.getText().trim();
-    }    
+        return jTextField1.getText().trim();
+    }      
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -44,14 +63,15 @@ public class DomainVisualPanel1 extends javax.swing.JPanel {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        jComboBox1 = new javax.swing.JComboBox<>();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
         jLabel2 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        jTextField1 = new javax.swing.JTextField();
 
         setLayout(new java.awt.GridBagLayout());
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(DomainVisualPanel1.class, "DomainVisualPanel1.jLabel1.text") + ":"); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/openpkm/core/resources/trello-logo-icon.png"))); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(CollectionTrelloVisualPanel1.class, "CollectionTrelloVisualPanel1.jLabel1.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -60,12 +80,12 @@ public class DomainVisualPanel1 extends javax.swing.JPanel {
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
         add(jLabel1, gridBagConstraints);
 
-        jTextField1.setColumns(20);
+        jComboBox1.setModel(model);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jTextField1, gridBagConstraints);
+        add(jComboBox1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -73,7 +93,7 @@ public class DomainVisualPanel1 extends javax.swing.JPanel {
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler1, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(DomainVisualPanel1.class, "DomainVisualPanel1.jLabel2.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(CollectionTrelloVisualPanel1.class, "CollectionTrelloVisualPanel1.jLabel2.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -81,19 +101,21 @@ public class DomainVisualPanel1 extends javax.swing.JPanel {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
         add(jLabel2, gridBagConstraints);
+
+        jTextField1.setColumns(20);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jTextField2, gridBagConstraints);
+        add(jTextField1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
+    private javax.swing.JComboBox<TrelloList> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
     // End of variables declaration//GEN-END:variables
 }

@@ -22,7 +22,7 @@ import org.openide.util.ImageUtilities;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class TopicRaindropVisualPanel1 extends javax.swing.JPanel 
 {

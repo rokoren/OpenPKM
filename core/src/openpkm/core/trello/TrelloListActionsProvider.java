@@ -14,7 +14,7 @@ import org.openide.NotifyDescriptor;
 
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
 public class TrelloListActionsProvider extends AbstractListActionsProvider
 {
@@ -49,7 +49,7 @@ public class TrelloListActionsProvider extends AbstractListActionsProvider
             if (retVal == NotifyDescriptor.OK_OPTION) 
             {
                 String name = ((NotifyDescriptor.InputLine) d).getInputText();
-                provider.createList(name);
+                //provider.createList(name);
             }
         }
     }      

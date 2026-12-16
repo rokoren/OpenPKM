@@ -26,7 +26,7 @@ import openpkm.base.CollectionsGraphProvider;
 import openpkm.base.GtdCollection;
 import openpkm.base.IconsProvider;
 import openpkm.base.VisibilityProvider;
-import openpkm.trello.TrelloAccountsProvider;
+import openpkm.core.trello.CollectionTrelloWizardPanel1;
 import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloBoardProvider;
 import openpkm.trello.TrelloList;
@@ -206,7 +206,7 @@ public class CollectionNode extends AbstractNode
         public void actionPerformed(ActionEvent evt) 
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-            panels.add(new TopicWizardPanel1());
+            panels.add(new GraphWizardPanel1());
             panels.add(new AccessibilityWizardPanel2());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
@@ -228,8 +228,8 @@ public class CollectionNode extends AbstractNode
             wiz.setTitle("Add Collection");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
-                String name = (String) wiz.getProperty("name");
-                String tag = (String) wiz.getProperty("tag");
+                String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
+                String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
                 VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
                 provider.addChildrenCollection(collection.getCollectionID(), name, tag, visibilityModifier);
             }
@@ -264,7 +264,7 @@ public class CollectionNode extends AbstractNode
         public void actionPerformed(ActionEvent evt) 
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-            panels.add(new TopicRaindropWizardPanel1(collections));
+            panels.add(new CollectionTrelloWizardPanel1());
             panels.add(new AccessibilityWizardPanel2());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
@@ -283,13 +283,14 @@ public class CollectionNode extends AbstractNode
             WizardDescriptor wiz = new WizardDescriptor(new WizardDescriptor.ArrayIterator<WizardDescriptor>(panels));
             // {0} will be replaced by WizardDesriptor.Panel.getComponent().getName()
             wiz.setTitleFormat(new MessageFormat("{0}"));
-            wiz.setTitle("Add Topic from Raindrop");        
+            wiz.setTitle("Add Collection from Trello");  
+            wiz.putProperty("provider", provider.getProvider());
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
-                RaindropCollection collection = (RaindropCollection) wiz.getProperty("collection");
-                String tag = (String) wiz.getProperty("tag");
+                TrelloList trelloList = (TrelloList) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TRELLO_LIST);
+                String tag = (String) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TAG);
                 VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                provider.addChildrenTopic(topic.getTopicID(), collection.getCollectionID() + "", collection.getTitle(), tag, visibilityModifier);
+                provider.addChildrenCollection(collection.getCollectionID(), trelloList.getListID() + "", trelloList.getListName(), tag, visibilityModifier);
             }
         }
     }     

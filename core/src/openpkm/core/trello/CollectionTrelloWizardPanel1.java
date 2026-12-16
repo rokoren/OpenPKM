@@ -2,33 +2,39 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.neo4j;
+package openpkm.core.trello;
 
 import javax.swing.event.ChangeListener;
+import openpkm.trello.TrelloListProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
+import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
-public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor> 
-{
+public class CollectionTrelloWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
+{ 
+    public static final String PROP_TRELLO_LIST = "trello.list";
+    public static final String PROP_TAG         = "tag";
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
      */
-    private DomainVisualPanel1 component;
+    private CollectionTrelloVisualPanel1 component;
 
     // Get the visual component for the panel. In this template, the component
     // is kept separate. This can be more efficient: if the wizard is created
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public DomainVisualPanel1 getComponent() {
+    public CollectionTrelloVisualPanel1 getComponent() 
+    {
         if (component == null) {
-            component = new DomainVisualPanel1();
+            component = new CollectionTrelloVisualPanel1();
         }
         return component;
     }
@@ -54,10 +60,10 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     @Override
     public void validate() throws WizardValidationException 
     {        
-        if (getComponent().getDomainName().equals("")) 
+        if(getComponent().getTrelloList()== null)
         {
-            throw new WizardValidationException(null, "Name can not be empty", null);
-        }       
+            throw new WizardValidationException(null, "Trello List can not be empty", null);
+        }     
     }     
 
     @Override
@@ -72,15 +78,22 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     public void readSettings(WizardDescriptor wiz) 
     {
         // use wiz.getProperty to retrieve previous panel state
+        Lookup.Provider provider = (Lookup.Provider)wiz.getProperty("provider");
+        if(provider != null)
+        {
+            TrelloListProvider trelloProvider = provider.getLookup().lookup(TrelloListProvider.class);
+            if(trelloProvider != null)
+            {
+                getComponent().setTrelloLists(trelloProvider);                                 
+            }            
+        }  
     }
 
     @Override
     public void storeSettings(WizardDescriptor wiz) 
     {
         // use wiz.putProperty to remember current panel state
-        String name = getComponent().getDomainName();
-        String tag = getComponent().getDomainTag();
-        wiz.putProperty("name", name); 
-        wiz.putProperty("tag", tag); 
-    }    
+        wiz.putProperty(PROP_TRELLO_LIST, getComponent().getTrelloList()); 
+        wiz.putProperty(PROP_TAG, getComponent().getTag()); 
+    }      
 }

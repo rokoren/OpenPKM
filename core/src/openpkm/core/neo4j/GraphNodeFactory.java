@@ -48,6 +48,8 @@ import org.openide.util.ImageUtilities;
 import org.openide.util.lookup.Lookups;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.core.raindrop.DomainRaindropWizardPanel1;
+import openpkm.core.trello.CollectionTrelloWizardPanel1;
+import openpkm.trello.TrelloList;
 
 /**
  *
@@ -247,7 +249,7 @@ public class GraphNodeFactory implements NodeFactory
             public void actionPerformed(ActionEvent evt) 
             {
                 List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-                panels.add(new DomainWizardPanel1());
+                panels.add(new GraphWizardPanel1());
                 String[] steps = new String[panels.size()];
                 for (int i = 0; i < panels.size(); i++) 
                 {
@@ -269,8 +271,8 @@ public class GraphNodeFactory implements NodeFactory
                 wiz.setTitle("Add Root Domain");        
                 if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
                 {
-                    String name = (String) wiz.getProperty("name");
-                    String tag = (String) wiz.getProperty("tag");
+                    String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
+                    String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
                     provider.addRootDomain(name, tag);
                 }
             }
@@ -503,7 +505,7 @@ public class GraphNodeFactory implements NodeFactory
             public void actionPerformed(ActionEvent evt) 
             {
                 List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-                panels.add(new TopicWizardPanel1());
+                panels.add(new GraphWizardPanel1());
                 String[] steps = new String[panels.size()];
                 for (int i = 0; i < panels.size(); i++) 
                 {
@@ -525,8 +527,8 @@ public class GraphNodeFactory implements NodeFactory
                 wiz.setTitle("Add Root Topic");        
                 if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
                 {
-                    String name = (String) wiz.getProperty("name");
-                    String tag = (String) wiz.getProperty("tag");
+                    String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
+                    String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
                     provider.addRootTopic(name, tag);
                 }
             }
@@ -648,7 +650,7 @@ public class GraphNodeFactory implements NodeFactory
             return new Action[]
             {
                 new AddNode(collectionProvider),
-                new AddNodeRaindrop(collectionProvider),
+                new AddNodeTrello(collectionProvider),
                 new ClearSelectedNodes(collectionProvider)
             };
         }
@@ -759,7 +761,7 @@ public class GraphNodeFactory implements NodeFactory
             public void actionPerformed(ActionEvent evt) 
             {
                 List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-                panels.add(new TopicWizardPanel1());
+                panels.add(new GraphWizardPanel1());
                 String[] steps = new String[panels.size()];
                 for (int i = 0; i < panels.size(); i++) 
                 {
@@ -781,43 +783,28 @@ public class GraphNodeFactory implements NodeFactory
                 wiz.setTitle("Add Root Topic");        
                 if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
                 {
-                    String name = (String) wiz.getProperty("name");
-                    String tag = (String) wiz.getProperty("tag");
+                    String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
+                    String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
                     provider.addRootCollection(name, tag);
                 }
             }
         }  
         
-        private static final class AddNodeRaindrop extends AbstractAction
+        private static final class AddNodeTrello extends AbstractAction
         {
-            private final CollectionsGraphProvider provider; 
+            private final CollectionsGraphProvider provider;                       
             
-            private List<RaindropChildrenCollection> collections;             
-            
-            public AddNodeRaindrop(CollectionsGraphProvider provider) 
+            public AddNodeTrello(CollectionsGraphProvider provider) 
             {
-                super("Add Root Collection from Raindrop");
+                super("Add Root Collection from Trello");
                 this.provider = provider;
-                RaindropCollectionProvider raindrop = provider.getProvider().getLookup().lookup(RaindropCollectionProvider.class);
-                if(raindrop != null)
-                {
-                    try
-                    {
-                        collections = raindrop.getRaindropAccount().getChildrenCollections(raindrop.getRaindropCollection().getCollectionID());
-                    }
-                    catch(IOException e)
-                    {
-                        LOG.warning(e.getMessage());
-                    }                      
-                }
-                setEnabled(collections != null && !collections.isEmpty());
             }
 
             @Override
             public void actionPerformed(ActionEvent evt) 
             {
                 List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-                panels.add(new TopicRaindropWizardPanel1(collections));
+                panels.add(new CollectionTrelloWizardPanel1());
                 String[] steps = new String[panels.size()];
                 for (int i = 0; i < panels.size(); i++) 
                 {
@@ -836,12 +823,13 @@ public class GraphNodeFactory implements NodeFactory
                 WizardDescriptor wiz = new WizardDescriptor(new WizardDescriptor.ArrayIterator<WizardDescriptor>(panels));
                 // {0} will be replaced by WizardDesriptor.Panel.getComponent().getName()
                 wiz.setTitleFormat(new MessageFormat("{0}"));
-                wiz.setTitle("Add Root Topic from Raindrop");        
+                wiz.setTitle("Add Root Collection from Trello");    
+                wiz.putProperty("provider", provider.getProvider());
                 if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
                 {
-                    RaindropCollection collection = (RaindropCollection) wiz.getProperty("collection");
-                    String tag = (String) wiz.getProperty("tag");
-                    provider.addRootCollection(collection.getCollectionID() + "", collection.getTitle(), tag);
+                    TrelloList trelloList = (TrelloList) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TRELLO_LIST);
+                    String tag = (String) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TAG);
+                    provider.addRootCollection(trelloList.getListID(), trelloList.getListName(), tag);
                 }
             }
         }          

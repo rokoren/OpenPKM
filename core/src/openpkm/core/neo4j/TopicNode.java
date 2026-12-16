@@ -222,7 +222,7 @@ public class TopicNode extends AbstractNode
         public void actionPerformed(ActionEvent evt) 
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-            panels.add(new TopicWizardPanel1());
+            panels.add(new GraphWizardPanel1());
             panels.add(new AccessibilityWizardPanel2());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
@@ -244,8 +244,8 @@ public class TopicNode extends AbstractNode
             wiz.setTitle("Add Topic");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
-                String name = (String) wiz.getProperty("name");
-                String tag = (String) wiz.getProperty("tag");
+                String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
+                String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
                 VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
                 provider.addChildrenTopic(topic.getTopicID(), name, tag, visibilityModifier);
             }

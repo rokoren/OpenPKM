@@ -13,7 +13,7 @@ import org.openide.util.HelpCtx;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class TopicRaindropWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
