@@ -5,7 +5,8 @@
 package openpkm.core.trello;
 
 import javax.swing.event.ChangeListener;
-import openpkm.trello.TrelloListProvider;
+import openpkm.trello.TrelloBoard;
+import openpkm.trello.TrelloBoardProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -81,10 +82,14 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
         Lookup.Provider provider = (Lookup.Provider)wiz.getProperty("provider");
         if(provider != null)
         {
-            TrelloListProvider trelloProvider = provider.getLookup().lookup(TrelloListProvider.class);
+            TrelloBoardProvider trelloProvider = provider.getLookup().lookup(TrelloBoardProvider.class);
             if(trelloProvider != null)
             {
-                getComponent().setTrelloLists(trelloProvider);                                 
+                TrelloBoard trelloBoard = trelloProvider.getTrelloBoard();
+                if(trelloBoard != null)
+                {
+                    getComponent().setTrelloLists(trelloBoard);                                                     
+                }
             }            
         }  
     }

@@ -20,7 +20,6 @@ public class TrelloWizardPanel implements WizardDescriptor.ValidatingPanel<Wizar
 {
     public static final String PROP_TRELLO_ACCOUNT = "trello.account";
     public static final String PROP_TRELLO_BOARD   = "trello.board";
-    public static final String PROP_TRELLO_LIST    = "trello.list";
     
     private TrelloVisualPanel component;
 
@@ -84,15 +83,14 @@ public class TrelloWizardPanel implements WizardDescriptor.ValidatingPanel<Wizar
     {
         descriptor.putProperty(PROP_TRELLO_ACCOUNT, getComponent().getAccount());
         descriptor.putProperty(PROP_TRELLO_BOARD, getComponent().getBoard());
-        descriptor.putProperty(PROP_TRELLO_LIST, getComponent().getList());
     }
 
     @Override
     public void validate() throws WizardValidationException 
     {
-        if(getComponent().getList()== null)
+        if(getComponent().getBoard()== null)
         {
-            throw new WizardValidationException(null, "List can not be empty", null);
+            throw new WizardValidationException(null, "Trello Board can not be empty", null);
         } 
     }      
 }

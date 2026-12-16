@@ -11,9 +11,6 @@ import javax.swing.DefaultComboBoxModel;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloBoard;
-import openpkm.trello.TrelloList;
-import openpkm.trello.TrelloListFactory;
-import openpkm.trello.TrelloService;
 import org.openide.util.Lookup;
 
 /**
@@ -26,7 +23,6 @@ public class TrelloVisualPanel extends javax.swing.JPanel
     
     private final DefaultComboBoxModel<TrelloAccount> accounts = new DefaultComboBoxModel<>();  
     private final DefaultComboBoxModel<TrelloBoard> boards = new DefaultComboBoxModel<>();     
-    private final DefaultComboBoxModel<TrelloList> lists = new DefaultComboBoxModel<>();  
     
     /**
      * Creates new form TrelloVisualPanel
@@ -64,11 +60,6 @@ public class TrelloVisualPanel extends javax.swing.JPanel
     {
         return (TrelloBoard)boards.getSelectedItem();
     }    
-    
-    public TrelloList getList()
-    {
-        return (TrelloList)lists.getSelectedItem();
-    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -85,9 +76,6 @@ public class TrelloVisualPanel extends javax.swing.JPanel
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
         jLabel2 = new javax.swing.JLabel();
         jComboBox2 = new javax.swing.JComboBox<>();
-        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
-        jLabel3 = new javax.swing.JLabel();
-        jComboBox3 = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -125,34 +113,11 @@ public class TrelloVisualPanel extends javax.swing.JPanel
         add(jLabel2, gridBagConstraints);
 
         jComboBox2.setModel(boards);
-        jComboBox2.addActionListener(this::board);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jComboBox2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
-        add(filler2, gridBagConstraints);
-
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel3, org.openide.util.NbBundle.getMessage(TrelloVisualPanel.class, "TrelloVisualPanel.jLabel3.text") + ":"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
-        add(jLabel3, gridBagConstraints);
-
-        jComboBox3.setModel(lists);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jComboBox3, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void account(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_account
@@ -167,33 +132,12 @@ public class TrelloVisualPanel extends javax.swing.JPanel
         }
     }//GEN-LAST:event_account
 
-    private void board(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_board
-        // TODO add your handling code here:
-        lists.removeAllElements();
-        TrelloAccount account = (TrelloAccount)accounts.getSelectedItem();
-        TrelloBoard board = (TrelloBoard)boards.getSelectedItem();
-        if(account != null && board != null)
-        {
-            TrelloListFactory factory = Lookup.getDefault().lookup(TrelloListFactory.class);
-            TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
-            if(service != null && factory != null)
-            {               
-                SortedSet<TrelloList> sorted = new TreeSet<TrelloList>(TrelloList.nameComparator());
-                sorted.addAll(service.getLists(board, factory, account.getTrello()));                     
-                lists.addAll(sorted);                
-            }              
-        }    
-    }//GEN-LAST:event_board
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
-    private javax.swing.Box.Filler filler2;
     private javax.swing.JComboBox<TrelloAccount> jComboBox1;
     private javax.swing.JComboBox<TrelloBoard> jComboBox2;
-    private javax.swing.JComboBox<TrelloList> jComboBox3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     // End of variables declaration//GEN-END:variables
 }

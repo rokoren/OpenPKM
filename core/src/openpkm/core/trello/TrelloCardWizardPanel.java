@@ -24,6 +24,9 @@ import org.openide.util.Lookup;
  */
 public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
+    public static final String PROP_TRELLO_LIST  = "trello.list";
+    public static final String PROP_TRELLO_LABEL = "trello.label";
+    
     private JComboBox<VisibilityProvider.Modifier> comboBox1;  
     private JComboBox<FileTypeProvider> comboBox2;     
     
@@ -72,7 +75,11 @@ public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<W
     
     @Override
     public void validate() throws WizardValidationException 
-    {        
+    { 
+        if (getComponent().getTrelloList() == null) 
+        {
+            throw new WizardValidationException(getComponent(), "Trello List can not be empty", null);
+        }          
         if (getComponent().getTitle().isEmpty()) 
         {
             throw new WizardValidationException(getComponent(), "Name can not be empty", null);
@@ -106,7 +113,8 @@ public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<W
 
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
-    {        
+    {   
+        descriptor.putProperty(PROP_TRELLO_LIST, getComponent().getTrelloList());
         descriptor.putProperty(TrelloCardFactory.PROP_CARD_NAME, getComponent().getTitle());  
         
         LocalDate startDate = getComponent().getStartDate();
@@ -124,7 +132,7 @@ public class TrelloCardWizardPanel implements WizardDescriptor.ValidatingPanel<W
         TrelloLabel label = getComponent().getLabel();
         if(label != null)
         {
-            descriptor.putProperty("label", label); 
+            descriptor.putProperty(PROP_TRELLO_LABEL, label); 
         }
     }    
 }

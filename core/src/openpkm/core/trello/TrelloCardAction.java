@@ -35,6 +35,7 @@ import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardProvider;
 import openpkm.trello.TrelloLabel;
+import openpkm.trello.TrelloList;
 import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
@@ -112,17 +113,18 @@ public class TrelloCardAction implements ActionListener
             ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
             VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
             FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
+            TrelloList trelloList = (TrelloList) wiz.getProperty(TrelloCardWizardPanel.PROP_TRELLO_LIST);
             String name = (String) wiz.getProperty(TrelloCardFactory.PROP_CARD_NAME);  
             LocalDate startDate = (LocalDate)wiz.getProperty(TrelloCardFactory.PROP_CARD_START_DATE);  
             LocalDate dueDate = (LocalDate)wiz.getProperty(TrelloCardFactory.PROP_CARD_DUE_DATE);  
-            TrelloLabel label = (TrelloLabel)wiz.getProperty("label");  
+            TrelloLabel trelloLabel = (TrelloLabel)wiz.getProperty(TrelloCardWizardPanel.PROP_TRELLO_LABEL);  
             String description = (String) wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);  
                                      
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
             Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
             Set<Goal> goals = (Set<Goal>) wiz.getProperty(GoalsProvider.PROP_GOALS);
 
-            Properties props = provider.createCard(name, description);
+            Properties props = provider.createCard(trelloList.getListID(), name, description);
           
             if(!tags.isEmpty())
             {

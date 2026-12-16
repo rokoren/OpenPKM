@@ -8,6 +8,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Set;
+import java.util.TreeSet;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
@@ -20,6 +22,8 @@ import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
 import openpkm.trello.TrelloLabel;
 import openpkm.trello.TrelloLabelFactory;
+import openpkm.trello.TrelloList;
+import openpkm.trello.TrelloListProvider;
 import openpkm.utils.CircleIcon;
 
 /**
@@ -28,6 +32,7 @@ import openpkm.utils.CircleIcon;
  */
 public class TrelloCardVisualPanel extends javax.swing.JPanel 
 {
+    private final DefaultComboBoxModel<TrelloList> lists = new DefaultComboBoxModel<>();
     private DefaultComboBoxModel<TrelloLabel> labels = new DefaultComboBoxModel<>();
     private final ListCellRenderer renderer = new ListCellRendererImpl(); 
     
@@ -63,6 +68,14 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         });         
     }
     
+    public void setTrelloLists(TrelloListProvider provider)
+    {
+        Set<TrelloList> sorted = new TreeSet<TrelloList>(TrelloList.nameComparator());
+        lists.removeAllElements();
+        sorted.addAll(provider.getLists());
+        lists.addAll(sorted);           
+    }     
+    
     public void setLabels(Collection<TrelloLabel> coll)
     {
         labels.removeAllElements();
@@ -74,6 +87,11 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
     {
         return "General";
     }  
+    
+    public TrelloList getTrelloList()
+    {
+        return (TrelloList)lists.getSelectedItem();
+    }     
         
     public String getTitle()
     {
@@ -150,13 +168,16 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
         jLabel4 = new javax.swing.JLabel();
         jComboBox1 = new javax.swing.JComboBox<>();
+        filler4 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
+        jLabel5 = new javax.swing.JLabel();
+        jComboBox2 = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
         org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel1.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
@@ -165,12 +186,12 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         jTextField1.setColumns(20);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jTextField1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler1, gridBagConstraints);
@@ -178,7 +199,7 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel2.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
@@ -190,12 +211,12 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         jPanel1.add(panel1);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler2, gridBagConstraints);
@@ -203,7 +224,7 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         org.openide.awt.Mnemonics.setLocalizedText(jLabel3, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel3.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
@@ -215,12 +236,12 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         jPanel2.add(panel2);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel2, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler3, gridBagConstraints);
@@ -228,7 +249,7 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         org.openide.awt.Mnemonics.setLocalizedText(jLabel4, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel4.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
@@ -238,9 +259,32 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
         jComboBox1.setRenderer(renderer);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jComboBox1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        add(filler4, gridBagConstraints);
+
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/openpkm/core/resources/trello16.png"))); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel5, org.openide.util.NbBundle.getMessage(TrelloCardVisualPanel.class, "TrelloCardVisualPanel.jLabel5.text") + ":"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
+        add(jLabel5, gridBagConstraints);
+
+        jComboBox2.setModel(lists);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jComboBox2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -248,11 +292,14 @@ public class TrelloCardVisualPanel extends javax.swing.JPanel
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler2;
     private javax.swing.Box.Filler filler3;
+    private javax.swing.Box.Filler filler4;
     private javax.swing.JComboBox<TrelloLabel> jComboBox1;
+    private javax.swing.JComboBox<TrelloList> jComboBox2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JTextField jTextField1;

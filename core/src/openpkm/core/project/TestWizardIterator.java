@@ -29,7 +29,6 @@ import openpkm.raindrop.RaindropAccount;
 import openpkm.raindrop.RaindropCollection;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloBoard;
-import openpkm.trello.TrelloList;
 import org.netbeans.api.project.ProjectManager;
 import org.netbeans.api.templates.TemplateRegistration;
 import org.netbeans.spi.project.ui.support.ProjectChooser;
@@ -83,8 +82,7 @@ public class TestWizardIterator implements WizardDescriptor./*Progress*/Instanti
         RaindropCollection raindropCollection = (RaindropCollection)wiz.getProperty(RaindropWizardPanel.PROP_RAINDROP_COLLECTION);        
         Neo4jInstance neo4jInstance = (Neo4jInstance)wiz.getProperty(Neo4jWizardPanel.PROP_NEO4J_INSTANCE);
         TrelloAccount trelloAccount = (TrelloAccount)wiz.getProperty(TrelloWizardPanel.PROP_TRELLO_ACCOUNT);   
-        TrelloBoard trelloBoard = (TrelloBoard)wiz.getProperty(TrelloWizardPanel.PROP_TRELLO_BOARD);   
-        TrelloList trelloList = (TrelloList)wiz.getProperty(TrelloWizardPanel.PROP_TRELLO_LIST);                        
+        TrelloBoard trelloBoard = (TrelloBoard)wiz.getProperty(TrelloWizardPanel.PROP_TRELLO_BOARD);                         
 
         Properties props = new Properties();
         props.setProperty(RaindropProject.PROP_TITLE, title);     
@@ -95,7 +93,6 @@ public class TestWizardIterator implements WizardDescriptor./*Progress*/Instanti
         props.setProperty(RaindropProject.PROP_RAINDROP_COLLECTION_ROOT, Boolean.TRUE.toString()); 
         props.setProperty(RaindropProject.PROP_TRELLO_ACCOUNT_USERNAME, trelloAccount.getUsername()); 
         props.setProperty(RaindropProject.PROP_TRELLO_BOARD_ID, trelloBoard.getBoardID()); 
-        props.setProperty(RaindropProject.PROP_TRELLO_LIST_ID, trelloList.getListID()); 
 
         Set<FileObject> resultSet = new LinkedHashSet<FileObject>();
            

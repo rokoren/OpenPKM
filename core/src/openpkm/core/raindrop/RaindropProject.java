@@ -236,8 +236,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     public static final String PROP_NEO4J_INSTANCE_ID = "neo4j.instance.id";   
     
     public static final String PROP_TRELLO_ACCOUNT_USERNAME = "trello.account.username"; 
-    public static final String PROP_TRELLO_BOARD_ID         = "trello.board.id";                      
-    public static final String PROP_TRELLO_LIST_ID          = "trello.list.id";  
+    public static final String PROP_TRELLO_BOARD_ID         = "trello.board.id";
     
     private static final String DATA_FOLDER = "data";      
     
@@ -2818,9 +2817,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         } 
         
         @Override
-        public Properties createCard(String name, String description)
+        public Properties createCard(String listID, String name, String description)
         {
-            String listID = props.getProperty(PROP_TRELLO_LIST_ID);
             TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
             return service.createCard(listID, name, description, getTrelloAccount());
         }
@@ -2871,8 +2869,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                        
                 Argument argument1 = new Argument("fields", "id");
                 Argument argument2 = new Argument("fields", "dateLastActivity");                
-                String listID = props.getProperty(PROP_TRELLO_LIST_ID);
-                List<Card> cards = getTrelloAccount().getTrello().getListCards(listID, argument1, argument2);
+                List<Card> cards = getTrelloAccount().getTrello().getBoardCards(getTrelloBoard().getBoardID(), argument1, argument2);
                 Set<String> keys = new HashSet<>(getCardsById().keySet());
                 for(Card card : cards)
                 {

@@ -64,7 +64,7 @@ public abstract class TrelloCardProvider extends AbstractAction implements Sourc
     }                                 
 
     public abstract Map<String, TrelloCard> getCardsById();
-    public abstract Properties createCard(String name, String description);
+    public abstract Properties createCard(String listID, String name, String description);
     
     /*
     public abstract TrelloAccount getAccount();
