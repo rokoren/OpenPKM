@@ -25,8 +25,10 @@ import javax.swing.JComponent;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
+import openpkm.base.CollectionsGraphProvider;
 import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
+import openpkm.base.GtdCollection;
 import openpkm.base.Topic;
 import openpkm.core.raindrop.TopicRaindropWizardPanel1;
 import openpkm.raindrop.RaindropChildrenCollection;
@@ -76,7 +78,13 @@ public class GraphNodeFactory implements NodeFactory
         if(topicsProvider != null)
         {
             list.add(new TopicsNode(project, topicsProvider));
-        }               
+        }   
+        
+        CollectionsGraphProvider collectionsProvider = project.getLookup().lookup(CollectionsGraphProvider.class);
+        if(collectionsProvider != null)
+        {
+            list.add(new CollectionsNode(project, collectionsProvider));
+        }         
 
         AbstractNode[] nodes = new AbstractNode[list.size()];
         list.toArray(nodes);        
@@ -599,4 +607,260 @@ public class GraphNodeFactory implements NodeFactory
             }
         } 
     }          
+    
+    static final class CollectionsNode extends AbstractNode implements ChangeListener 
+    {        
+        private final CollectionsGraphProvider collectionProvider;
+
+        CollectionsNode(Project project, CollectionsGraphProvider collectionProvider)
+        {
+            super(new CollectionsChildren(project, collectionProvider), Lookups.fixed(project));
+            this.collectionProvider = collectionProvider;
+            setName("collections"); // NOI18N
+            
+            if(collectionProvider instanceof ChangeSupportProvider provider)
+            {
+                provider.addChangeListener(this);                    
+            }             
+        } 
+        
+        private String getCollectionsName(Collection<GtdCollection> collections)
+        {
+            if(!collections.isEmpty())
+            {
+                StringJoiner joiner = new StringJoiner(", ");
+                Iterator<GtdCollection> iterator = collections.iterator();
+                while(iterator.hasNext())
+                {
+                    joiner.add(iterator.next().getName());
+                } 
+
+                LOG.info("Collections: " + joiner.toString());
+
+                return joiner.toString();                
+            }
+            return null;
+        }        
+
+        @Override
+        public Action[] getActions(boolean context) 
+        {
+            return new Action[]
+            {
+                new AddNode(collectionProvider),
+                new AddNodeRaindrop(collectionProvider),
+                new ClearSelectedNodes(collectionProvider)
+            };
+        }
+        
+        @Override
+        public String getDisplayName() 
+        {
+            String collectionsName = getCollectionsName(collectionProvider.getSelectedCollections());
+            if(collectionsName != null)
+            {
+                return "Collections [" + collectionsName + "]";      
+            }
+            return "Collections";
+        }         
+
+        private Image getIcon(boolean opened) 
+        {
+            return ImageUtilities.loadImage(ICON);
+        }
+
+        @Override
+        public Image getIcon(int type) 
+        {
+            return getIcon(false);
+        }
+
+        @Override
+        public Image getOpenedIcon(int type) 
+        {
+            return getIcon(true);
+        }
+
+        @Override
+        public void stateChanged(ChangeEvent e) 
+        {
+            fireIconChange();
+        }
+
+        static final class CollectionsChildren extends Children.Keys<GtdCollection> implements ChangeListener 
+        {
+            private final Project project;
+            private final CollectionsGraphProvider collectionProvider;
+
+            public CollectionsChildren(Project project, CollectionsGraphProvider collectionProvider)
+            {
+                this.project = project;
+                this.collectionProvider = collectionProvider;
+                
+                if(collectionProvider instanceof ChangeSupportProvider provider)
+                {
+                    provider.addChangeListener(this);                    
+                }                 
+            }  
+                        
+            protected @Override void addNotify() 
+            {
+                updateKeys();                             
+            }
+
+            private void updateKeys() 
+            {
+                EventQueue.invokeLater(new Runnable() 
+                {
+                    public void run()
+                    {                                                
+                        SortedSet<GtdCollection> collections = new TreeSet<GtdCollection>(GtdCollection.nameComparator());
+                        collections.addAll(collectionProvider.getRootCollections());           
+                        setKeys(collections);                   
+                    }
+                });
+            }        
+
+            @Override
+            protected void removeNotify() 
+            {
+                if(collectionProvider instanceof ChangeSupportProvider provider)
+                {
+                    provider.removeChangeListener(this);                    
+                }                  
+                                             
+                setKeys(Collections.<GtdCollection>emptySet());
+            }
+
+            @Override
+            protected Node[] createNodes(GtdCollection collection) 
+            {
+                return new Node[] {new CollectionNode(project, collectionProvider, collection)};
+            }
+
+            @Override
+            public void stateChanged(ChangeEvent ev) 
+            {
+                updateKeys();
+            }            
+        }  
+        
+        private static final class AddNode extends AbstractAction
+        {
+            private final CollectionsGraphProvider provider;            
+            
+            public AddNode(CollectionsGraphProvider provider) 
+            {
+                super("Add Root Collection");
+                this.provider = provider;
+            }
+
+            @Override
+            public void actionPerformed(ActionEvent evt) 
+            {
+                List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
+                panels.add(new TopicWizardPanel1());
+                String[] steps = new String[panels.size()];
+                for (int i = 0; i < panels.size(); i++) 
+                {
+                    Component c = panels.get(i).getComponent();
+                    // Default step name to component name of panel.
+                    steps[i] = c.getName();
+                    if (c instanceof JComponent) { // assume Swing components
+                        JComponent jc = (JComponent) c;
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_SELECTED_INDEX, i);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_DATA, steps);
+                        jc.putClientProperty(WizardDescriptor.PROP_AUTO_WIZARD_STYLE, true);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_DISPLAYED, true);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_NUMBERED, true);
+                    }
+                }
+                WizardDescriptor wiz = new WizardDescriptor(new WizardDescriptor.ArrayIterator<WizardDescriptor>(panels));
+                // {0} will be replaced by WizardDesriptor.Panel.getComponent().getName()
+                wiz.setTitleFormat(new MessageFormat("{0}"));
+                wiz.setTitle("Add Root Topic");        
+                if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
+                {
+                    String name = (String) wiz.getProperty("name");
+                    String tag = (String) wiz.getProperty("tag");
+                    provider.addRootCollection(name, tag);
+                }
+            }
+        }  
+        
+        private static final class AddNodeRaindrop extends AbstractAction
+        {
+            private final CollectionsGraphProvider provider; 
+            
+            private List<RaindropChildrenCollection> collections;             
+            
+            public AddNodeRaindrop(CollectionsGraphProvider provider) 
+            {
+                super("Add Root Collection from Raindrop");
+                this.provider = provider;
+                RaindropCollectionProvider raindrop = provider.getProvider().getLookup().lookup(RaindropCollectionProvider.class);
+                if(raindrop != null)
+                {
+                    try
+                    {
+                        collections = raindrop.getRaindropAccount().getChildrenCollections(raindrop.getRaindropCollection().getCollectionID());
+                    }
+                    catch(IOException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }                      
+                }
+                setEnabled(collections != null && !collections.isEmpty());
+            }
+
+            @Override
+            public void actionPerformed(ActionEvent evt) 
+            {
+                List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
+                panels.add(new TopicRaindropWizardPanel1(collections));
+                String[] steps = new String[panels.size()];
+                for (int i = 0; i < panels.size(); i++) 
+                {
+                    Component c = panels.get(i).getComponent();
+                    // Default step name to component name of panel.
+                    steps[i] = c.getName();
+                    if (c instanceof JComponent) { // assume Swing components
+                        JComponent jc = (JComponent) c;
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_SELECTED_INDEX, i);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_DATA, steps);
+                        jc.putClientProperty(WizardDescriptor.PROP_AUTO_WIZARD_STYLE, true);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_DISPLAYED, true);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_NUMBERED, true);
+                    }
+                }
+                WizardDescriptor wiz = new WizardDescriptor(new WizardDescriptor.ArrayIterator<WizardDescriptor>(panels));
+                // {0} will be replaced by WizardDesriptor.Panel.getComponent().getName()
+                wiz.setTitleFormat(new MessageFormat("{0}"));
+                wiz.setTitle("Add Root Topic from Raindrop");        
+                if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
+                {
+                    RaindropCollection collection = (RaindropCollection) wiz.getProperty("collection");
+                    String tag = (String) wiz.getProperty("tag");
+                    provider.addRootCollection(collection.getCollectionID() + "", collection.getTitle(), tag);
+                }
+            }
+        }          
+
+        private static final class ClearSelectedNodes extends AbstractAction
+        {
+            private final CollectionsGraphProvider provider;            
+            
+            public ClearSelectedNodes(CollectionsGraphProvider provider) 
+            {
+                super("Clear Selected Collections");
+                this.provider = provider;
+            }
+
+            @Override
+            public void actionPerformed(ActionEvent evt) 
+            {
+                provider.clearSelectedCollections();
+            }
+        } 
+    }      
 }

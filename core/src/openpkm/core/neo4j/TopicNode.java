@@ -41,7 +41,7 @@ import openpkm.base.TopicsGraphProvider;
 
 /**
  *
- * @author rokoren
+ * @author Rok Koren
  */
 public class TopicNode extends AbstractNode
 {
