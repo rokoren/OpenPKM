@@ -2902,6 +2902,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                                 oldCard.getCheckListFactory().reset();
                             }
                             
+                            oldCard.setListID(newCard.getListID());
                             oldCard.setCardStartDate(newCard.getCardStartDate());
                             oldCard.setCardDueDate(newCard.getCardDueDate());
                             oldCard.setCardDueComplete(newCard.isCardDueComplete());

@@ -22,6 +22,7 @@ public interface TrelloCard extends Source, PropertiesProvider, StateSupport, Ti
     String getAccountUsername();    
     String getBoardID();
     String getListID();
+    void setListID(String listID);
     String getCardID();
     String getCardName();
     void setCardName(String name);

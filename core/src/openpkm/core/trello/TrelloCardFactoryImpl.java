@@ -242,6 +242,21 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             return props.getProperty(PROP_LIST_ID);
         } 
+        
+        @Override
+        public void setListID(String listID)
+        {
+            if(listID == null)
+            {
+                Object oldValue = props.remove(PROP_LIST_ID);
+                firePropertyChange(PROP_LIST_ID, oldValue, listID);
+            }
+            else
+            {
+                Object oldValue = props.setProperty(PROP_LIST_ID, listID);
+                firePropertyChange(PROP_LIST_ID, oldValue, listID);            
+            }
+        }        
 
         @Override
         public String getCardID() 
