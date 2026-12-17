@@ -21,9 +21,9 @@ public interface CollectionsGraphProvider extends GraphProvider
     void clearSelectedCollections();
     void selectCollection(GtdCollection collection);
     boolean isCollection(CollectionsProvider provider);
-    List<ChildrenGtdCollection> getChildrenCollections(String parentID);
-    void addRootCollection(String name, String tag);
-    void addRootCollection(String collectionID, String name, String tag);    
+    List<ChildrenGtdCollection> getChildrenCollections(String parentID);    
+    void addRootCollection(String name, String tag, boolean calendar, String style);
+    void addRootCollection(String collectionID, String name, String tag, boolean calendar, String style);          
     void removeRootCollection(GtdCollection collection);
     void addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
     void addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier);

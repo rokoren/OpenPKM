@@ -49,6 +49,7 @@ import org.openide.util.lookup.Lookups;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.core.raindrop.DomainRaindropWizardPanel1;
 import openpkm.core.trello.CollectionTrelloWizardPanel1;
+import openpkm.javafx.CalendarProvider;
 import openpkm.trello.TrelloList;
 
 /**
@@ -761,7 +762,7 @@ public class GraphNodeFactory implements NodeFactory
             public void actionPerformed(ActionEvent evt) 
             {
                 List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
-                panels.add(new GraphWizardPanel1());
+                panels.add(new CollectionWizardPanel1());
                 String[] steps = new String[panels.size()];
                 for (int i = 0; i < panels.size(); i++) 
                 {
@@ -783,9 +784,18 @@ public class GraphNodeFactory implements NodeFactory
                 wiz.setTitle("Add Root Topic");        
                 if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
                 {
-                    String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
-                    String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
-                    provider.addRootCollection(name, tag);
+                    String name = (String) wiz.getProperty(CollectionWizardPanel1.PROP_NAME);
+                    String tag = (String) wiz.getProperty(CollectionWizardPanel1.PROP_TAG);
+                    Boolean calendar = (Boolean) wiz.getProperty(CollectionWizardPanel1.PROP_CALENDAR);
+                    if(calendar)
+                    {
+                        CalendarProvider.CalendarStyle style = (CalendarProvider.CalendarStyle) wiz.getProperty(CollectionWizardPanel1.PROP_STLE);
+                        provider.addRootCollection(name, tag, calendar, style.toString());
+                    }
+                    else
+                    {
+                        provider.addRootCollection(name, tag, false, null);                        
+                    }
                 }
             }
         }  
@@ -828,8 +838,17 @@ public class GraphNodeFactory implements NodeFactory
                 if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
                 {
                     TrelloList trelloList = (TrelloList) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TRELLO_LIST);
-                    String tag = (String) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TAG);
-                    provider.addRootCollection(trelloList.getListID(), trelloList.getListName(), tag);
+                    String tag = (String) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TAG);                    
+                    Boolean calendar = (Boolean) wiz.getProperty(CollectionWizardPanel1.PROP_CALENDAR);
+                    if(calendar)
+                    {
+                        CalendarProvider.CalendarStyle style = (CalendarProvider.CalendarStyle) wiz.getProperty(CollectionWizardPanel1.PROP_STLE);
+                        provider.addRootCollection(trelloList.getListID(), trelloList.getListName(), tag, calendar, style.toString());
+                    }
+                    else
+                    {
+                        provider.addRootCollection(trelloList.getListID(), trelloList.getListName(), tag, false, null);                        
+                    }                                        
                 }
             }
         }          

@@ -5989,9 +5989,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }          
         
         @Override
-        public void addRootCollection(String name, String tag) 
+        public void addRootCollection(String name, String tag, boolean calendar, String style) 
         {
-            GtdCollection collection = getNeo4jInstance().addRootCollection(getProjectDirectory().getName(), name, tag);
+            GtdCollection collection = getNeo4jInstance().addRootCollection(getProjectDirectory().getName(), name, tag, calendar, style);
             if(collection != null)
             {
                 getRootCollections().add(collection);
@@ -6001,9 +6001,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void addRootCollection(String collectionID, String name, String tag) 
+        public void addRootCollection(String collectionID, String name, String tag, boolean calendar, String style) 
         {
-            GtdCollection collection = getNeo4jInstance().addRootCollection(getProjectDirectory().getName(), collectionID, name, tag);
+            GtdCollection collection = getNeo4jInstance().addRootCollection(getProjectDirectory().getName(), collectionID, name, tag, calendar, style);
             if(collection != null)
             {
                 getRootCollections().add(collection);

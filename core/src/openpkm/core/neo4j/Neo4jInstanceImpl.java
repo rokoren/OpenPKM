@@ -28,6 +28,7 @@ import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
 import openpkm.base.Topic;
 import openpkm.base.VisibilityProvider;
+import openpkm.javafx.CalendarProvider;
 import openpkm.neo4j.Neo4jInstance;
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Driver;
@@ -589,14 +590,32 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<GtdCollection> getRootCollections(String projectID) 
     {
         List<GtdCollection> collections = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (c:Collection {project: $project}) RETURN c.id AS ID, c.name AS name, c.tag AS tag")
+        EagerResult result = getDriver().executableQuery("MATCH (c:Collection {project: $project}) RETURN c.id AS ID, c.name AS name, c.calendar AS calendar, c.style AS style, c.tag AS tag")
                 .withParameters(Map.of("project", projectID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
         var records = result.records();
         records.forEach(r -> {
-            GtdCollection collection = new CollectionImpl(r.get("ID").asString());
+            GtdCollection collection = null;
+            String collectionID = r.get("ID").asString();
+            boolean isCalendar = r.get("calendar").asBoolean();
+            if(isCalendar)
+            {
+                Optional<CalendarProvider.CalendarStyle> style = CalendarProvider.CalendarStyle.get(r.get("style").asString());
+                if(style.isPresent())
+                {
+                    collection = new CollectionCalendar(collectionID, style.get());
+                }
+                else
+                {
+                    collection = new CollectionImpl(collectionID);
+                }
+            }
+            else
+            {
+                collection = new CollectionImpl(collectionID);
+            }
             collection.setName(r.get("name").asString());
             collection.setTag(r.get("tag").asString());
             collections.add(collection);
@@ -630,13 +649,13 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }    
 
     @Override
-    public GtdCollection addRootCollection(String projectID, String name, String tag) 
+    public GtdCollection addRootCollection(String projectID, String name, String tag, boolean calendar, String style) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String collectionID = session.executeWrite(tx -> createRootCollection(tx, projectID, name, tag));
+            String collectionID = session.executeWrite(tx -> createRootCollection(tx, projectID, name, tag, calendar, style));
             GtdCollection collection = new CollectionImpl(collectionID);
             collection.setName(name);
             collection.setTag(tag);
@@ -657,13 +676,13 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public GtdCollection addRootCollection(String projectID, String collectionID, String name, String tag) 
+    public GtdCollection addRootCollection(String projectID, String collectionID, String name, String tag, boolean calendar, String style) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            session.executeWriteWithoutResult(tx -> createRootCollection(tx, projectID, collectionID, name, tag));
+            session.executeWriteWithoutResult(tx -> createRootCollection(tx, projectID, collectionID, name, tag, calendar, style));
             GtdCollection collection = new CollectionImpl(collectionID);
             collection.setName(name);
             collection.setTag(tag);
@@ -755,20 +774,49 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static String createRootCollection(TransactionContext tx, String projectID, String name, String tag) 
     {
         var result = tx.run("""
-            CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, tag: $tag})
+            CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar})
             RETURN c.id AS ID
-        """, Map.of("project", projectID, "name", name, "tag", tag));
+        """, Map.of("project", projectID, "name", name, "tag", tag, "calendar", Boolean.FALSE));
         var collection = result.single();
         var collectionID = collection.get("ID").asString();
         return collectionID;
     }  
+    
+    private static String createRootCollection(TransactionContext tx, String projectID, String name, String tag, boolean calendar, String style) 
+    {
+        if(calendar)
+        {
+            var result = tx.run("""
+                CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar, style: $style})
+                RETURN c.id AS ID
+            """, Map.of("project", projectID, "name", name, "tag", tag, "calendar", calendar, "style", style));
+            var collection = result.single();
+            var collectionID = collection.get("ID").asString();
+            return collectionID;            
+        }
+        return createRootCollection(tx, projectID, name, tag);
+    }     
 
     private static void createRootCollection(TransactionContext tx, String projectID, String collectionID, String name, String tag) 
     {
         tx.run("""
-            CREATE (c:Collection {id: $collectionID, createdDate: datetime(), project: $project, name: $name, tag: $tag})
-        """, Map.of("project", projectID, "collectionID", collectionID, "name", name, "tag", tag));
+            CREATE (c:Collection {id: $collectionID, createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar})
+        """, Map.of("project", projectID, "collectionID", collectionID, "name", name, "tag", tag, "calendar", Boolean.FALSE));
     } 
+    
+    private static void createRootCollection(TransactionContext tx, String projectID, String collectionID, String name, String tag, boolean calendar, String style) 
+    {
+        if(calendar)
+        {
+            tx.run("""
+                CREATE (c:Collection {id: $collectionID, createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar, style: $style})
+            """, Map.of("project", projectID, "collectionID", collectionID, "name", name, "tag", tag, "calendar", calendar, "style", style));            
+        }
+        else
+        {
+            createRootCollection(tx, projectID, collectionID, name, tag);               
+        }
+    }     
     
     private static String createChildrenCollection(TransactionContext tx, String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
     {
@@ -881,6 +929,28 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         {
             this.modifier = modifier;
         }        
+    }  
+    
+    private static class CollectionCalendar extends CollectionImpl implements CalendarProvider
+    {        
+        private CalendarStyle style;
+
+        public CollectionCalendar(String collectionID, CalendarStyle style) 
+        {
+            super(collectionID);
+            this.style = style;
+        }
+        
+        public String getTitle()
+        {
+            return getName();
+        }
+        
+        @Override
+        public CalendarStyle getStyle() 
+        {
+            return style;
+        } 
     }     
     
 // TODO Goal    

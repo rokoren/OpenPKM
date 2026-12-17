@@ -20,6 +20,8 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
 { 
     public static final String PROP_TRELLO_LIST = "trello.list";
     public static final String PROP_TAG         = "tag";
+    public static final String PROP_STLE        = "style";
+    public static final String PROP_CALENDAR    = "calendar";    
     
     /**
      * The visual component that displays this panel. If you need to access the
@@ -64,7 +66,14 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
         if(getComponent().getTrelloList()== null)
         {
             throw new WizardValidationException(null, "Trello List can not be empty", null);
-        }     
+        }   
+        if(getComponent().isCalendar())
+        {
+            if(getComponent().getCalendarStyle() == null)
+            {
+                throw new WizardValidationException(null, "Calendar style can not be empty", null);    
+            }
+        }        
     }     
 
     @Override
@@ -100,5 +109,11 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
         // use wiz.putProperty to remember current panel state
         wiz.putProperty(PROP_TRELLO_LIST, getComponent().getTrelloList()); 
         wiz.putProperty(PROP_TAG, getComponent().getTag()); 
+        boolean isCalendar = getComponent().isCalendar();
+        wiz.putProperty(PROP_CALENDAR, isCalendar);
+        if(isCalendar)
+        {
+            wiz.putProperty(PROP_STLE, getComponent().getCalendarStyle());
+        }        
     }      
 }

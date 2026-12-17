@@ -28,9 +28,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Skin;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import openpkm.base.CollectionsGraphProvider;
+import openpkm.base.CollectionsProvider;
+import openpkm.base.GtdCollection;
 import openpkm.base.Source;
 import openpkm.base.SourceEventsListener;
-import openpkm.base.SourceFactory;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.SourceProviders;
 import org.netbeans.api.project.Project;
@@ -161,15 +163,45 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
             return true;  
         }
         return false;
-    }     
+    }   
+    
+    private Calendar getCalendar(CalendarEntryProvider entryProvider)
+    {
+        if(entryProvider instanceof CollectionsProvider provider)
+        {
+            if(!provider.getCollections().isEmpty())
+            {                
+                return calendarMap.get(provider.getCollections().iterator().next());
+            }
+        }
+        return null;
+    }
     
     private CalendarSource createCalendarSource(Project project)
     {
+        List<Calendar> calendars = new ArrayList();
+        
+        CollectionsGraphProvider collectionsProvider = project.getLookup().lookup(CollectionsGraphProvider.class);
+        if(collectionsProvider != null)
+        {
+            for(GtdCollection collection : collectionsProvider.getRootCollections())
+            {
+                if(collection instanceof CalendarProvider provider)
+                {
+                    Calendar calendar = new Calendar(provider.getTitle());
+                    calendar.addEventHandler(evt -> handleEvent(evt));                  
+                    calendar.setStyle(provider.getStyle().getStyle());  
+                    calendars.add(calendar);
+                    calendarMap.put(collection.getCollectionID(), calendar);                      
+                }
+            }
+        }
+        
         if(project instanceof SourceProviders providers)
         {
             try
             {
-                List<Calendar> calendars = new ArrayList();
+                
                 for(FileObject file : providers.getDataDirectory().getChildren())
                 {
                     if(file.isData())
@@ -181,38 +213,35 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                             SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
                             if(sourceProvider != null)
                             {
-                                if(sourceProvider.isDataGroup(SourceFactory.DataGroup.TASKS))
-                                {
-                                    Source source = sourceProvider.getSource();
-                                    if(source instanceof CalendarProvider calendarProvider)
-                                    { 
-                                        if(calendarProvider.isCalendar())
+                                Source source = sourceProvider.getSource();
+                                if(source instanceof CalendarEntryProvider entryProvider)
+                                { 
+                                    Calendar calendar = getCalendar(entryProvider);
+                                    if(calendar != null)
+                                    {
+                                        LOG.fine("Source ID " + source.getSourceID() + ", File: " + file.getName());
+
+                                        Platform.runLater(new Runnable() 
                                         {
-                                            System.out.println("Source ID " + source.getSourceID() + ", File: " + file.getName());
-                                            Calendar calendar = new Calendar(calendarProvider.getTitle());
-                                            calendar.addEventHandler(evt -> handleEvent(evt));                  
-                                            calendar.setStyle(calendarProvider.getStyle());              
-
-                                            if(source instanceof CalendarEntryProvider provider)
+                                            @Override
+                                            public void run() 
                                             {
-                                                Platform.runLater(new Runnable() 
-                                                {
-                                                    @Override
-                                                    public void run() 
-                                                    {
-                                                        Entry entry = new CalendarEntry(provider);
-                                                        entry.setId(provider.getEntryID());
-                                                        entry.setUserObject(data);
-                                                        entry.changeStartDate(provider.getStartDate());     
-                                                        entry.changeEndDate(provider.getEndDate());       
-                                                        entry.setHidden(provider.isHidden());                                        
-                                                        entry.setFullDay(provider.isFullDay());                                                                                
-                                                        calendar.addEntry(entry);                                        
-                                                    }
-                                                });                                     
-                                            }                                    
+                                                Entry entry = new CalendarEntry(entryProvider);
+                                                entry.setId(entryProvider.getEntryID());
+                                                entry.setUserObject(data);
+                                                entry.changeStartDate(entryProvider.getStartDate());     
+                                                entry.changeEndDate(entryProvider.getEndDate());       
+                                                entry.setHidden(entryProvider.isHidden());                                        
+                                                entry.setFullDay(entryProvider.isFullDay());  
+                                                
+                                                calendar.addEntry(entry);   
+                                                entryMap.put(entryProvider.getEntryID(), entry); 
+                                            }
+                                        });                                    
 
-                                            CalendarEntryFactory factory = calendarProvider.getCalendarEntryFactory();
+                                        if(entryProvider instanceof CalendarEntryProvider2 entryProvider2)
+                                        {
+                                            CalendarEntryFactory factory = entryProvider2.getCalendarEntryFactory();
                                             if(factory != null)
                                             {
                                                 for(CalendarEntryProvider provider : factory.getEntries())
@@ -238,15 +267,11 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                                     });                                  
                                                 }                                 
                                                 factory.addListener(this);                                      
-                                            } 
-
-                                            calendars.add(calendar);
-                                            calendarMap.put(source.getSourceID(), calendar);                                              
-                                        }                                        
-                                    }
+                                            }                                             
+                                        }                                      
+                                    }                                                                            
                                 }
-                            }                            
-                            
+                            }                                                        
                         }
                         catch(DataObjectNotFoundException e)
                         {

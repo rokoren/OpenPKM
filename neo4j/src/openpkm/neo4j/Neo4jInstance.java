@@ -80,8 +80,8 @@ public interface Neo4jInstance
     
     List<GtdCollection> getRootCollections(String collectionID);
     List<ChildrenGtdCollection> getChildrenCollections(String parentID);
-    GtdCollection addRootCollection(String projectID, String name, String tag);
-    GtdCollection addRootCollection(String projectID, String topicID, String name, String tag);
+    GtdCollection addRootCollection(String projectID, String name, String tag, boolean calendar, String style);
+    GtdCollection addRootCollection(String projectID, String topicID, String name, String tag, boolean calendar, String style);
     void removeRootCollection(String collectionID);
     ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
     ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier);

@@ -4,7 +4,6 @@
  */
 package openpkm.core.trello;
 
-import com.calendarfx.model.Calendar;
 import com.dlsc.pdfviewfx.PDFView;
 import com.julienvey.trello.domain.Card;
 import java.awt.BorderLayout;
@@ -68,8 +67,6 @@ import openpkm.base.RecycleBinProvider;
 import openpkm.base.RunnableFX;
 import openpkm.base.Source;
 import openpkm.base.SourceProvider;
-import openpkm.javafx.CalendarEntryProvider;
-import openpkm.javafx.CalendarProvider;
 import openpkm.jcef.CefAppProvider;
 import openpkm.jcef.CefClientProvider;
 import openpkm.trello.TrelloAccount;
@@ -79,8 +76,6 @@ import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCardFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCheckListFactory;
-import openpkm.trello.TrelloLabel;
-import openpkm.trello.TrelloLabelProvider;
 import openpkm.utils.DisplayNameProviderImpl;
 import openpkm.utils.ShortDescriptionProviderImpl;
 import openpkm.youtube.YouTubeUtils;
@@ -102,6 +97,7 @@ import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ServiceProvider;
 import org.openide.windows.TopComponent;
 import openpkm.javafx.CalendarEntryFactory;
+import openpkm.javafx.CalendarEntryProvider2;
 import openpkm.trello.TrelloService;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
@@ -163,7 +159,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         return DataGroup.TASKS;
     }
     
-    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CollectionsProvider, CalendarProvider, CalendarEntryProvider, RecycleBinProvider, ActionProvider, PropertyChangeListener, MultiViewDescription
+    private static final class TrelloCardImpl extends PropertyChangeSupport implements TrelloCard, CollectionsProvider, CalendarEntryProvider2, RecycleBinProvider, ActionProvider, PropertyChangeListener, MultiViewDescription
     {
         private final Properties props;       
         
@@ -785,70 +781,6 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             return TopComponent.PERSISTENCE_NEVER;
         }   
-
-        @Override
-        public boolean isCalendar()
-        {
-            if(getCardDueDate() != null)
-            {
-                return true;
-            }
-            return false;
-        }
-        
-        @Override
-        public Calendar.Style getStyle() 
-        {
-            List<String> labelsID = getCardLabelsID();
-            if(!labelsID.isEmpty())
-            {
-                TrelloAccountsProvider accountProvider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
-                if(accountProvider != null)
-                {
-                    TrelloAccount account = accountProvider.getAccount(this);  
-                    if(account != null)
-                    {
-                        TrelloLabelProvider labelProvider = account.getBoard(getBoardID());
-                        if(labelProvider != null)
-                        {
-                            TrelloLabel label = labelProvider.getLabel(labelsID.getFirst());
-                            if(label != null)
-                            {
-                                if(label.getLabelName().equalsIgnoreCase("Style 1"))
-                                {
-                                    return Calendar.Style.STYLE1;
-                                }
-                                else if(label.getLabelName().equalsIgnoreCase("Style 2"))
-                                {
-                                    return Calendar.Style.STYLE2;
-                                }
-                                else if(label.getLabelName().equalsIgnoreCase("Style 2"))
-                                {
-                                    return Calendar.Style.STYLE3;
-                                }   
-                                else if(label.getLabelName().equalsIgnoreCase("Style 4"))
-                                {
-                                    return Calendar.Style.STYLE4;
-                                }
-                                else if(label.getLabelName().equalsIgnoreCase("Style 5"))
-                                {
-                                    return Calendar.Style.STYLE3;
-                                }  
-                                else if(label.getLabelName().equalsIgnoreCase("Style 6"))
-                                {
-                                    return Calendar.Style.STYLE6;
-                                }
-                                else if(label.getLabelName().equalsIgnoreCase("Style 6"))
-                                {
-                                    return Calendar.Style.STYLE6;
-                                }                                     
-                            }
-                        }
-                    }
-                }                
-            }                         
-            return Calendar.Style.STYLE1;
-        }
 
         @Override
         public LocalDate getStartDate() 

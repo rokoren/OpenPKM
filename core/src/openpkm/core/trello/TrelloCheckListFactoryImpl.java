@@ -25,7 +25,6 @@ import kong.unirest.json.JSONObject;
 import openpkm.javafx.CalendarEntryItem;
 import openpkm.javafx.CalendarEntryProvider;
 import openpkm.javafx.CalendarEntryProviderExt;
-import openpkm.javafx.CalendarProvider;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloCard;
@@ -36,6 +35,7 @@ import openpkm.trello.TrelloService;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
 import openpkm.javafx.CalendarEntryFactory;
+import openpkm.javafx.CalendarEntryProvider2;
 
 /**
  *
@@ -46,16 +46,16 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
     private static final Logger LOG = Logger.getLogger(TrelloCheckListFactory.class.getName()); 
     
     private final TrelloCard card;
-    private final CalendarProvider calendarProvider;
+    private final CalendarEntryProvider2 provider;
     private final ChangeSupport changeSupport;
     
     private Map<String, TrelloCheckListImpl> checklists;    
     private JSONArray jsons1, jsons2;
 
-    public TrelloCheckListFactoryImpl(TrelloCard card, CalendarProvider calendarProvider)
+    public TrelloCheckListFactoryImpl(TrelloCard card, CalendarEntryProvider2 provider)
     {
         this.card = card;
-        this.calendarProvider = calendarProvider;
+        this.provider = provider;
         if(card.getCheckLists() == null)
         {
             jsons1 = new JSONArray();
@@ -64,13 +64,13 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         {
             jsons1 = new JSONArray(card.getCheckLists());            
         }
-        if(calendarProvider.getCalendarEntries() == null)
+        if(provider.getCalendarEntries() == null)
         {
             jsons2 = new JSONArray();
         }
         else
         {
-            jsons2 = new JSONArray(calendarProvider.getCalendarEntries());            
+            jsons2 = new JSONArray(provider.getCalendarEntries());            
         }        
         changeSupport = new ChangeSupport(card);
     }  
@@ -140,7 +140,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
     {
         checklists = null;
         jsons1 = new JSONArray(card.getCheckLists());
-        jsons2 = new JSONArray(calendarProvider.getCalendarEntries());
+        jsons2 = new JSONArray(provider.getCalendarEntries());
         changeSupport.fireChange();
     }    
     
@@ -165,7 +165,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         jsons1.put(json1);
         jsons2.put(json2);
         card.setCheckLists(jsons1.toString()); 
-        calendarProvider.setCalendarEntries(jsons2.toString());       
+        provider.setCalendarEntries(jsons2.toString());       
     }
     
     @Override
@@ -180,7 +180,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
             jsons2.put(checkList.getJson2());
         }                        
         card.setCheckLists(jsons1.toString());
-        calendarProvider.setCalendarEntries(jsons2.toString());
+        provider.setCalendarEntries(jsons2.toString());
     }    
 
     @Override
@@ -469,7 +469,7 @@ public class TrelloCheckListFactoryImpl implements TrelloCheckListFactory, Calen
         {
             if(isCalendarEntryProperty(evt.getPropertyName()))
             {
-                calendarProvider.setCalendarEntries(jsons2.toString());
+                provider.setCalendarEntries(jsons2.toString());
             }
             else
             {

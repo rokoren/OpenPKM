@@ -4,10 +4,13 @@
  */
 package openpkm.core.trello;
 
+import java.awt.event.ItemEvent;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.logging.Logger;
 import javax.swing.DefaultComboBoxModel;
+import openpkm.javafx.CalendarProvider;
 import openpkm.trello.TrelloList;
 import openpkm.trello.TrelloListProvider;
 
@@ -19,14 +22,27 @@ public class CollectionTrelloVisualPanel1 extends javax.swing.JPanel
 {
     private static final Logger LOG = Logger.getLogger(CollectionTrelloVisualPanel1.class.getName());
     
+    private DefaultComboBoxModel<CalendarProvider.CalendarStyle> calendarStyles;    
+    
     private final DefaultComboBoxModel<TrelloList> model = new DefaultComboBoxModel<>();
     
     /**
      * Creates new form CollectionTrelloVisualPanel1
      */
-    public CollectionTrelloVisualPanel1() {
+    public CollectionTrelloVisualPanel1() 
+    {
         initComponents();
     }
+    
+    private DefaultComboBoxModel<CalendarProvider.CalendarStyle> getCalendarStyles() 
+    {
+        if(calendarStyles == null)
+        {
+            calendarStyles = new DefaultComboBoxModel<>();
+            calendarStyles.addAll(Arrays.asList(CalendarProvider.CalendarStyle.values()));             
+        }
+        return calendarStyles;
+    }    
     
     @Override
     public String getName() 
@@ -50,7 +66,17 @@ public class CollectionTrelloVisualPanel1 extends javax.swing.JPanel
     public String getTag()
     {
         return jTextField1.getText().trim();
-    }      
+    }   
+    
+    public boolean isCalendar()
+    {
+        return jCheckBox1.isSelected();
+    }
+    
+    public CalendarProvider.CalendarStyle getCalendarStyle()
+    {
+        return (CalendarProvider.CalendarStyle)calendarStyles.getSelectedItem();
+    }    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -67,6 +93,9 @@ public class CollectionTrelloVisualPanel1 extends javax.swing.JPanel
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
         jLabel2 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
+        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
+        jCheckBox1 = new javax.swing.JCheckBox();
+        jComboBox2 = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -108,12 +137,45 @@ public class CollectionTrelloVisualPanel1 extends javax.swing.JPanel
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jTextField1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        add(filler2, gridBagConstraints);
+
+        org.openide.awt.Mnemonics.setLocalizedText(jCheckBox1, org.openide.util.NbBundle.getMessage(CollectionTrelloVisualPanel1.class, "CollectionTrelloVisualPanel1.jCheckBox1.text")); // NOI18N
+        jCheckBox1.addItemListener(this::calendar);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
+        add(jCheckBox1, gridBagConstraints);
+
+        jComboBox2.setModel(getCalendarStyles());
+        jComboBox2.setEnabled(false);
+        jComboBox2.setFocusable(false);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jComboBox2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void calendar(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_calendar
+        // TODO add your handling code here:
+        jComboBox2.setEnabled(evt.getStateChange() == ItemEvent.SELECTED);
+    }//GEN-LAST:event_calendar
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
+    private javax.swing.Box.Filler filler2;
+    private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JComboBox<TrelloList> jComboBox1;
+    private javax.swing.JComboBox<CalendarProvider.CalendarStyle> jComboBox2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JTextField jTextField1;
