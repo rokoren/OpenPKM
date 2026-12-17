@@ -219,25 +219,28 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                     Calendar calendar = getCalendar(entryProvider);
                                     if(calendar != null)
                                     {
-                                        LOG.fine("Source ID " + source.getSourceID() + ", File: " + file.getName());
-
-                                        Platform.runLater(new Runnable() 
+                                        if(entryProvider.getStartDate() != null && entryProvider.getEndDate() != null)
                                         {
-                                            @Override
-                                            public void run() 
+                                            LOG.fine("Source ID " + source.getSourceID() + ", File: " + file.getName());
+
+                                            Platform.runLater(new Runnable() 
                                             {
-                                                Entry entry = new CalendarEntry(entryProvider);
-                                                entry.setId(entryProvider.getEntryID());
-                                                entry.setUserObject(data);
-                                                entry.changeStartDate(entryProvider.getStartDate());     
-                                                entry.changeEndDate(entryProvider.getEndDate());       
-                                                entry.setHidden(entryProvider.isHidden());                                        
-                                                entry.setFullDay(entryProvider.isFullDay());  
-                                                
-                                                calendar.addEntry(entry);   
-                                                entryMap.put(entryProvider.getEntryID(), entry); 
-                                            }
-                                        });                                    
+                                                @Override
+                                                public void run() 
+                                                {
+                                                    Entry entry = new CalendarEntry(entryProvider);
+                                                    entry.setId(entryProvider.getEntryID());
+                                                    entry.setUserObject(data);
+                                                    entry.changeStartDate(entryProvider.getStartDate());     
+                                                    entry.changeEndDate(entryProvider.getEndDate());       
+                                                    entry.setHidden(entryProvider.isHidden());                                        
+                                                    entry.setFullDay(entryProvider.isFullDay());  
+
+                                                    calendar.addEntry(entry);   
+                                                    entryMap.put(entryProvider.getEntryID(), entry); 
+                                                }
+                                            });                                             
+                                        }                                   
 
                                         if(entryProvider instanceof CalendarEntryProvider2 entryProvider2)
                                         {
@@ -245,26 +248,31 @@ public final class CalendarTopComponent extends TopComponent implements SourceEv
                                             if(factory != null)
                                             {
                                                 for(CalendarEntryProvider provider : factory.getEntries())
-                                                {  
-                                                    Platform.runLater(new Runnable() 
+                                                {
+                                                    boolean isDate = provider.getStartDate() != null && provider.getEndDate() != null;
+                                                    boolean isTime = provider.getStartTime() != null && provider.getEndTime() != null;
+                                                    if(isDate && isTime)
                                                     {
-                                                        @Override
-                                                        public void run() 
+                                                        Platform.runLater(new Runnable() 
                                                         {
-                                                            Entry entry = new CalendarEntry(provider);
-                                                            entry.setId(provider.getEntryID());
-                                                            entry.setUserObject(data);
-                                                            entry.setFullDay(provider.isFullDay()); 
-                                                            entry.setHidden(provider.isHidden());
-                                                            entry.changeStartDate(provider.getStartDate());                                                     
-                                                            entry.changeStartTime(provider.getStartTime());
-                                                            entry.changeEndDate(provider.getEndDate()); 
-                                                            entry.changeEndTime(provider.getEndTime());                                                     
+                                                            @Override
+                                                            public void run() 
+                                                            {
+                                                                Entry entry = new CalendarEntry(provider);
+                                                                entry.setId(provider.getEntryID());
+                                                                entry.setUserObject(data);
+                                                                entry.setFullDay(provider.isFullDay()); 
+                                                                entry.setHidden(provider.isHidden());
+                                                                entry.changeStartDate(provider.getStartDate());                                                     
+                                                                entry.changeStartTime(provider.getStartTime());
+                                                                entry.changeEndDate(provider.getEndDate()); 
+                                                                entry.changeEndTime(provider.getEndTime());                                                     
 
-                                                            calendar.addEntry(entry);
-                                                            entryMap.put(provider.getEntryID(), entry); 
-                                                        }
-                                                    });                                  
+                                                                calendar.addEntry(entry);
+                                                                entryMap.put(provider.getEntryID(), entry); 
+                                                            }
+                                                        });                                                        
+                                                    }                                  
                                                 }                                 
                                                 factory.addListener(this);                                      
                                             }                                             
