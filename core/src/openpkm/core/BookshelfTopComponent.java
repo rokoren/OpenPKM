@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.logging.Logger;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
@@ -268,154 +269,148 @@ public final class BookshelfTopComponent extends TopComponent implements Explore
         }
 
         private void updateKeys() 
-        {                         
-            SortedSet<DataObject> sorted = new TreeSet<DataObject>(DataGroupProvider.displayNameComparator());            
-            for(DataProvider provider : getProviders())
-            {                                
-                try
-                {
-                    for(FileObject file : provider.getFiles())
-                    {
-                        DataObject data = null;
-                        if(file.isData())
-                        {
-                            try
-                            {
-                                data = DataObject.find(file);                    
-                            }
-                            catch(DataObjectNotFoundException e)
-                            {
-                                LOG.warning(e.getMessage());
-                            }
-                        }
-                        else if(file.isFolder())
-                        {
-                            data = DataFolder.findFolder(file);
-                        }                     
-
-                        if(provider.contains(data))
-                        {                        
-                            boolean isTag = true;
-                            boolean isDomain = true;
-                            boolean isTopic = true;
-                            boolean isCollection = true;
-                            boolean isGoal = true;
-                            boolean isThought = true;
-
-                            if(filterTags != null)
-                            {
-                                TagsProvider tagsProvider = data.getLookup().lookup(TagsProvider.class);
-                                if(tagsProvider != null)
-                                {
-                                    isTag = filterTags.isTag(tagsProvider);
-                                }                            
-                            }
-
-                            DomainsGraphProvider domainProvider = provider.getProvider().getLookup().lookup(DomainsGraphProvider.class);
-                            if(domainProvider != null)
-                            {
-                                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                                if(sourceProvider != null)
-                                {
-                                    Source source = sourceProvider.getSource();
-                                    if(source != null)
-                                    {
-                                        DomainsProvider domainsProvider = source.getLookup().lookup(DomainsProvider.class);
-                                        if(domainsProvider != null)
-                                        {
-                                            isDomain = domainProvider.isDomain(domainsProvider);
-                                        }                                                 
-                                    }            
-                                }                                                                                    
-                            }                            
-                            
-                            TopicsGraphProvider topicProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
-                            if(topicProvider != null)
-                            {
-                                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                                if(sourceProvider != null)
-                                {
-                                    Source source = sourceProvider.getSource();
-                                    if(source != null)
-                                    {
-                                        TopicsProvider topicsProvider = source.getLookup().lookup(TopicsProvider.class);
-                                        if(topicsProvider != null)
-                                        {
-                                            isTopic = topicProvider.isTopic(topicsProvider);
-                                        }                                                 
-                                    }            
-                                }                                                                                    
-                            }
-                            
-                            CollectionsGraphProvider collectionProvider = provider.getProvider().getLookup().lookup(CollectionsGraphProvider.class);
-                            if(collectionProvider != null)
-                            {
-                                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                                if(sourceProvider != null)
-                                {
-                                    Source source = sourceProvider.getSource();
-                                    if(source != null)
-                                    {
-                                        CollectionsProvider collectionsProvider = source.getLookup().lookup(CollectionsProvider.class);
-                                        if(collectionsProvider != null)
-                                        {
-                                            isCollection = collectionProvider.isCollection(collectionsProvider);
-                                        }                                                 
-                                    }            
-                                }                                                                                    
-                            }                            
-
-                            GoalsGraphProvider goalProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
-                            if(goalProvider != null)
-                            {
-                                SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
-                                if(sourceProvider != null)
-                                {
-                                    Source source = sourceProvider.getSource();
-                                    if(source != null)
-                                    {
-                                        GoalsProvider goalsProvider = source.getLookup().lookup(GoalsProvider.class);
-                                        if(goalsProvider != null)
-                                        {
-                                            isGoal = goalProvider.isGoal(goalsProvider);
-                                        }                                                 
-                                    }            
-                                }                                                                                    
-                            }  
-                            
-                            ThoughtsGraphProvider thoughtProvider = provider.getProvider().getLookup().lookup(ThoughtsGraphProvider.class);
-                            if(thoughtProvider != null)
-                            {
-                                ThoughtsProvider thoughtsProvider = data.getLookup().lookup(ThoughtsProvider.class);
-                                if(thoughtsProvider != null)
-                                {
-                                    isThought = thoughtProvider.isThought(thoughtsProvider);
-                                }                                                                                    
-                            }                              
-
-                            if(isTag && isDomain && isTopic && isCollection && isGoal && isThought)                    
-                            {
-                                sorted.add(data);                  
-                            }                        
-                        }
-                    } 
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }  
-            }             
-            
-            setKeys(sorted); 
-            
-            /*
+        {                                     
             SwingUtilities.invokeLater(() -> 
             {
-                SortedSet<OpenPkmDataObject> data = new TreeSet<OpenPkmDataObject>(OpenPkmData.titleComparator());
-                data.addAll(getData(provider));     
-                setKeys(data);    
-            });
-            */            
+                SortedSet<DataObject> sorted = new TreeSet<DataObject>(DataGroupProvider.displayNameComparator());            
+                for(DataProvider provider : getProviders())
+                {                                
+                    try
+                    {
+                        for(FileObject file : provider.getFiles())
+                        {
+                            DataObject data = null;
+                            if(file.isData())
+                            {
+                                try
+                                {
+                                    data = DataObject.find(file);                    
+                                }
+                                catch(DataObjectNotFoundException e)
+                                {
+                                    LOG.warning(e.getMessage());
+                                }
+                            }
+                            else if(file.isFolder())
+                            {
+                                data = DataFolder.findFolder(file);
+                            }                     
+
+                            if(provider.contains(data))
+                            {                        
+                                boolean isTag = true;
+                                boolean isDomain = true;
+                                boolean isTopic = true;
+                                boolean isCollection = true;
+                                boolean isGoal = true;
+                                boolean isThought = true;
+
+                                if(filterTags != null)
+                                {
+                                    TagsProvider tagsProvider = data.getLookup().lookup(TagsProvider.class);
+                                    if(tagsProvider != null)
+                                    {
+                                        isTag = filterTags.isTag(tagsProvider);
+                                    }                            
+                                }
+
+                                DomainsGraphProvider domainProvider = provider.getProvider().getLookup().lookup(DomainsGraphProvider.class);
+                                if(domainProvider != null)
+                                {
+                                    SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                                    if(sourceProvider != null)
+                                    {
+                                        Source source = sourceProvider.getSource();
+                                        if(source != null)
+                                        {
+                                            DomainsProvider domainsProvider = source.getLookup().lookup(DomainsProvider.class);
+                                            if(domainsProvider != null)
+                                            {
+                                                isDomain = domainProvider.isDomain(domainsProvider);
+                                            }                                                 
+                                        }            
+                                    }                                                                                    
+                                }                            
+
+                                TopicsGraphProvider topicProvider = provider.getProvider().getLookup().lookup(TopicsGraphProvider.class);
+                                if(topicProvider != null)
+                                {
+                                    SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                                    if(sourceProvider != null)
+                                    {
+                                        Source source = sourceProvider.getSource();
+                                        if(source != null)
+                                        {
+                                            TopicsProvider topicsProvider = source.getLookup().lookup(TopicsProvider.class);
+                                            if(topicsProvider != null)
+                                            {
+                                                isTopic = topicProvider.isTopic(topicsProvider);
+                                            }                                                 
+                                        }            
+                                    }                                                                                    
+                                }
+
+                                CollectionsGraphProvider collectionProvider = provider.getProvider().getLookup().lookup(CollectionsGraphProvider.class);
+                                if(collectionProvider != null)
+                                {
+                                    SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                                    if(sourceProvider != null)
+                                    {
+                                        Source source = sourceProvider.getSource();
+                                        if(source != null)
+                                        {
+                                            CollectionsProvider collectionsProvider = source.getLookup().lookup(CollectionsProvider.class);
+                                            if(collectionsProvider != null)
+                                            {
+                                                isCollection = collectionProvider.isCollection(collectionsProvider);
+                                            }                                                 
+                                        }            
+                                    }                                                                                    
+                                }                            
+
+                                GoalsGraphProvider goalProvider = provider.getProvider().getLookup().lookup(GoalsGraphProvider.class);
+                                if(goalProvider != null)
+                                {
+                                    SourceProviderWrapper sourceProvider = data.getLookup().lookup(SourceProviderWrapper.class);
+                                    if(sourceProvider != null)
+                                    {
+                                        Source source = sourceProvider.getSource();
+                                        if(source != null)
+                                        {
+                                            GoalsProvider goalsProvider = source.getLookup().lookup(GoalsProvider.class);
+                                            if(goalsProvider != null)
+                                            {
+                                                isGoal = goalProvider.isGoal(goalsProvider);
+                                            }                                                 
+                                        }            
+                                    }                                                                                    
+                                }  
+
+                                ThoughtsGraphProvider thoughtProvider = provider.getProvider().getLookup().lookup(ThoughtsGraphProvider.class);
+                                if(thoughtProvider != null)
+                                {
+                                    ThoughtsProvider thoughtsProvider = data.getLookup().lookup(ThoughtsProvider.class);
+                                    if(thoughtsProvider != null)
+                                    {
+                                        isThought = thoughtProvider.isThought(thoughtsProvider);
+                                    }                                                                                    
+                                }                              
+
+                                if(isTag && isDomain && isTopic && isCollection && isGoal && isThought)                    
+                                {
+                                    sorted.add(data);                  
+                                }                        
+                            }
+                        } 
+                    }
+                    catch(IOException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }  
+                }             
+
+                setKeys(sorted);  
+            });        
         }
 
         @Override

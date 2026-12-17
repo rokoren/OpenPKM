@@ -70,9 +70,7 @@ public final class ThoughtsTopComponent extends TopComponent implements Explorer
         initComponents();
         setName(Bundle.CTL_ThoughtsTopComponent());
         setToolTipText(Bundle.HINT_ThoughtsTopComponent());
-        putClientProperty(TopComponent.PROP_DRAGGING_DISABLED, Boolean.TRUE);
         putClientProperty(TopComponent.PROP_MAXIMIZATION_DISABLED, Boolean.TRUE);
-        putClientProperty(TopComponent.PROP_SLIDING_DISABLED, Boolean.TRUE);
         putClientProperty(TopComponent.PROP_UNDOCKING_DISABLED, Boolean.TRUE);
         associateLookup(new ProxyLookup(ExplorerUtils.createLookup(explorerManager, getActionMap()), Lookups.singleton(this)));  
         explorerManager.setRootContext(new AbstractNode(thoughts));   
