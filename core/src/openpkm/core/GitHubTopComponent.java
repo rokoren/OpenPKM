@@ -17,7 +17,8 @@ import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 import openpkm.base.HomeProvider;
 import openpkm.base.LinkProvider;
-import openpkm.jcef.CefClientProvider;
+import openpkm.jcef.CefAppProvider;
+import org.cef.CefClient;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefLoadHandler;
@@ -66,6 +67,7 @@ public final class GitHubTopComponent extends TopComponent implements HomeProvid
     
     private static final Logger LOG = Logger.getLogger(GitHubTopComponent.class.getName());   
     
+    private CefClient client;
     private CefBrowser browser; 
     private BrowserUndoRedo undoRedo;  
     
@@ -76,20 +78,21 @@ public final class GitHubTopComponent extends TopComponent implements HomeProvid
         setName(Bundle.CTL_GitHubTopComponent());
         setToolTipText(Bundle.HINT_GitHubTopComponent());
 
-        CefClientProvider provider = Lookup.getDefault().lookup(CefClientProvider.class);
+        CefAppProvider provider = Lookup.getDefault().lookup(CefAppProvider.class);
         if(provider != null)
         {
             try
             {
-                browser = provider.getCefClient().createBrowser(GITHUB_URL, false, false);  
-                undoRedo = new BrowserUndoRedo();    
-                add(browser.getUIComponent(), BorderLayout.CENTER);
+                client = provider.getApp().createClient();
+                browser = client.createBrowser(GITHUB_URL, false, false);  
+                undoRedo = new BrowserUndoRedo();                
+                add(browser.getUIComponent(), BorderLayout.CENTER);                                
             }
             catch(Exception e)
             {
                 LOG.warning(e.getMessage());
             }
-        }  
+        }         
         
         CopyAction copyAction = SystemAction.get(CopyAction.class);
         getActionMap().put(copyAction.getActionMapKey(), copyLinkAction);         
@@ -158,15 +161,18 @@ public final class GitHubTopComponent extends TopComponent implements HomeProvid
     @Override
     public void componentOpened() {
         // TODO add custom code on component opening
+        client.addLoadHandler(this);
     }
 
     @Override
     public void componentClosed() {
         // TODO add custom code on component closing
+        client.removeLoadHandler();
         if(browser != null)
         {
             browser.close(false);
-        }         
+        }  
+        //client.dispose(); 
     }
 
     void writeProperties(java.util.Properties p) {
