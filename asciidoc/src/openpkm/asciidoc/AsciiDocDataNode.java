@@ -111,18 +111,18 @@ public class AsciiDocDataNode extends DataNode implements ChangeListener
         if(iconProvider == null)
         {
             SourceProviderWrapper sourceProvider = getSourceProvider();
-            Set<Goal> goals = sourceProvider.getGoals();
-            for(Goal goal : goals)
+            
+            if(sourceProvider != null)
             {
-                if(goal instanceof ChangeSupportProvider support)
+                Set<Goal> goals = sourceProvider.getGoals();
+                for(Goal goal : goals)
                 {
-                    support.addChangeListener(this);
-                }
-            }            
-                                    
-            if(getSourceProvider() != null)
-            {
-                Source source = getSourceProvider().getSource();
+                    if(goal instanceof ChangeSupportProvider support)
+                    {
+                        support.addChangeListener(this);
+                    }
+                }    
+                Source source = sourceProvider.getSource();
                 if(source != null)
                 {
                     iconProvider = source.getLookup().lookup(IconProvider.class);
@@ -133,8 +133,8 @@ public class AsciiDocDataNode extends DataNode implements ChangeListener
                             provider.addChangeListener(this);                    
                         }                                             
                     } 
-                }            
-            }                       
+                }                 
+            }                                   
         } 
         return iconProvider;         
     }    

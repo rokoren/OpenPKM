@@ -7,6 +7,7 @@ package openpkm.markdown;
 import java.awt.Image;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Logger;
 import javax.swing.Action;
 import javax.swing.event.ChangeEvent;
@@ -16,6 +17,7 @@ import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DisplayNameProvider.TextFormat;
+import openpkm.base.Goal;
 import openpkm.base.IconProvider;
 import openpkm.base.OpenIconProvider;
 import openpkm.base.ShortDescriptionProvider;
@@ -108,9 +110,19 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
     {
         if(iconProvider == null)
         {
-            if(getSourceProvider() != null)
+            SourceProviderWrapper sourceProvider = getSourceProvider();
+            
+            if(sourceProvider != null)
             {
-                Source source = getSourceProvider().getSource();
+                Set<Goal> goals = sourceProvider.getGoals();
+                for(Goal goal : goals)
+                {
+                    if(goal instanceof ChangeSupportProvider support)
+                    {
+                        support.addChangeListener(this);
+                    }
+                }                 
+                Source source = sourceProvider.getSource();
                 if(source != null)
                 {
                     iconProvider = source.getLookup().lookup(IconProvider.class);
@@ -121,8 +133,8 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
                             provider.addChangeListener(this);                    
                         }                                             
                     } 
-                }            
-            }                       
+                }                  
+            }                                   
         } 
         return iconProvider;         
     }    
@@ -174,6 +186,16 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
     {
         if(getIconProvider() != null)
         {
+            SourceProviderWrapper sourceProvider = getSourceProvider();
+            Set<Goal> goals = sourceProvider.getGoals();
+            for(Goal goal : goals)
+            {
+                if(!goal.isAchieved())
+                {
+                    return ImageUtilities.createDisabledImage(getIconProvider().getIcon(type));
+                } 
+            }              
+            
             if(getBulletIconProvider() != null)
             {
                 Image bullet = bulletIconProvider.getBullet();
@@ -270,6 +292,10 @@ public class MarkdownDataNode extends DataNode implements ChangeListener
             openIconProvider = null;
             shortDescriptionProvider = null;
             fireDisplayNameChange(displayName, getDisplayName());
-        }         
+        }  
+        else if(evt.getSource() instanceof Goal)
+        {
+            fireOpenedIconChange();
+        }        
     }    
 }
