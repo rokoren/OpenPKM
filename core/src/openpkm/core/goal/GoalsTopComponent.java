@@ -13,9 +13,12 @@ import java.util.List;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsProvider;
-import openpkm.utils.Utils;
+import openpkm.base.IconsProvider;
 import org.netbeans.api.settings.ConvertAsProperties;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
@@ -196,7 +199,7 @@ public final class GoalsTopComponent extends TopComponent implements ExplorerMan
         }         
     } 
     
-    private static final class GoalNode extends AbstractNode
+    private static final class GoalNode extends AbstractNode implements ChangeListener
     {
         private final Goal goal;        
         
@@ -206,11 +209,20 @@ public final class GoalsTopComponent extends TopComponent implements ExplorerMan
             setName(goal.getGoalID());
             setDisplayName(goal.getName());
             this.goal = goal;
+            if(goal instanceof ChangeSupportProvider support)
+            {
+                support.addChangeListener(this);
+            }
         }   
 
         private Image getIcon(boolean opened) 
         {
-            return Utils.getTreeFolderIcon(opened);     
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);            
+            if(goal.isAchieved())
+            {
+                return provider.getImage(IconsProvider.ICON.CHECK);
+            }
+            return provider.getImage(IconsProvider.ICON.UNCHECK); 
         }
 
         @Override
@@ -224,5 +236,11 @@ public final class GoalsTopComponent extends TopComponent implements ExplorerMan
         {
             return getIcon(true);
         }          
+
+        @Override
+        public void stateChanged(ChangeEvent ce) 
+        {
+            fireIconChange();
+        }
     }    
 }

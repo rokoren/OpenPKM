@@ -4,6 +4,9 @@
  */
 package openpkm.core.neo4j;
 
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -16,6 +19,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Logger;
 import java.util.prefs.Preferences;
+import javax.swing.event.ChangeListener;
+import openpkm.base.ChangeSupportProvider;
 import openpkm.base.ChildrenDomain;
 import openpkm.base.ChildrenGoal;
 import openpkm.base.ChildrenGtdCollection;
@@ -1132,7 +1137,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         return session.executeWrite(tx -> resetGoal(tx, goalID));   
     }
     
-    private static class GoalImpl implements Goal, TagsProvider
+    private static class GoalImpl extends PropertyChangeSupport implements Goal, TagsProvider, ChangeSupportProvider, PropertyChangeListener
     {
         private final String goalID;
         private final String projectID;
@@ -1144,12 +1149,16 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         private boolean achieved;
         
         private final Set<String> tags; 
+        private final ChangeSupport changeSupport;
 
         public GoalImpl(String goalID, String projectID, Set<String> tags) 
         {
+            super(goalID);
             this.goalID = goalID;
             this.projectID = projectID;
-            this.tags = tags;            
+            this.tags = tags;   
+            changeSupport = new ChangeSupport(this);
+            addPropertyChangeListener(this);
         }
                 
         @Override
@@ -1221,7 +1230,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         @Override
         public void setAchieved(boolean achieved) 
         {
+            boolean oldValue = isAchieved();
             this.achieved = achieved;
+            firePropertyChange(PROP_ACHIEVED, oldValue, achieved);
         }
 
         @Override
@@ -1240,7 +1251,28 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public Set<String> getTags() 
         {
             return Collections.unmodifiableSet(tags);
-        }          
+        }  
+
+        @Override
+        public void addChangeListener(ChangeListener listener)
+        {
+            changeSupport.addChangeListener(listener);
+        }
+
+        @Override
+        public void removeChangeListener(ChangeListener listener)
+        {
+            changeSupport.removeChangeListener(listener);
+        }
+        
+        @Override
+        public void propertyChange(PropertyChangeEvent evt) 
+        {
+            if(evt.getPropertyName().equals(PROP_ACHIEVED))
+            {
+                changeSupport.fireChange();
+            }
+        }        
         
         @Override
         public String toString()

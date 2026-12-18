@@ -39,9 +39,9 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     private static final Logger LOG = Logger.getLogger(GoalsGraphProviderImpl.class.getName());      
     
     private Neo4jInstance neo4jInstance; 
-    private Map<String, List<Goal>> rootGoals; 
-
-    private final Map<String, Goal> goals = new HashMap<>();        
+    
+    private final Map<String, List<Goal>> rootGoals = new HashMap<>(); ; 
+    private final Map<String, Goal> goals = new HashMap<>(); ;       
     private final Map<String, List<ChildrenGoal>> childrenGoals = new HashMap<>();        
     private final ChangeSupport changeSupport = new ChangeSupport(this);     
     private final List<Goal> selectedGoals = new ArrayList(); 
@@ -61,10 +61,21 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
             }            
         }
         return neo4jInstance;
-    }     
+    }       
+    
+    private Goal putIfAbsent(Goal goal)
+    {
+        Goal existing = goals.get(goal.getGoalID());
+        if(existing == null)
+        {
+            goals.put(goal.getGoalID(), goal);
+            return goal;
+        }
+        return existing;
+    }
     
     @Override
-    public Goal getGoal(String goalID)
+    public synchronized Goal getGoal(String goalID)
     {
         Goal goal = goals.get(goalID);
         if(goal == null)
@@ -92,6 +103,7 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
             String goalID = getNeo4jInstance().updateGoal(session, goal.getGoalID(), achieved);
             if(goal.getGoalID().equals(goalID))
             {
+                goal.setAchieved(achieved);
                 return true;
             }
         }
@@ -112,49 +124,49 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     @Override
     public List<Goal> getRootGoals()
     {
-        List<Goal> goals = new ArrayList();
+        List<Goal> list = new ArrayList();
         Project[] openProjects = OpenProjects.getDefault().getOpenProjects();
         for(Project project : openProjects)
         {
-            goals.addAll(getRootGoals(project.getProjectDirectory().getName()));           
+            list.addAll(getRootGoals(project.getProjectDirectory().getName()));           
         }
-        return goals;
+        return list;
     }    
     
     @Override
-    public List<Goal> getRootGoals(String projectID)
+    public synchronized List<Goal> getRootGoals(String projectID)
     {
-        if(rootGoals == null)
+        List<Goal> list1 = rootGoals.get(projectID);
+        if(list1 == null)
         {
-            rootGoals = new HashMap<>();
-        }
-        List<Goal> projectGoals = rootGoals.get(projectID);
-        if(projectGoals == null)
-        {
-            projectGoals = getNeo4jInstance().getRootGoals(projectID);
-            for(Goal goal : projectGoals)
-            {
-                goals.put(goal.getGoalID(), goal);
+            List<Goal> list2 = new ArrayList<>();
+            list1 = getNeo4jInstance().getRootGoals(projectID);
+            for(Goal goal : list1)
+            { 
+                list2.add(putIfAbsent(goal));
             }    
-            rootGoals.put(projectID, projectGoals);
+            rootGoals.put(projectID, list2);
+            return list2;
         }
-        return projectGoals;
+        return list1;
     }
 
     @Override
-    public List<ChildrenGoal> getChildrenGoals(String parentID)
+    public synchronized List<ChildrenGoal> getChildrenGoals(String parentID)
     {
-        List<ChildrenGoal> list = childrenGoals.get(parentID);
-        if(list == null)
+        List<ChildrenGoal> list1 = childrenGoals.get(parentID);
+        if(list1 == null)
         {
-            list = getNeo4jInstance().getChildrenGoals(parentID);
-            childrenGoals.put(parentID, list);
-            for(Goal goal : list)
-            {
-                goals.put(goal.getGoalID(), goal);
+            List<ChildrenGoal> list2 = new ArrayList<>();
+            list1 = getNeo4jInstance().getChildrenGoals(parentID);
+            for(Goal goal : list1)
+            {                
+                list2.add((ChildrenGoal)putIfAbsent(goal));
             }
+            childrenGoals.put(parentID, list2);
+            return list2;
         }  
-        return list;
+        return list1;
     }          
 
     @Override

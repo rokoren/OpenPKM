@@ -32,7 +32,6 @@ import openpkm.base.TagsProvider;
 import openpkm.core.raindrop.RaindropProject;
 import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.TagsWizardPanel;
-import openpkm.utils.Utils;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.StatusDisplayer;
@@ -87,9 +86,8 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         return new SelectDeselectGoal(goalProvider);
     }    
     
-    private Image getIcon(boolean opened) 
+    private Image getIcon(Image icon) 
     {
-        Image icon = Utils.getTreeFolderIcon(opened);
         if(goalProvider.isGoalSelected())
         {
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
@@ -102,13 +100,15 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
     @Override
     public Image getIcon(int type) 
     {
-        return getIcon(false);
+        Image icon = super.getIcon(type);
+        return getIcon(icon);
     }
 
     @Override
     public Image getOpenedIcon(int type) 
     {
-        return getIcon(true);
+        Image icon = super.getOpenedIcon(type);
+        return getIcon(icon);
     }    
 
     @Override
@@ -191,7 +191,6 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             boolean update = provider.setGoal(goal, selected);
             if(update)
             {
-                goal.setAchieved(selected);
                 changeSupport.fireChange();
             }
         }          

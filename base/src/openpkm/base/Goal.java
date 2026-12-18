@@ -14,7 +14,9 @@ import java.util.Optional;
  * @author Rok Koren
  */
 public interface Goal
-{    
+{ 
+    String PROP_ACHIEVED = "achieved";
+    
     String getGoalID();
     String getProjectID();
     String getName();

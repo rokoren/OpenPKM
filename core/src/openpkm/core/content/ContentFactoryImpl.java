@@ -271,7 +271,7 @@ public class ContentFactoryImpl implements ContentFactory
                 return Set.of(topics.split(","));                   
             }                
             return Collections.EMPTY_SET;
-        }       
+        }          
 
         @Override
         public VisibilityProvider.Modifier getModifier()

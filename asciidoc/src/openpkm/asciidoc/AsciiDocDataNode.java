@@ -7,6 +7,7 @@ package openpkm.asciidoc;
 import java.awt.Image;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Logger;
 import javax.swing.Action;
 import javax.swing.event.ChangeEvent;
@@ -16,6 +17,7 @@ import openpkm.base.BulletIconProvider;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.DisplayNameProvider;
 import openpkm.base.DisplayNameProvider.TextFormat;
+import openpkm.base.Goal;
 import openpkm.base.IconProvider;
 import openpkm.base.OpenIconProvider;
 import openpkm.base.ShortDescriptionProvider;
@@ -51,7 +53,7 @@ public class AsciiDocDataNode extends DataNode implements ChangeListener
         {
             sourceProvider = getLookup().lookup(SourceProviderWrapper.class);
             if(sourceProvider != null)
-            {
+            {                                               
                 sourceProvider.addListener(this);
             }            
         }
@@ -108,6 +110,16 @@ public class AsciiDocDataNode extends DataNode implements ChangeListener
     {
         if(iconProvider == null)
         {
+            SourceProviderWrapper sourceProvider = getSourceProvider();
+            Set<Goal> goals = sourceProvider.getGoals();
+            for(Goal goal : goals)
+            {
+                if(goal instanceof ChangeSupportProvider support)
+                {
+                    support.addChangeListener(this);
+                }
+            }            
+                                    
             if(getSourceProvider() != null)
             {
                 Source source = getSourceProvider().getSource();
@@ -171,9 +183,19 @@ public class AsciiDocDataNode extends DataNode implements ChangeListener
     
     @Override
     public Image getIcon(int type) 
-    {                                     
+    {         
         if(getIconProvider() != null)
-        {
+        {  
+            SourceProviderWrapper sourceProvider = getSourceProvider();
+            Set<Goal> goals = sourceProvider.getGoals();
+            for(Goal goal : goals)
+            {
+                if(!goal.isAchieved())
+                {
+                    return ImageUtilities.createDisabledImage(getIconProvider().getIcon(type));
+                } 
+            }             
+            
             if(getBulletIconProvider() != null)
             {
                 Image bullet = bulletIconProvider.getBullet();
@@ -270,6 +292,10 @@ public class AsciiDocDataNode extends DataNode implements ChangeListener
             openIconProvider = null;
             shortDescriptionProvider = null;
             fireDisplayNameChange(displayName, getDisplayName());
-        }           
+        }  
+        else if(evt.getSource() instanceof Goal)
+        {
+            fireOpenedIconChange();
+        }
     }  
 }

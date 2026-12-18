@@ -454,16 +454,12 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
 
                 if(goals != null)
                 {
-                    GoalsGraphProvider goalsGraphProvider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
-                    if(goalsGraphProvider != null)
+                    StringJoiner joiner = new StringJoiner(",");
+                    for(Goal goal : goals)
                     {
-                        StringJoiner joiner = new StringJoiner(",");
-                        for(Goal goal : goals)
-                        {
-                            joiner.add(goal.getGoalID());
-                        }
-                        props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());                    
+                        joiner.add(goal.getGoalID());
                     }
+                    props.setProperty(GoalsProvider.PROP_GOALS, joiner.toString());   
                 }  
                 
                 if(thoughts != null)
