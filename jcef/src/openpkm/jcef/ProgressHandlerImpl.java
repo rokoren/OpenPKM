@@ -14,7 +14,7 @@ import org.openide.util.Cancellable;
 
 /**
  *
- * @author rokor
+ * @author Rok Koren
  */
 public class ProgressHandlerImpl extends AbstractAction implements IProgressHandler, Cancellable
 {
