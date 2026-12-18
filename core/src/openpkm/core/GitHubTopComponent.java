@@ -5,15 +5,36 @@
 package openpkm.core;
 
 import java.awt.BorderLayout;
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.ActionEvent;
 import java.util.logging.Logger;
+import javax.swing.AbstractAction;
+import javax.swing.Action;
+import javax.swing.event.ChangeListener;
+import javax.swing.undo.CannotRedoException;
+import javax.swing.undo.CannotUndoException;
+import openpkm.base.HomeProvider;
+import openpkm.base.LinkProvider;
 import openpkm.jcef.CefClientProvider;
 import org.cef.browser.CefBrowser;
+import org.cef.browser.CefFrame;
+import org.cef.handler.CefLoadHandler;
+import org.cef.network.CefRequest;
 import org.netbeans.api.settings.ConvertAsProperties;
+import org.openide.actions.CopyAction;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
+import org.openide.awt.StatusDisplayer;
+import org.openide.awt.UndoRedo;
+import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
 import org.openide.windows.TopComponent;
 import org.openide.util.NbBundle.Messages;
+import org.openide.util.actions.SystemAction;
+import org.openide.util.lookup.Lookups;
+import org.openide.util.lookup.ProxyLookup;
 
 /**
  * Top component which displays something.
@@ -39,13 +60,16 @@ import org.openide.util.NbBundle.Messages;
     "CTL_GitHubTopComponent=GitHub Window",
     "HINT_GitHubTopComponent=This is a GitHub window"
 })
-public final class GitHubTopComponent extends TopComponent 
+public final class GitHubTopComponent extends TopComponent implements HomeProvider, LinkProvider, CefLoadHandler
 {
-    public static final String GIT_HUB_URL = "https://github.com/";   
+    public static final String GITHUB_URL = "https://github.com/";   
     
     private static final Logger LOG = Logger.getLogger(GitHubTopComponent.class.getName());   
     
     private CefBrowser browser; 
+    private BrowserUndoRedo undoRedo;  
+    
+    private final ChangeSupport changeSupport = new ChangeSupport(this);  
     
     public GitHubTopComponent() {
         initComponents();
@@ -57,14 +81,65 @@ public final class GitHubTopComponent extends TopComponent
         {
             try
             {
-                browser = provider.getCefClient().createBrowser(GIT_HUB_URL, false, false);  
+                browser = provider.getCefClient().createBrowser(GITHUB_URL, false, false);  
+                undoRedo = new BrowserUndoRedo();    
                 add(browser.getUIComponent(), BorderLayout.CENTER);
             }
             catch(Exception e)
             {
                 LOG.warning(e.getMessage());
             }
-        }         
+        }  
+        
+        CopyAction copyAction = SystemAction.get(CopyAction.class);
+        getActionMap().put(copyAction.getActionMapKey(), copyLinkAction);         
+    }
+    
+    @Override
+    public Lookup getLookup() 
+    {
+        return new ProxyLookup(super.getLookup(), Lookups.singleton(this));
+    } 
+    
+    @Override
+    public UndoRedo getUndoRedo()
+    {
+        return undoRedo;
+    }     
+    
+    @Override
+    public void reloadHome() 
+    {
+        browser.loadURL(GITHUB_URL);
+    }     
+    
+    @Override
+    public String getLink() 
+    {
+        return browser.getURL();
+    }  
+
+    @Override
+    public void onLoadingStateChange(CefBrowser cb, boolean bln, boolean bln1, boolean bln2) 
+    {
+        changeSupport.fireChange();        
+    }
+
+    @Override
+    public void onLoadStart(CefBrowser cb, CefFrame cf, CefRequest.TransitionType tt) 
+    {
+        
+    }
+
+    @Override
+    public void onLoadEnd(CefBrowser cb, CefFrame cf, int i) 
+    {
+        changeSupport.fireChange(); 
+    }
+
+    @Override
+    public void onLoadError(CefBrowser cb, CefFrame cf, ErrorCode ec, String string, String string1) 
+    {
     }
 
     /**
@@ -105,4 +180,65 @@ public final class GitHubTopComponent extends TopComponent
         String version = p.getProperty("version");
         // TODO read your settings according to their version
     }
+    
+    private class BrowserUndoRedo implements UndoRedo 
+    {       
+        @Override
+        public boolean canUndo() {
+            return browser.canGoBack();
+        }
+
+        @Override
+        public void undo() throws CannotUndoException {
+            browser.goBack();
+        }
+
+        @Override
+        public boolean canRedo() {
+            return browser.canGoForward();
+        }
+
+        @Override
+        public void redo() throws CannotRedoException {
+            browser.goForward();
+        }
+
+        @Override
+        public void addChangeListener(ChangeListener cl) 
+        {
+            changeSupport.addChangeListener(cl);
+        }
+
+        @Override
+        public void removeChangeListener(ChangeListener cl) {
+            changeSupport.removeChangeListener(cl);
+        }
+
+        @Override
+        public String getUndoPresentationName() 
+        {
+            return "Back";
+        }
+
+        @Override
+        public String getRedoPresentationName() 
+        {
+            return "Forward";
+        }
+    }  
+    
+    private final Action copyLinkAction = new AbstractAction() 
+    {                
+        @Override
+        public void actionPerformed(ActionEvent e) 
+        {
+            String url = getLink();
+            if (url != null) 
+            {
+                Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+                clipboard.setContents(new StringSelection(url),null);
+                StatusDisplayer.getDefault().setStatusText("Link copied from " + getName()); 
+            }
+        }
+    };     
 }

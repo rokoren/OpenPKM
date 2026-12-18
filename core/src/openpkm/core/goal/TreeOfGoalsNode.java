@@ -170,7 +170,7 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         @Override
         public boolean isCheckable() 
         {
-            return true;
+            return goal.getLevel() != Goal.Level.LIFE;
         }
 
         @Override
