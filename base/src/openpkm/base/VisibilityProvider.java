@@ -20,27 +20,34 @@ public interface VisibilityProvider
     
     public enum Modifier 
     {
-        PUBLIC("public"),
-        PROTECTED("protected"),
-        NONE("none"),
-        PRIVATE("private");
+        PUBLIC("public", "Public"),
+        PROTECTED("protected", "Protected"),
+        DEFAULT("default", "Default"),
+        PRIVATE("private", "Private");
 
-        private final String name;
+        private final String visibilityID;
+        private final String title;
 
-        Modifier(String name) 
+        Modifier(String visibilityID, String title) 
         {
-            this.name = name;
+            this.visibilityID = visibilityID;
+            this.title = title;
+        }
+        
+        public String getVisibilityID()
+        {
+            return visibilityID;
         }
 
         @Override
         public String toString() 
         {
-            return name;
+            return title;
         }
         
-        public static Optional<Modifier> get(String name) {
+        public static Optional<Modifier> get(String visibilityID) {
             return Arrays.stream(Modifier.values())
-                    .filter(modifier -> modifier.name.equalsIgnoreCase(name))
+                    .filter(modifier -> modifier.visibilityID.equalsIgnoreCase(visibilityID))
                     .findFirst();
         }     
     }      

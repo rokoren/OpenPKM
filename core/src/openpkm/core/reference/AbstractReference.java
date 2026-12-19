@@ -159,7 +159,7 @@ public abstract class AbstractReference implements Reference, DisplayNameProvide
                 return optional.get();
             }
         }
-        return VisibilityProvider.Modifier.NONE;
+        return VisibilityProvider.Modifier.DEFAULT;
     }
 
     @Override

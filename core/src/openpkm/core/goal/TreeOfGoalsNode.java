@@ -29,7 +29,7 @@ import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
 import openpkm.base.IconsProvider;
 import openpkm.base.TagsProvider;
-import openpkm.core.raindrop.RaindropProject;
+import openpkm.base.VisibilityProvider;
 import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.TagsWizardPanel;
 import org.openide.DialogDisplayer;
@@ -196,9 +196,9 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
         }          
         
         @Override
-        public Goal addChildrenGoal(String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) 
+        public Goal addChildrenGoal(String visibilityID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) 
         {
-            Goal child = provider.addChildrenGoal(goal, name, description, level, priority, tags);
+            Goal child = provider.addChildrenGoal(visibilityID, goal, name, description, level, priority, tags);
             if(child != null)
             {
                 changeSupport.fireChange();
@@ -390,13 +390,13 @@ public class TreeOfGoalsNode extends AbstractNode implements ChangeListener
             //wiz.putProperty("WizardPanel_image", ImageUtilities.loadImage(BANNER, true));                    
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             { 
-                RaindropProject project = (RaindropProject)wiz.getProperty(GoalWizardPanel1.PROP_PROJECT);
+                VisibilityProvider.Modifier visibility = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER); 
                 String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_NAME); 
                 String description = (String) wiz.getProperty(DescriptionWizardPanel.PROP_DESCRIPTION);
                 Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_LEVEL); 
                 Goal.Priority priority = (Goal.Priority) wiz.getProperty(GoalWizardPanel1.PROP_PRIORITY);  
                 Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-                Goal goal = provider.addChildrenGoal(name, description, level, priority, tags);
+                Goal goal = provider.addChildrenGoal(visibility.getVisibilityID(), name, description, level, priority, tags);
                 if(goal != null)
                 {
                     StatusDisplayer.getDefault().setStatusText("Goal saved with name: " + name);                

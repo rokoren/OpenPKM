@@ -6,7 +6,7 @@ package openpkm.core.goal;
 
 import javax.swing.event.ChangeListener;
 import openpkm.base.Goal;
-import openpkm.core.raindrop.RaindropProject;
+import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -17,7 +17,6 @@ import org.openide.util.HelpCtx;
  */
 public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
-    public static final String PROP_PROJECT  = "goal.project";
     public static final String PROP_NAME     = "goal.name";
     public static final String PROP_LEVEL    = "goal.level";
     public static final String PROP_PRIORITY = "goal.priority";
@@ -61,10 +60,9 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     @Override
     public void validate() throws WizardValidationException 
     {
-        RaindropProject project = getComponent().getProject();
-        if(project == null) 
+        if(component.getVisibility() == null) 
         {
-            throw new WizardValidationException(null, "Project can not be empty", null);
+            throw new WizardValidationException(null, "Visibility can not be empty", null);
         }         
         
         if(getComponent().getTitle().isEmpty()) 
@@ -91,7 +89,7 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     public void storeSettings(WizardDescriptor wiz) 
     {
         // use wiz.putProperty to remember current panel state
-        wiz.putProperty(PROP_PROJECT, getComponent().getProject()); 
+        wiz.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, getComponent().getVisibility()); 
         wiz.putProperty(PROP_NAME, getComponent().getTitle());   
         
         Goal.Level level = getComponent().getLevel();

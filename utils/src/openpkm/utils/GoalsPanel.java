@@ -4,10 +4,13 @@
  */
 package openpkm.utils;
 
+import java.util.Arrays;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import javax.swing.DefaultComboBoxModel;
 import openpkm.base.GoalsGraphProvider;
+import openpkm.base.VisibilityProvider;
 import openpkm.neo4j.Neo4jInstance;
 import openpkm.neo4j.Neo4jProvider;
 import org.openide.util.Lookup;
@@ -16,13 +19,15 @@ import org.openide.util.NbPreferences;
 final class GoalsPanel extends javax.swing.JPanel 
 {
     private final DefaultComboBoxModel<Neo4jInstance> instances = new DefaultComboBoxModel<>();  
+    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilities = new DefaultComboBoxModel<>();  
     
     private final GoalsOptionsPanelController controller;
 
     GoalsPanel(GoalsOptionsPanelController controller) {
         this.controller = controller;
+        visibilities.addAll(Arrays.asList(VisibilityProvider.Modifier.values()));         
         initComponents();
-        setNeo4jInstances();
+        setNeo4jInstances();        
         // TODO listen to changes in form fields and call controller.changed()
     }
     
@@ -45,13 +50,16 @@ final class GoalsPanel extends javax.swing.JPanel
 
         jLabel1 = new javax.swing.JLabel();
         jComboBox1 = new javax.swing.JComboBox<>();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
+        jLabel2 = new javax.swing.JLabel();
+        jComboBox2 = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
         org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(GoalsPanel.class, "GoalsPanel.jLabel1.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
@@ -60,12 +68,35 @@ final class GoalsPanel extends javax.swing.JPanel
         jComboBox1.setModel(instances);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jComboBox1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        add(filler1, gridBagConstraints);
+
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(GoalsPanel.class, "GoalsPanel.jLabel2.text") + ":"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
+        add(jLabel2, gridBagConstraints);
+
+        jComboBox2.setModel(visibilities);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jComboBox2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    void load() {
+    void load() 
+    {
         // TODO read settings and initialize GUI
         // Example:        
         // someCheckBox.setSelected(Preferences.userNodeForPackage(GoalsPanel.class).getBoolean("someFlag", false));
@@ -73,16 +104,29 @@ final class GoalsPanel extends javax.swing.JPanel
         // someCheckBox.setSelected(NbPreferences.forModule(GoalsPanel.class).getBoolean("someFlag", false));
         // or:
         // someTextField.setText(SomeSystemOption.getDefault().getSomeStringProperty());
+        
+        String visibilityID = NbPreferences.forModule(VisibilityProvider.class).get(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.DEFAULT.getVisibilityID());        
+        Optional<VisibilityProvider.Modifier> visibility = VisibilityProvider.Modifier.get(visibilityID);
+        if(visibility.isPresent())
+        {
+            visibilities.setSelectedItem(visibility.get());            
+        }
+        else
+        {
+            visibilities.setSelectedItem(VisibilityProvider.Modifier.DEFAULT);
+        }
+        
         Neo4jProvider provider = Lookup.getDefault().lookup(Neo4jProvider.class);     
         String instanceID = NbPreferences.forModule(GoalsGraphProvider.class).get(GoalsGraphProvider.PROP_NEO4J_INSTANCE_ID, null);
         Neo4jInstance instance = provider.getInstance(instanceID);
         if(instance != null)
         {
             instances.setSelectedItem(instance);            
-        }
+        }        
     }
 
-    void store() {
+    void store() 
+    {
         // TODO store modified settings
         // Example:
         // Preferences.userNodeForPackage(GoalsPanel.class).putBoolean("someFlag", someCheckBox.isSelected());
@@ -90,6 +134,13 @@ final class GoalsPanel extends javax.swing.JPanel
         // NbPreferences.forModule(GoalsPanel.class).putBoolean("someFlag", someCheckBox.isSelected());
         // or:
         // SomeSystemOption.getDefault().setSomeStringProperty(someTextField.getText());
+        
+        VisibilityProvider.Modifier visibility = (VisibilityProvider.Modifier)visibilities.getSelectedItem();
+        if(visibility != null)
+        {
+            NbPreferences.forModule(VisibilityProvider.class).put(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibility.getVisibilityID());
+        }
+        
         Neo4jInstance instance = (Neo4jInstance)instances.getSelectedItem();
         if(instance != null)
         {
@@ -103,7 +154,10 @@ final class GoalsPanel extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.Box.Filler filler1;
     private javax.swing.JComboBox<Neo4jInstance> jComboBox1;
+    private javax.swing.JComboBox<VisibilityProvider.Modifier> jComboBox2;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     // End of variables declaration//GEN-END:variables
 }

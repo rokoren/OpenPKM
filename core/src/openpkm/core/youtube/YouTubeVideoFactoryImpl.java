@@ -533,7 +533,7 @@ public class YouTubeVideoFactoryImpl implements YouTubeVideoFactory
                     return optional.get();
                 }
             }
-            return VisibilityProvider.Modifier.NONE;
+            return VisibilityProvider.Modifier.DEFAULT;
         }
 
         @Override

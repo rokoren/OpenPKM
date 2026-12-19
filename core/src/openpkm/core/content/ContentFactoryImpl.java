@@ -285,7 +285,7 @@ public class ContentFactoryImpl implements ContentFactory
                     return optional.get();
                 }
             }
-            return VisibilityProvider.Modifier.NONE;
+            return VisibilityProvider.Modifier.DEFAULT;
         }
 
         @Override

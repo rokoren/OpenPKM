@@ -4,7 +4,10 @@
  */
 package openpkm.core.trello;
 
+import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
+import openpkm.base.ModelProvider;
+import openpkm.base.VisibilityProvider;
 import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloBoardProvider;
 import org.openide.WizardDescriptor;
@@ -28,6 +31,8 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
      * component from this class, just use getComponent().
      */
     private CollectionTrelloVisualPanel1 component;
+    
+    private JComboBox<VisibilityProvider.Modifier> comboBox;     
 
     // Get the visual component for the panel. In this template, the component
     // is kept separate. This can be more efficient: if the wizard is created
@@ -36,7 +41,11 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
     @Override
     public CollectionTrelloVisualPanel1 getComponent() 
     {
-        if (component == null) {
+        if (component == null) 
+        {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
+            comboBox = new javax.swing.JComboBox<>();
+            comboBox.setModel(provider.getVisibiltyModifiers());               
             component = new CollectionTrelloVisualPanel1();
         }
         return component;
@@ -101,6 +110,9 @@ public class CollectionTrelloWizardPanel1 implements WizardDescriptor.Validating
                 }
             }            
         }  
+        
+        Object[] options = {comboBox};
+        wiz.setAdditionalOptions(options);          
     }
 
     @Override

@@ -24,6 +24,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.IconsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.Topic;
 import openpkm.base.VisibilityProvider;
 import openpkm.core.raindrop.TopicRaindropWizardPanel1;
@@ -223,7 +224,6 @@ public class TopicNode extends AbstractNode
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
             panels.add(new GraphWizardPanel1());
-            panels.add(new AccessibilityWizardPanel2());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
                 Component c = panels.get(i).getComponent();
@@ -244,10 +244,11 @@ public class TopicNode extends AbstractNode
             wiz.setTitle("Add Topic");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
+                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                     
                 String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
                 String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
-                VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                provider.addChildrenTopic(topic.getTopicID(), name, tag, visibilityModifier);
+                provider.addChildrenTopic(topic.getTopicID(), name, tag, visibilty);
             }
         }
     } 
@@ -292,7 +293,6 @@ public class TopicNode extends AbstractNode
         {            
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
             panels.add(new TopicRaindropWizardPanel1(collections));
-            panels.add(new AccessibilityWizardPanel2());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) {
                 Component c = panels.get(i).getComponent();
@@ -313,10 +313,11 @@ public class TopicNode extends AbstractNode
             wiz.setTitle("Add Topic from Raindrop");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {
+                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                  
                 RaindropCollection collection = (RaindropCollection) wiz.getProperty("collection");
                 String tag = (String) wiz.getProperty("tag");
-                VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                provider.addChildrenTopic(topic.getTopicID(), collection.getCollectionID() + "", collection.getTitle(), tag, visibilityModifier);
+                provider.addChildrenTopic(topic.getTopicID(), collection.getCollectionID() + "", collection.getTitle(), tag, visibilty);
             }
         }
     }     

@@ -18,7 +18,7 @@ import org.openide.util.Lookup;
         keywords = "#AdvancedOption_Keywords_Goals",
         keywordsCategory = "OpenPKM/Goals"
 )
-@org.openide.util.NbBundle.Messages({"AdvancedOption_DisplayName_Goals=Goals", "AdvancedOption_Keywords_Goals=goal"})
+@org.openide.util.NbBundle.Messages({"AdvancedOption_DisplayName_Goals=Visibility & Goals", "AdvancedOption_Keywords_Goals=goal"})
 public final class GoalsOptionsPanelController extends OptionsPanelController {
 
     private GoalsPanel panel;

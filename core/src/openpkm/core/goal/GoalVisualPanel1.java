@@ -4,23 +4,12 @@
  */
 package openpkm.core.goal;
 
-import java.awt.Component;
-import java.beans.BeanInfo;
 import java.util.Arrays;
-import java.util.SortedSet;
-import java.util.TreeSet;
 import javax.swing.DefaultComboBoxModel;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.ListCellRenderer;
-import javax.swing.SwingConstants;
 import openpkm.base.Goal;
-import openpkm.base.IconProvider;
-import openpkm.base.TitleProvider;
-import openpkm.core.raindrop.RaindropProject;
-import org.netbeans.api.project.Project;
-import org.netbeans.api.project.ui.OpenProjects;
-import org.openide.util.ImageUtilities;
+import openpkm.base.ModelProvider;
+import openpkm.base.VisibilityProvider;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -30,39 +19,17 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
 {
     private final DefaultComboBoxModel<Goal.Level> levels = new DefaultComboBoxModel<>();  
     private final DefaultComboBoxModel<Goal.Priority> priorities = new DefaultComboBoxModel<>(); 
-    private final DefaultComboBoxModel<RaindropProject> projects = new DefaultComboBoxModel<>();  
-    
-    private final ListCellRenderer renderer = new ListCellRendererImpl();    
+    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilities = Lookup.getDefault().lookup(ModelProvider.class).getVisibiltyModifiers();     
     
     /**
      * Creates new form GoalVisualPanel1
      */
     public GoalVisualPanel1() 
     {
-        setProjects();
         levels.addAll(Arrays.asList(Goal.Level.values()));        
         priorities.addAll(Arrays.asList(Goal.Priority.values())); 
         initComponents();
-    }
-    
-    private void setProjects()
-    {
-        Project mainProject = OpenProjects.getDefault().getMainProject();
-        Project[] openProjects = OpenProjects.getDefault().getOpenProjects();
-        SortedSet<RaindropProject> sorted = new TreeSet<RaindropProject>(TitleProvider.titleComparator());
-        for(Project project : openProjects)
-        {
-            if(project instanceof RaindropProject raindropProject)
-            {
-                sorted.add(raindropProject);
-            }
-        }
-        projects.addAll(sorted);
-        if(mainProject instanceof RaindropProject raindropProject)
-        {
-            projects.setSelectedItem(raindropProject);                     
-        }
-    }    
+    }  
     
     @Override
     public String getName() 
@@ -70,9 +37,9 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
         return "General";
     } 
     
-    public RaindropProject getProject()
+    public VisibilityProvider.Modifier getVisibility()
     {
-        return (RaindropProject)projects.getSelectedItem();
+        return (VisibilityProvider.Modifier)visibilities.getSelectedItem();
     }    
 
     public String getTitle()
@@ -88,52 +55,7 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
     public Goal.Priority getPriority()
     {
         return (Goal.Priority) priorities.getSelectedItem();
-    }    
-    
-    private static class ListCellRendererImpl extends JLabel implements ListCellRenderer<RaindropProject>
-    {        
-        public ListCellRendererImpl() 
-        {
-            setOpaque(true);
-            setHorizontalAlignment(SwingConstants.LEADING);
-            setVerticalAlignment(CENTER);
-            setIconTextGap(10);
-        }        
-
-        @Override
-        public Component getListCellRendererComponent(JList list, RaindropProject raindropProject, int index, boolean isSelected, boolean cellHasFocus) 
-        {
-            if (isSelected) {
-                setBackground(list.getSelectionBackground());
-                setForeground(list.getSelectionForeground());
-            } else {
-                setBackground(list.getBackground());
-                setForeground(list.getForeground());
-            }
-
-            if(raindropProject == null)
-            {
-                setText("");
-                setIcon(null);
-            }
-            else
-            {  
-                TitleProvider titleProvider = raindropProject.getLookup().lookup(TitleProvider.class);
-                if(titleProvider != null)
-                {
-                    setText(titleProvider.getTitle());                     
-                }
-                
-                IconProvider iconProvider = raindropProject.getLookup().lookup(IconProvider.class);
-                if(iconProvider != null)
-                {
-                    setIcon(ImageUtilities.image2Icon(iconProvider.getIcon(BeanInfo.ICON_COLOR_16x16)));                      
-                }
-            }
-            
-            return this;
-        }
-    }     
+    }       
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -212,8 +134,7 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
         add(jLabel3, gridBagConstraints);
 
-        jComboBox2.setModel(projects);
-        jComboBox2.setRenderer(renderer);
+        jComboBox2.setModel(visibilities);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
@@ -249,7 +170,7 @@ public class GoalVisualPanel1 extends javax.swing.JPanel
     private javax.swing.Box.Filler filler2;
     private javax.swing.Box.Filler filler3;
     private javax.swing.JComboBox<Goal.Level> jComboBox1;
-    private javax.swing.JComboBox<RaindropProject> jComboBox2;
+    private javax.swing.JComboBox<VisibilityProvider.Modifier> jComboBox2;
     private javax.swing.JComboBox<Goal.Priority> jComboBox3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
