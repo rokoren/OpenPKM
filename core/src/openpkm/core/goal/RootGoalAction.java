@@ -27,7 +27,7 @@ import org.openide.util.Lookup;
 import org.openide.util.NbBundle.Messages;
 
 @ActionID(
-        category = "OpenPKM",
+        category = "OpenPKM/Goal",
         id = "openpkm.core.goal.RootGoalAction"
 )
 @ActionRegistration(

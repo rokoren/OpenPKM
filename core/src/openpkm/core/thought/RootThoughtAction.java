@@ -15,12 +15,14 @@ import javax.swing.JComponent;
 import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
+import openpkm.utils.TagsWizardPanel;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
 import org.openide.awt.ActionRegistration;
 import org.openide.awt.StatusDisplayer;
+import org.openide.util.Lookup;
 import org.openide.util.NbBundle.Messages;
 
 @ActionID(
@@ -33,20 +35,15 @@ import org.openide.util.NbBundle.Messages;
 )
 @ActionReference(path = "Toolbars/OpenPKM", position = 55)
 @Messages("CTL_RootThoughtAction=Add Root Thought")
-public final class RootThoughtAction implements ActionListener {
-
-    private final ThoughtsGraphProvider context;
-
-    public RootThoughtAction(ThoughtsGraphProvider context) {
-        this.context = context;
-    }
-
+public final class RootThoughtAction implements ActionListener 
+{
     @Override
     public void actionPerformed(ActionEvent ev) 
     {
         // TODO use context
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
         panels.add(new ThoughtWizardPanel1());
+        panels.add(new TagsWizardPanel());
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -69,10 +66,11 @@ public final class RootThoughtAction implements ActionListener {
         //wiz.putProperty("WizardPanel_image", ImageUtilities.loadImage(BANNER, true));                    
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
+            ThoughtsGraphProvider provider = Lookup.getDefault().lookup(ThoughtsGraphProvider.class);
             String text = (String) wiz.getProperty("text");  
             Thought.Type type = (Thought.Type) wiz.getProperty("type");  
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-            Thought thought = context.addRootThought(text, type, tags);
+            Thought thought = provider.addRootThought(text, type, tags);
             if(thought != null)
             {
                 StatusDisplayer.getDefault().setStatusText("Thought saved with text: " + text);                
