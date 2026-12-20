@@ -81,8 +81,7 @@ public class GoalWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>
     public void readSettings(WizardDescriptor descriptor) 
     {
         Object[] options = {button};
-        descriptor.setAdditionalOptions(options);
-        // use wiz.getProperty to retrieve previous panel state        
+        descriptor.setAdditionalOptions(options);       
     }
 
     @Override

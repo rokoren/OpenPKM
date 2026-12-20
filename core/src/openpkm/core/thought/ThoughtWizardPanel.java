@@ -15,11 +15,10 @@ import openpkm.base.Thought;
 import openpkm.base.ThoughtsProvider;
 import org.openide.WizardDescriptor;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class ThoughtWizardPanel implements WizardDescriptor.Panel<WizardDescriptor>, ActionListener
 {
@@ -86,13 +85,7 @@ public class ThoughtWizardPanel implements WizardDescriptor.Panel<WizardDescript
     public void readSettings(WizardDescriptor descriptor) 
     {
         Object[] options = {button};
-        descriptor.setAdditionalOptions(options);
-        // use wiz.getProperty to retrieve previous panel state
-        Lookup.Provider provider = (Lookup.Provider)descriptor.getProperty("provider");
-        if(provider != null)
-        { 
-            getComponent().setThoughts(provider);
-        }          
+        descriptor.setAdditionalOptions(options);       
     }
 
     @Override

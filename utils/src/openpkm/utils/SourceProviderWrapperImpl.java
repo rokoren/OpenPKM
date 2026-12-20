@@ -218,7 +218,7 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
     @Override
     public Set<Thought> getThoughts()
     {
-        ThoughtsGraphProvider thoughtsProvider = getProvider().getProvider().getLookup().lookup(ThoughtsGraphProvider.class);
+        ThoughtsGraphProvider thoughtsProvider = Lookup.getDefault().lookup(ThoughtsGraphProvider.class);
         Source source = provider.getSource(sourceID);
         if(thoughtsProvider != null && source instanceof PropertiesProvider propsProvider)
         {
@@ -464,16 +464,12 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
                 
                 if(thoughts != null)
                 {
-                    ThoughtsGraphProvider thoughtsGraphProvider = contetntProvider.getProvider().getLookup().lookup(ThoughtsGraphProvider.class);
-                    if(thoughtsGraphProvider != null)
+                    StringJoiner joiner = new StringJoiner(",");
+                    for(Thought thought : thoughts)
                     {
-                        StringJoiner joiner = new StringJoiner(",");
-                        for(Thought thought : thoughts)
-                        {
-                            joiner.add(thought.getThoughtID());
-                        }
-                        props.setProperty(ThoughtsProvider.PROP_THOUGHTS, joiner.toString());                    
+                        joiner.add(thought.getThoughtID());
                     }
+                    props.setProperty(ThoughtsProvider.PROP_THOUGHTS, joiner.toString());  
                 }                 
 
                 String fileName = FileUtils.getFileName(contetntProvider.getRootFolder(), PropertiesProvider.EXTENSION);

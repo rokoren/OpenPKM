@@ -22,17 +22,18 @@ import org.openide.util.Lookup;
 
 /**
  *
- * @author rok
+ * @author Rok Koren
  */
 public class ThoughtVisualPanel extends javax.swing.JPanel implements ExplorerManager.Provider
 {
     private final ExplorerManager explorerManager = new ExplorerManager(); 
     
     /**
-     * Creates new form ThoughtVisualPanel3
+     * Creates new form ThoughtVisualPanel
      */
     public ThoughtVisualPanel() 
     {
+        setThoughts();
         initComponents();
     }
     
@@ -48,16 +49,15 @@ public class ThoughtVisualPanel extends javax.swing.JPanel implements ExplorerMa
         return explorerManager;
     }  
     
-    public void setThoughts(Lookup.Provider provider)
-    {
-        assert provider != null;        
-        ThoughtsGraphProvider thoughtsProvider = provider.getLookup().lookup(ThoughtsGraphProvider.class);
-        if(thoughtsProvider != null)
+    public void setThoughts()
+    {   
+        ThoughtsGraphProvider provider = Lookup.getDefault().lookup(ThoughtsGraphProvider.class);
+        if(provider != null)
         {
-            ThoughtsChildren thoughts = new ThoughtsChildren(thoughtsProvider);
+            ThoughtsChildren thoughts = new ThoughtsChildren(provider);
             explorerManager.setRootContext(new AbstractNode(thoughts));
         }        
-    } 
+    }     
     
     public void setSelectedThoughts(Set<Thought> thoughts)
     {
