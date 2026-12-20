@@ -851,14 +851,13 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     @Override
     public Goal getGoal(String goalID) throws NoSuchElementException
     {       
-        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.project AS project, g.name AS name, g.description AS description, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID")
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {id: $id}) OPTIONAL MATCH (g)-[rel:HAS_PARENT]->(parent:Goal) RETURN g.id AS ID, g.name AS name, g.description AS description, g.level AS level, g.priority AS priority, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags, parent.id AS parentID, rel.visibility AS visibility")
                 .withParameters(Map.of("id", goalID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
         var record = result.records().getFirst();
         String parentID = record.get("parentID").asString();
-        String projectID = record.get("project").asString();
         Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString)); 
         
         Goal goal = null;
@@ -879,7 +878,22 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         if(level.isPresent())
         {
             goal.setLevel(level.get());
-        }            
+        }
+        
+        Optional<Goal.Priority> priority = Goal.Priority.get(record.get("level").asString());
+        if(priority.isPresent())
+        {
+            goal.setPriority(priority.get());
+        }  
+
+        if(goal instanceof ChildrenGoal children)
+        {
+            Optional<VisibilityProvider.Modifier> visibilty = VisibilityProvider.Modifier.get(record.get("visibilty").asString());
+            if(visibilty.isPresent())
+            {
+                children.setVisibility(visibilty.get());
+            }             
+        }       
         
         Value achivedDate = record.get("achivedDate");
         if(!achivedDate.isNull())
@@ -935,7 +949,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<ChildrenGoal> getChildrenGoals(String parentID)
     {
         List<ChildrenGoal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.project AS project, goal.name AS name, goal.description AS description, goal.level AS level, goal.priority AS priority, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags")
+        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[rel:HAS_PARENT]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.name AS name, goal.description AS description, goal.level AS level, goal.priority AS priority, goal.achieved AS achieved, goal.achievedDate AS achievedDate, goal.tags AS tags, rel.visibility AS visibility")
                 .withParameters(Map.of("id", parentID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
@@ -943,7 +957,6 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         var records = result.records();
         records.forEach(record -> {
             String goalID = record.get("ID").asString();
-            String projectID = record.get("project").asString();
             Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));  
             ChildrenGoal goal = new ChildrenGoalImpl(parentID, goalID, tags);
             
@@ -961,6 +974,12 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             if(priority.isPresent())
             {
                 goal.setPriority(priority.get());
+            }  
+            
+            Optional<VisibilityProvider.Modifier> visibilty = VisibilityProvider.Modifier.get(record.get("visibility").asString());
+            if(visibilty.isPresent())
+            {
+                goal.setVisibility(visibilty.get());
             }             
 
             Value achivedDate = record.get("achivedDate");
@@ -1263,7 +1282,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     @Override
     public Thought getThought(String thoughtID) throws NoSuchElementException
     {        
-        EagerResult result = getDriver().executableQuery("MATCH (t:Thought {id: $id}) OPTIONAL MATCH (t)-[:HAS_PARENT]->(parent:Thought) RETURN t.id AS ID, t.text AS text, t.type AS type, t.tags AS tags, parent.id AS parentID")
+        EagerResult result = getDriver().executableQuery("MATCH (t:Thought {id: $id}) OPTIONAL MATCH (t)-[rel:HAS_PARENT]->(parent:Thought) RETURN t.id AS ID, t.text AS text, t.type AS type, t.tags AS tags, parent.id AS parentID, rel.visibility AS visibility")
                 .withParameters(Map.of("id", thoughtID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
@@ -1287,7 +1306,16 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         if(type.isPresent())
         {
             thought.setType(type.get());                
-        }         
+        }
+        
+        if(thought instanceof ChildrenThought children)
+        {
+            Optional<VisibilityProvider.Modifier> visibilty = VisibilityProvider.Modifier.get(record.get("visibility").asString());
+            if(visibilty.isPresent())
+            {
+                children.setVisibility(visibilty.get());
+            }             
+        }
         
         return thought;
     }    
@@ -1320,7 +1348,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public List<ChildrenThought> getChildrenThoughts(String parentID)
     {
         List<ChildrenThought> thoughts = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (thought:Thought)-[:HAS_PARENT]->(:Thought {id: $id}) RETURN thought.id AS ID, thought.text AS text, thought.type AS type, thought.tags AS tags")
+        EagerResult result = getDriver().executableQuery("MATCH (thought:Thought)-[rel:HAS_PARENT]->(:Thought {id: $id}) RETURN thought.id AS ID, thought.text AS text, thought.type AS type, thought.tags AS tags, rel.visibility AS visibility")
                 .withParameters(Map.of("id", parentID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
@@ -1329,12 +1357,20 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         records.forEach(r -> {
             Set<String> tags = new HashSet<>(r.get("tags").asList(Value::asString));  
             ChildrenThought thought = new ChildrenThoughtImpl(parentID, r.get("ID").asString(), tags);
-            thought.setText(r.get("text").asString());            
+            thought.setText(r.get("text").asString()); 
+            
             Optional<Thought.Type> type = Thought.Type.get(r.get("type").asString());
             if(type.isPresent())
             {
                 thought.setType(type.get());                
-            }                          
+            } 
+            
+            Optional<VisibilityProvider.Modifier> visibilty = VisibilityProvider.Modifier.get(r.get("visibility").asString());
+            if(visibilty.isPresent())
+            {
+                thought.setVisibility(visibilty.get());
+            }             
+            
             thoughts.add(thought);
         });
         return thoughts;
@@ -1357,6 +1393,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         ChildrenThought thought = new ChildrenThoughtImpl(parent.getThoughtID(), thoughtID, tags);
         thought.setText(text);
         thought.setType(type);
+        thought.setVisibility(visibility);
         return thought;
     }      
     
@@ -1731,7 +1768,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static String createChildrenThought(TransactionContext tx, String parentID, String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (t:Thought {id: randomuuid(), createdDate: datetime(), project: $project, text: $text, type: $type, tags: $tags})
+            CREATE (t:Thought {id: randomuuid(), createdDate: datetime(), text: $text, type: $type, tags: $tags})
             RETURN t.id AS ID
         """, Map.of("text", text, "type", type.toString(), "tags", tags));
         var t = result.single();
