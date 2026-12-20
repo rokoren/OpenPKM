@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
@@ -71,8 +73,7 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
     private final UndoRedo.Manager undoRedoManager = new UndoRedo.Manager();  
     private final Thoughts thoughts = new Thoughts();   
     
-    private Lookup.Result<ThoughtsGraphProvider> result1;
-    private Lookup.Result<Thought> result2;
+    private Lookup.Result<Thought> result;
     
     public TreeOfThoughtsTopComponent() 
     {
@@ -80,10 +81,11 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
         setName(Bundle.CTL_TreeOfThoughtsTopComponent());
         setToolTipText(Bundle.HINT_TreeOfThoughtsTopComponent());
         putClientProperty(TopComponent.PROP_MAXIMIZATION_DISABLED, Boolean.TRUE);
+        putClientProperty(TopComponent.PROP_UNDOCKING_DISABLED, Boolean.TRUE);
+        
         associateLookup(new ProxyLookup(ExplorerUtils.createLookup(explorerManager, getActionMap()), Lookups.singleton(this)));  
         explorerManager.setRootContext(new AbstractNode(thoughts));   
-        result1 = Utilities.actionsGlobalContext().lookupResult(ThoughtsGraphProvider.class);  
-        result2 = Utilities.actionsGlobalContext().lookupResult(Thought.class);         
+        result = Utilities.actionsGlobalContext().lookupResult(Thought.class);         
     }
     
     @Override
@@ -121,15 +123,13 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
     @Override
     public void componentOpened() {
         // TODO add custom code on component opening
-        result1.addLookupListener(thoughts);  
-        result2.addLookupListener(this);       
+        result.addLookupListener(this);       
     }
 
     @Override
     public void componentClosed() {
         // TODO add custom code on component closing
-        result1.removeLookupListener(thoughts); 
-        result2.removeLookupListener(this);       
+        result.removeLookupListener(this);       
     }
     
     @Override
@@ -140,7 +140,7 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
         {
             actions.add(action);
         }
-        actions.add(new ClearSelectedThoughtsAction(thoughts.getProviders()));
+        actions.add(new ClearSelectedThoughtsAction());
         return actions.toArray(new Action[actions.size()]);
     }     
 
@@ -159,7 +159,7 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
     @Override
     public void resultChanged(LookupEvent event) 
     { 
-        Collection<Thought> coll = (Collection<Thought>) result2.allInstances();
+        Collection<Thought> coll = (Collection<Thought>) result.allInstances();
         if(!coll.isEmpty())
         {
             Node node = findPath(explorerManager.getRootContext(), coll.iterator().next());
@@ -197,96 +197,52 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
         return null;
     } 
     
-    private final class Thoughts extends Children.Keys<ThoughtsGraphProvider> implements LookupListener, ChangeListener
+    private final class Thoughts extends Children.Keys<Thought> implements ChangeListener
     {
-        private List<ThoughtsGraphProvider> providers;
-                        
-        @Override
-        public void resultChanged(LookupEvent event) 
-        { 
-            Collection<ThoughtsGraphProvider> coll = (Collection<ThoughtsGraphProvider>) result1.allInstances();
-            if(!coll.isEmpty())
+        private final ThoughtsGraphProvider provider;  
+        
+        public Thoughts() 
+        {
+            provider = Lookup.getDefault().lookup(ThoughtsGraphProvider.class);
+            if (provider instanceof ChangeSupportProvider csp) 
             {
-                if(providers == null)
-                {
-                    providers = new ArrayList<>();
-                }
-                else
-                {
-                    for(ThoughtsGraphProvider provider : providers)
-                    {
-                        if(provider instanceof ChangeSupportProvider csp)
-                        {
-                            csp.removeChangeListener(this);
-                        }
-                    }
-                    providers.clear();                    
-                }
-                
-                for (ThoughtsGraphProvider provider : coll) 
-                {
-                    if (provider instanceof ChangeSupportProvider csp) 
-                    {
-                        csp.addChangeListener(this);
-                    }
-                }                             
-                
-                providers.addAll(coll);
-                updateKeys();                
+                csp.addChangeListener(this);
             }
-        }           
+        }                                         
         
         @Override
         protected void addNotify() 
         {
             updateKeys();
-        }
-        
-        public Collection<ThoughtsGraphProvider> getProviders()
-        {
-            if(providers != null)
-            {
-                return Collections.unmodifiableCollection(providers);
-            }
-            return Collections.EMPTY_LIST;
-        }
+        }       
 
         private void updateKeys() 
-        {               
+        { 
+            SortedSet<Thought> sorted = new TreeSet<Thought>(Thought.textComparator());
+            sorted.addAll(provider.getRootThoughts());
+                                   
             SwingUtilities.invokeLater(() -> 
             {
-                setKeys(getProviders());  
-            });  
+                setKeys(sorted);  
+            });             
         }
 
         @Override
         protected void removeNotify()
         {
-            for(ThoughtsGraphProvider provider : providers)
+            if(provider instanceof ChangeSupportProvider csp)
             {
-                if(provider instanceof ChangeSupportProvider csp)
-                {
-                    csp.removeChangeListener(this);
-                }
-            }
-            providers.clear();            
+                csp.removeChangeListener(this);
+            }             
             
-            setKeys(Collections.<ThoughtsGraphProvider>emptySet());
+            setKeys(Collections.<Thought>emptySet());
         }
 
         @Override
-        protected Node[] createNodes(ThoughtsGraphProvider provider) 
+        protected Node[] createNodes(Thought thought) 
         {
-            List<Thought> thoughts = provider.getRootThoughts();
-            Node[] nodes = new Node[thoughts.size()];
-            
-            for (int i = 0; i < thoughts.size(); i++) 
-            {
-                ThoughtProvider thoughtProvider = new TreeOfThoughtsNode.ThoughtProviderImpl(thoughts.get(i), provider);
-                nodes[i] = new TreeOfThoughtsNode(thoughtProvider);
-            }         
-            
-            return nodes;
+            ThoughtProvider thoughtProvider = new TreeOfThoughtsNode.ThoughtProviderImpl(thought, provider);                   
+            return new Node[] {new TreeOfThoughtsNode(thoughtProvider)};            
         }  
         
         @Override
@@ -297,22 +253,20 @@ public final class TreeOfThoughtsTopComponent extends TopComponent implements Ex
     }  
     
     private static final class ClearSelectedThoughtsAction extends AbstractAction
-    {   
-        private final Collection<ThoughtsGraphProvider> providers;
-        
-        public ClearSelectedThoughtsAction(Collection<ThoughtsGraphProvider> providers) 
+    {           
+        public ClearSelectedThoughtsAction() 
         {
             super("Remove All Thoughts from Filter");
-            this.providers = providers;
         }        
         
         @Override
         public void actionPerformed(ActionEvent evt) 
         {
-            for(ThoughtsGraphProvider provider : providers)
+            ThoughtsGraphProvider provider = Lookup.getDefault().lookup(ThoughtsGraphProvider.class);
+            if(provider != null)
             {
                 provider.clearSelectedThoughts();
-            }
+            }  
         }        
     }     
 }
