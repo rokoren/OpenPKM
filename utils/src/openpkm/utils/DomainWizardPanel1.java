@@ -1,25 +1,16 @@
 package openpkm.utils;
 
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
-import openpkm.base.ModelProvider;
-import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
 public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor> 
-{
-    private final DefaultComboBoxModel<VisibilityProvider.Modifier> visibilityModifiers = new DefaultComboBoxModel<>();  
-    
-    private JComboBox<VisibilityProvider.Modifier> comboBox;        
-    
+{    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
@@ -34,10 +25,7 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     public DomainVisualPanel1 getComponent() 
     {
         if (component == null) 
-        {
-            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
-            comboBox = new javax.swing.JComboBox<>();
-            comboBox.setModel(provider.getVisibiltyModifiers());                                          
+        {                                        
             component = new DomainVisualPanel1();
         }
         return component;
@@ -81,16 +69,11 @@ public class DomainWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiza
     @Override
     public void readSettings(WizardDescriptor wiz) 
     {
-        Object[] options = {comboBox};
-        wiz.setAdditionalOptions(options);  
     }
 
     @Override
     public void storeSettings(WizardDescriptor wiz) 
-    {
-        VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)visibilityModifiers.getSelectedItem();
-        wiz.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier);           
-        
+    {        
         // use wiz.putProperty to remember current panel state
         String name = getComponent().getDomainName();
         String tag = getComponent().getDomainTag();

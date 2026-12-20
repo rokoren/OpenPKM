@@ -8,7 +8,7 @@ package openpkm.base;
  *
  * @author rok
  */
-public interface ChildrenThought extends Thought
+public interface ChildrenThought extends Thought, VisibilityProvider
 {
     String getParentID();    
 }

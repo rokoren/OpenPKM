@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/NetBeansModuleDevelopment-files/contextAction.java to edit this template
  */
-package openpkm.core.neo4j;
+package openpkm.core.thought;
 
 import java.awt.Component;
 import java.awt.event.ActionEvent;
@@ -15,8 +15,6 @@ import javax.swing.JComponent;
 import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtsGraphProvider;
-import openpkm.base.Topic;
-import openpkm.base.TopicsProvider;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.ActionID;
@@ -27,7 +25,7 @@ import org.openide.util.NbBundle.Messages;
 
 @ActionID(
         category = "OpenPKM/Thought",
-        id = "openpkm.core.neo4j.RootThoughtAction"
+        id = "openpkm.core.thought.RootThoughtAction"
 )
 @ActionRegistration(
         iconBase = "openpkm/core/resources/comments.png",
@@ -49,7 +47,6 @@ public final class RootThoughtAction implements ActionListener {
         // TODO use context
         List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
         panels.add(new ThoughtWizardPanel1());
-        panels.add(new TopicWizardPanel());
         String[] steps = new String[panels.size()];
         for (int i = 0; i < panels.size(); i++) 
         {
@@ -70,14 +67,12 @@ public final class RootThoughtAction implements ActionListener {
         wiz.setTitleFormat(new MessageFormat("{0}"));
         wiz.setTitle("Add Root Thought");  
         //wiz.putProperty("WizardPanel_image", ImageUtilities.loadImage(BANNER, true));                    
-        wiz.putProperty("provider", context.getProvider());
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
             String text = (String) wiz.getProperty("text");  
             Thought.Type type = (Thought.Type) wiz.getProperty("type");  
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-            Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS);
-            Thought thought = context.addRootThought(text, type, tags, topics);
+            Thought thought = context.addRootThought(text, type, tags);
             if(thought != null)
             {
                 StatusDisplayer.getDefault().setStatusText("Thought saved with text: " + text);                

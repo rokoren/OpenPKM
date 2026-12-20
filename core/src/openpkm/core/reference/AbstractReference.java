@@ -148,12 +148,12 @@ public abstract class AbstractReference implements Reference, DisplayNameProvide
     }     
 
     @Override
-    public VisibilityProvider.Modifier getModifier()
+    public VisibilityProvider.Modifier getVisibility()
     {
-        String name = props.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-        if(name != null)
+        String string = props.getProperty(VisibilityProvider.PROP_VISIBILITY_ID);
+        if(string != null)
         {
-            Optional<VisibilityProvider.Modifier> optional = VisibilityProvider.Modifier.get(name);
+            Optional<VisibilityProvider.Modifier> optional = VisibilityProvider.Modifier.get(string);
             if(optional.isPresent())
             {
                 return optional.get();
@@ -163,15 +163,15 @@ public abstract class AbstractReference implements Reference, DisplayNameProvide
     }
 
     @Override
-    public void setModifier(VisibilityProvider.Modifier modifier)
+    public void setVisibility(VisibilityProvider.Modifier visibility)
     {
-        if(modifier == null)
+        if(visibility == null)
         {
-            props.remove(VisibilityProvider.PROP_VISIBILITY_MODIFIER);         
+            props.remove(VisibilityProvider.PROP_VISIBILITY_ID);         
         }
         else
         {
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, modifier.toString());  
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibility.getVisibilityID());  
         }
     }     
 

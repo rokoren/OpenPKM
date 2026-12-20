@@ -198,11 +198,11 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     } 
     
     @Override
-    public List<ChildrenDomain> getChildrenDomains(String parentID) 
+    public List<ChildrenDomain> getChildrenDomains(String parentID, String userID) 
     {
         List<ChildrenDomain> domains = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (d:Domain)-[:SUBCLASS]->(:Domain {id: $id}) RETURN d.id AS ID, d.name AS name, d.tag AS tag")
-                .withParameters(Map.of("id", parentID))
+        EagerResult result = getDriver().executableQuery("MATCH (d:Domain)-[:SUBCLASS {user: $userID}]->(:Domain {id: $id}) RETURN d.id AS ID, d.name AS name, d.tag AS tag")
+                .withParameters(Map.of("id", parentID, "userID", userID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
@@ -277,13 +277,13 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
 
     @Override
-    public ChildrenDomain addChildrenDomain(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    public ChildrenDomain addChildrenDomain(String parentID, String name, String tag, String userID) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String domainID = session.executeWrite(tx -> createChildrenDomain(tx, parentID, name, tag, modifier));
+            String domainID = session.executeWrite(tx -> createChildrenDomain(tx, parentID, name, tag, userID));
             ChildrenDomain domain = new ChildrenDomainImpl(domainID);
             domain.setParentID(parentID);
             domain.setName(name);
@@ -305,18 +305,17 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public ChildrenDomain addChildrenDomain(String parentID, String domainID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    public ChildrenDomain addChildrenDomain(String parentID, String domainID, String name, String tag, String userID) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            session.executeWriteWithoutResult(tx -> createChildrenDomain(tx, parentID, domainID, name, tag, modifier));
+            session.executeWriteWithoutResult(tx -> createChildrenDomain(tx, parentID, domainID, name, tag, userID));
             ChildrenDomain domain = new ChildrenDomainImpl(domainID);
             domain.setParentID(parentID);
             domain.setName(name);
             domain.setTag(tag);
-            domain.setModifier(modifier);
             return domain;            
         }
         catch(Exception e)
@@ -337,91 +336,6 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public void removeChildrenDomain(ChildrenDomain domain) {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }  
-    
-    /*    
-    @Override
-    public List<DomainChannel> getDomainChannels(String domainID) 
-    {
-        List<DomainChannel> channels = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (dc:DomainChannel)-[d:DOMAIN]->(:Domain {id: $id}) RETURN dc.id AS ID, dc.name AS name, dc.props AS props, d.type AS type")
-                .withParameters(Map.of("id", domainID))
-                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
-                .execute();    
-        
-        var records = result.records();
-        records.forEach(r -> {            
-            Optional<DomainChannel.Type> type = DomainChannel.Type.get(r.get("type").asString());
-            if(type.isPresent())
-            {
-                Properties props = new Properties();
-                try
-                {  
-                    props.load(new StringReader(r.get("props").asString()));
-                    String channelID = r.get("ID").asString();
-                    String name = r.get("name").asString();                    
-                    channels.add(AbstractDomainChannel.getDomainChannel(domainID, channelID, name, props, type.get()));                      
-                }
-                catch(IOException e)
-                {
-                    LOG.warning(e.getMessage());
-                }                                                                                                 
-            }              
-        });
-        return channels;
-    }   
-    
-   @Override
-    public DomainChannel addDomainChannel(String domainID, String name, Properties props, DomainChannel.Type type)
-    {
-        Session session = null;
-        try
-        {
-            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());  
-            StringWriter writer = new StringWriter();
-            props.store(writer, "Created by OpenPKM");
-            String channelID = session.executeWrite(tx -> createDomainChannel(tx, domainID, name, writer.toString(), type));
-            return AbstractDomainChannel.getDomainChannel(domainID, channelID, name, props, type);
-        }
-        catch(Exception e)
-        {
-            LOG.warning(e.getMessage());
-        }
-        finally
-        {
-            if(session != null)
-            {
-                session.close();
-            }
-        }        
-        return null;        
-    }   
-    
-   @Override
-    public DomainChannel addDomainChannel(String domainID, String channelID, String name, Properties props, DomainChannel.Type type)
-    {
-        Session session = null;
-        try
-        {
-            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());  
-            StringWriter writer = new StringWriter();
-            props.store(writer, "Created by OpenPKM");
-            session.executeWriteWithoutResult(tx -> createDomainChannel(tx, domainID, channelID, name, writer.toString(), type));            
-            return AbstractDomainChannel.getDomainChannel(domainID, channelID, name, props, type);
-        }
-        catch(Exception e)
-        {
-            LOG.warning(e.getMessage());
-        }
-        finally
-        {
-            if(session != null)
-            {
-                session.close();
-            }
-        }        
-        return null;        
-    } 
-    */
 
     @Override
     public List<Topic> getRootTopics(String projectID) 
@@ -443,11 +357,11 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public List<ChildrenTopic> getChildrenTopics(String parentID) 
+    public List<ChildrenTopic> getChildrenTopics(String parentID, String userID) 
     {
         List<ChildrenTopic> topics = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (t:Topic)-[:SUBCLASS]->(:Topic {id: $id}) RETURN t.id AS ID, t.name AS name, t.tag AS tag")
-                .withParameters(Map.of("id", parentID))
+        EagerResult result = getDriver().executableQuery("MATCH (t:Topic)-[:SUBCLASS {user: $userID}]->(:Topic {id: $id}) RETURN t.id AS ID, t.name AS name, t.tag AS tag")
+                .withParameters(Map.of("id", parentID, "userID", userID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
@@ -457,11 +371,6 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             t.setParentID(parentID);
             t.setName(r.get("name").asString());
             t.setTag(r.get("tag").asString());
-            Optional<VisibilityProvider.Modifier> visibility = VisibilityProvider.Modifier.get(r.get("visibility").asString());
-            if(visibility.isPresent())
-            {
-                t.setModifier(visibility.get());                
-            }
             topics.add(t);
         });
         return topics;
@@ -527,18 +436,17 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
 
     @Override
-    public ChildrenTopic addChildrenTopic(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    public ChildrenTopic addChildrenTopic(String parentID, String name, String tag, String userID) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String topicID = session.executeWrite(tx -> createChildrenTopic(tx, parentID, name, tag, modifier));
-            ChildrenTopicImpl t = new ChildrenTopicImpl(topicID);
+            String topicID = session.executeWrite(tx -> createChildrenTopic(tx, parentID, name, tag, userID));
+            ChildrenTopic t = new ChildrenTopicImpl(topicID);
             t.setParentID(parentID);
             t.setName(name);
             t.setTag(tag);
-            t.setModifier(modifier);
             return t;
         }
         catch(Exception e)
@@ -556,18 +464,17 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public ChildrenTopic addChildrenTopic(String parentID, String topicID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    public ChildrenTopic addChildrenTopic(String parentID, String topicID, String name, String tag, String userID) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            session.executeWriteWithoutResult(tx -> createChildrenTopic(tx, parentID, topicID, name, tag, modifier));
-            ChildrenTopicImpl t = new ChildrenTopicImpl(topicID);
+            session.executeWriteWithoutResult(tx -> createChildrenTopic(tx, parentID, topicID, name, tag, userID));
+            ChildrenTopic t = new ChildrenTopicImpl(topicID);
             t.setParentID(parentID);
             t.setName(name);
             t.setTag(tag);
-            t.setModifier(modifier);
             return t;
         }
         catch(Exception e)
@@ -592,11 +499,11 @@ public class Neo4jInstanceImpl implements Neo4jInstance
 // TODO GtdCollection    
     
     @Override
-    public List<GtdCollection> getRootCollections(String visibilityID) 
+    public List<GtdCollection> getRootCollections(String projectID) 
     {
         List<GtdCollection> collections = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (c:Collection {visibility: $visibility}) RETURN c.id AS ID, c.name AS name, c.calendar AS calendar, c.style AS style, c.tag AS tag")
-                .withParameters(Map.of("visibility", visibilityID))
+        EagerResult result = getDriver().executableQuery("MATCH (c:Collection {project: $project}) RETURN c.id AS ID, c.name AS name, c.calendar AS calendar, c.style AS style, c.tag AS tag")
+                .withParameters(Map.of("project", projectID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
@@ -623,49 +530,42 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             }
             collection.setName(r.get("name").asString());
             collection.setTag(r.get("tag").asString());
-            collection.setVisibility(VisibilityProvider.Modifier.get(visibilityID).get());
             collections.add(collection);
         });
         return collections;
     }
     
     @Override
-    public List<ChildrenGtdCollection> getChildrenCollections(String parentID) 
+    public List<ChildrenGtdCollection> getChildrenCollections(String parentID, String userID) 
     {
         List<ChildrenGtdCollection> collections = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (c:Collection)-[:SUBCLASS]->(:Collection {id: $id}) RETURN c.id AS ID, c.name AS name, c.tag AS tag, c.visibility AS visibility")
-                .withParameters(Map.of("id", parentID))
+        EagerResult result = getDriver().executableQuery("MATCH (c:Collection)-[:SUBCLASS {user: $userID}]->(:Collection {id: $id}) RETURN c.id AS ID, c.name AS name, c.tag AS tag")
+                .withParameters(Map.of("id", parentID, "userID", userID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
         var records = result.records();
         records.forEach(r -> {
-            ChildrenCollectionImpl collection = new ChildrenCollectionImpl(r.get("ID").asString());
+            ChildrenGtdCollection collection = new ChildrenCollectionImpl(r.get("ID").asString());
             collection.setParentID(parentID);
             collection.setName(r.get("name").asString());
             collection.setTag(r.get("tag").asString());
-            Optional<VisibilityProvider.Modifier> visibility = VisibilityProvider.Modifier.get(r.get("visibility").asString());
-            if(visibility.isPresent())
-            {
-                collection.setVisibility(visibility.get());                
-            }
             collections.add(collection);
         });
         return collections;
     }    
 
     @Override
-    public GtdCollection addRootCollection(String visibilityID, String name, String tag, boolean calendar, String style) 
+    public GtdCollection addRootCollection(String projectID, String name, String tag, boolean calendar, String style) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String collectionID = session.executeWrite(tx -> createRootCollection(tx, visibilityID, name, tag, calendar, style));
+            String collectionID = session.executeWrite(tx -> createRootCollection(tx, projectID, name, tag, calendar, style));
             GtdCollection collection = new CollectionImpl(collectionID);
             collection.setName(name);
             collection.setTag(tag);
-            collection.setVisibility(VisibilityProvider.Modifier.get(visibilityID).get());
             return collection;
         }
         catch(Exception e)
@@ -683,17 +583,16 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public GtdCollection addRootCollection(String visibilityID, String collectionID, String name, String tag, boolean calendar, String style) 
+    public GtdCollection addRootCollection(String projectID, String collectionID, String name, String tag, boolean calendar, String style) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            session.executeWriteWithoutResult(tx -> createRootCollection(tx, visibilityID, collectionID, name, tag, calendar, style));
+            session.executeWriteWithoutResult(tx -> createRootCollection(tx, projectID, collectionID, name, tag, calendar, style));
             GtdCollection collection = new CollectionImpl(collectionID);
             collection.setName(name);
             collection.setTag(tag);
-            collection.setVisibility(VisibilityProvider.Modifier.get(visibilityID).get());
             return collection;
         }
         catch(Exception e)
@@ -716,18 +615,17 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
 
     @Override
-    public ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier visibility) 
+    public ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, String userID) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String collectionID = session.executeWrite(tx -> createChildrenCollection(tx, parentID, name, tag, visibility));
-            ChildrenCollectionImpl collection = new ChildrenCollectionImpl(collectionID);
+            String collectionID = session.executeWrite(tx -> createChildrenCollection(tx, parentID, name, tag, userID));
+            ChildrenGtdCollection collection = new ChildrenCollectionImpl(collectionID);
             collection.setParentID(parentID);
             collection.setName(name);
             collection.setTag(tag);
-            collection.setVisibility(visibility);
             return collection;
         }
         catch(Exception e)
@@ -745,18 +643,17 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier visibility) 
+    public ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, String userID) 
     {
         Session session = null;
         try
         {
             session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            session.executeWriteWithoutResult(tx -> createChildrenCollection(tx, parentID, collectionID, name, tag, visibility));
-            ChildrenCollectionImpl collection = new ChildrenCollectionImpl(collectionID);
+            session.executeWriteWithoutResult(tx -> createChildrenCollection(tx, parentID, collectionID, name, tag, userID));
+            ChildrenGtdCollection collection = new ChildrenCollectionImpl(collectionID);
             collection.setParentID(parentID);
             collection.setName(name);
             collection.setTag(tag);
-            collection.setVisibility(visibility);
             return collection;
         }
         catch(Exception e)
@@ -790,43 +687,43 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         return collectionID;
     }  
     
-    private static String createRootCollection(TransactionContext tx, String visibilityID, String name, String tag, boolean calendar, String style) 
+    private static String createRootCollection(TransactionContext tx, String projectID, String name, String tag, boolean calendar, String style) 
     {
         if(calendar)
         {
             var result = tx.run("""
-                CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), visibility: $visibility, name: $name, tag: $tag, calendar: $calendar, style: $style})
+                CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar, style: $style})
                 RETURN c.id AS ID
-            """, Map.of("visibility", visibilityID, "name", name, "tag", tag, "calendar", calendar, "style", style));
+            """, Map.of("project", projectID, "name", name, "tag", tag, "calendar", calendar, "style", style));
             var collection = result.single();
             var collectionID = collection.get("ID").asString();
             return collectionID;            
         }
-        return createRootCollection(tx, visibilityID, name, tag);
+        return createRootCollection(tx, projectID, name, tag);
     }     
 
-    private static void createRootCollection(TransactionContext tx, String visibilityID, String collectionID, String name, String tag) 
+    private static void createRootCollection(TransactionContext tx, String projectID, String collectionID, String name, String tag) 
     {
         tx.run("""
             CREATE (c:Collection {id: $collectionID, createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar})
-        """, Map.of("visibility", visibilityID, "collectionID", collectionID, "name", name, "tag", tag, "calendar", Boolean.FALSE));
+        """, Map.of("project", projectID, "collectionID", collectionID, "name", name, "tag", tag, "calendar", Boolean.FALSE));
     } 
     
-    private static void createRootCollection(TransactionContext tx, String visibilityID, String collectionID, String name, String tag, boolean calendar, String style) 
+    private static void createRootCollection(TransactionContext tx, String projectID, String collectionID, String name, String tag, boolean calendar, String style) 
     {
         if(calendar)
         {
             tx.run("""
                 CREATE (c:Collection {id: $collectionID, createdDate: datetime(), project: $project, name: $name, tag: $tag, calendar: $calendar, style: $style})
-            """, Map.of("visibility", visibilityID, "collectionID", collectionID, "name", name, "tag", tag, "calendar", calendar, "style", style));            
+            """, Map.of("project", projectID, "collectionID", collectionID, "name", name, "tag", tag, "calendar", calendar, "style", style));            
         }
         else
         {
-            createRootCollection(tx, visibilityID, collectionID, name, tag);               
+            createRootCollection(tx, projectID, collectionID, name, tag);               
         }
     }     
     
-    private static String createChildrenCollection(TransactionContext tx, String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    private static String createChildrenCollection(TransactionContext tx, String parentID, String name, String tag, String userID) 
     {
         var result = tx.run("""
             CREATE (c:Collection {id: randomuuid(), createdDate: datetime(), name: $name, tag: $tag})
@@ -834,25 +731,25 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         """, Map.of("name", name, "tag", tag));
         var record = result.single();
         var collectionID = record.get("ID").asString();
-        addCollectionToParent(tx, parentID, collectionID, modifier);
+        addCollectionToParent(tx, parentID, collectionID, userID);
         return collectionID;
     }  
     
-    private static void createChildrenCollection(TransactionContext tx, String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    private static void createChildrenCollection(TransactionContext tx, String parentID, String collectionID, String name, String tag, String userID) 
     {
         var result = tx.run("""
             CREATE (c:Collection {id: $collectionID, createdDate: datetime(), name: $name, tag: $tag})
         """, Map.of("collectionID", collectionID, "name", name, "tag", tag));
-        addCollectionToParent(tx, parentID, collectionID, modifier);
+        addCollectionToParent(tx, parentID, collectionID, userID);
     }      
     
-    private static void addCollectionToParent(TransactionContext tx, String parentID, String collectionID, VisibilityProvider.Modifier modifier) 
+    private static void addCollectionToParent(TransactionContext tx, String parentID, String collectionID, String userID) 
     {
         tx.run("""
             MATCH (c:Collection {id: $collectionID})
             MATCH (p:Collection {id: $parentID})
-            MERGE (c)-[:SUBCLASS {accessibility: $accessibility}]->(p)
-            """, Map.of("collectionID", collectionID, "parentID", parentID, "accessibility", modifier.toString())
+            MERGE (c)-[:SUBCLASS {user: $userID}]->(p)
+            """, Map.of("collectionID", collectionID, "parentID", parentID, "userID", userID)
         );
     }     
     
@@ -861,8 +758,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         private final String collectionID;
         
         private String name, tag;
-        private VisibilityProvider.Modifier visibility;
-
+        
         public CollectionImpl(String collectionID) 
         {
             this.collectionID = collectionID;
@@ -899,17 +795,6 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         } 
         
         @Override
-        public VisibilityProvider.Modifier getVisibility()
-        {
-            return visibility;
-        }
-        
-        public void setVisibility(VisibilityProvider.Modifier visibility)
-        {
-            this.visibility = visibility;
-        }
-        
-        @Override
         public String toString()
         {
             return getName();
@@ -935,7 +820,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public void setParentID(String parentID)
         {
             this.parentID = parentID;
-        }     
+        }        
     }  
     
     private static class CollectionCalendar extends CollectionImpl implements CalendarProvider
@@ -979,11 +864,11 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         Goal goal = null;
         if(parentID == null)
         {
-            goal = new GoalImpl(record.get("ID").asString(), projectID, tags);
+            goal = new GoalImpl(record.get("ID").asString(), tags);
         }
         else
         {
-            goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), projectID, tags);
+            goal = new ChildrenGoalImpl(parentID, record.get("ID").asString(), tags);
         }
 
         goal.setName(record.get("name").asString());   
@@ -1006,18 +891,18 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }    
     
     @Override
-    public List<Goal> getRootGoals(String projectID)
+    public List<Goal> getRootGoals(String userID)
     {        
         List<Goal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {project: $project}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.description AS description, g.level AS level, g.priority AS priority, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
-                .withParameters(Map.of("project", projectID))
+        EagerResult result = getDriver().executableQuery("MATCH (g:Goal {user: userID}) WHERE NOT (g)-[:HAS_PARENT]->() RETURN g.id AS ID, g.name AS name, g.description AS description, g.level AS level, g.priority AS priority, g.achieved AS achieved, g.achievedDate AS achievedDate, g.tags AS tags")
+                .withParameters(Map.of("userID", userID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
         var records = result.records();
         records.forEach(record -> {
             Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));            
-            Goal goal = new GoalImpl(record.get("ID").asString(), projectID, tags);
+            Goal goal = new GoalImpl(record.get("ID").asString(), tags);
             
             goal.setName(record.get("name").asString());   
             goal.setDescription(record.get("description").asString());  
@@ -1060,7 +945,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
             String goalID = record.get("ID").asString();
             String projectID = record.get("project").asString();
             Set<String> tags = new HashSet<>(record.get("tags").asList(Value::asString));  
-            ChildrenGoal goal = new ChildrenGoalImpl(parentID, goalID, projectID, tags);
+            ChildrenGoal goal = new ChildrenGoalImpl(parentID, goalID, tags);
             
             goal.setName(record.get("name").asString());   
             goal.setDescription(record.get("description").asString());  
@@ -1093,7 +978,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     public Goal addRootGoal(Session session, String projectID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception
     {
         String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, description, level, priority, tags));
-        Goal goal = new GoalImpl(goalID, projectID, tags);
+        Goal goal = new GoalImpl(goalID, tags);
         goal.setName(name);
         goal.setDescription(description);
         goal.setLevel(level);
@@ -1102,26 +987,27 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }  
     
     @Override
-    public ChildrenGoal addChildrenGoal(Session session, String projectID, Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception
+    public ChildrenGoal addChildrenGoal(Session session, Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, VisibilityProvider.Modifier visibility, Set<String> tags) throws Exception
     {
-        String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), projectID, name, description, level, priority, tags));
-        ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, projectID, tags);
+        String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parent.getGoalID(), name, description, level, priority, visibility, tags));
+        ChildrenGoal goal = new ChildrenGoalImpl(parent.getGoalID(), goalID, tags);
         goal.setName(name);
         goal.setDescription(description);
         goal.setLevel(level);
+        goal.setVisibility(visibility);
         return goal;
     }      
     
     @Override
-    public void goalHasTopic(Session session, Goal goal, Topic topic, VisibilityProvider.Modifier visibility) throws Exception
+    public void goalHasTopic(Session session, Goal goal, Topic topic) throws Exception
     {
-        session.executeWriteWithoutResult(tx -> goalHasTopic(tx, goal.getGoalID(), topic.getTopicID(), visibility));       
+        session.executeWriteWithoutResult(tx -> goalHasTopic(tx, goal.getGoalID(), topic.getTopicID()));       
     }
     
     @Override
     public void goalHasParent(Session session, Goal goal, Goal parent, VisibilityProvider.Modifier visibility) throws Exception
     {
-        session.executeWriteWithoutResult(tx -> goalHasParent(tx, goal.getGoalID(), parent.getGoalID(), visibility)); 
+        session.executeWriteWithoutResult(tx -> goalHasParent(tx, goal.getGoalID(), parent.getGoalID(), visibility.getVisibilityID())); 
     }
     
     @Override
@@ -1143,7 +1029,6 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static class GoalImpl extends PropertyChangeSupport implements Goal, TagsProvider, ChangeSupportProvider, PropertyChangeListener
     {
         private final String goalID;
-        private final String projectID;
         
         private String name, description;
         private LocalDate achievedDate;
@@ -1154,11 +1039,10 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         private final Set<String> tags; 
         private final ChangeSupport changeSupport;
 
-        public GoalImpl(String goalID, String projectID, Set<String> tags) 
+        public GoalImpl(String goalID, Set<String> tags) 
         {
             super(goalID);
             this.goalID = goalID;
-            this.projectID = projectID;
             this.tags = tags;   
             changeSupport = new ChangeSupport(this);
             addPropertyChangeListener(this);
@@ -1168,13 +1052,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public String getGoalID() 
         {
             return goalID;
-        }
-        
-        @Override
-        public String getProjectID()
-        {
-            return projectID;
-        }
+        }              
 
         @Override
         public String getName() 
@@ -1287,10 +1165,11 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static final class ChildrenGoalImpl extends GoalImpl implements ChildrenGoal
     {
         private String parentID;
+        private VisibilityProvider.Modifier visibility;
 
-        public ChildrenGoalImpl(String parentID, String goalID, String projectID, Set<String> tags) 
+        public ChildrenGoalImpl(String parentID, String goalID, Set<String> tags) 
         {
-            super(goalID, projectID, tags);
+            super(goalID, tags);
             this.parentID = parentID;
         }
                 
@@ -1298,29 +1177,41 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public String getParentID() 
         {
             return parentID;
-        }     
+        } 
+        
+        @Override
+        public VisibilityProvider.Modifier getVisibility()
+        {
+            return visibility;
+        }
+        
+        @Override
+        public void setVisibility(VisibilityProvider.Modifier visibility)
+        {
+            this.visibility = visibility;
+        }          
     }  
     
-    private static String createRootGoal(TransactionContext tx, String projectID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) 
+    private static String createRootGoal(TransactionContext tx, String userID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, description: $description, level: $level, priority: $priority, tags: $tags, achieved: $achieved})
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), user: $userID, name: $name, description: $description, level: $level, priority: $priority, tags: $tags, achieved: $achieved})
             RETURN goal.id AS ID
-        """, Map.of("project", projectID, "name", name, "description", description, "level", level.toString(), "priority", priority.toString(), "tags", tags, "achieved", Boolean.FALSE));
+        """, Map.of("userID", userID, "name", name, "description", description, "level", level.toString(), "priority", priority.toString(), "tags", tags, "achieved", Boolean.FALSE));
         var record = result.single();
         var goalID = record.get("ID").asString();
         return goalID;
     }  
 
-    private static String createChildrenGoal(TransactionContext tx, String parentID, String projectID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) 
+    private static String createChildrenGoal(TransactionContext tx, String parentID, String name, String description, Goal.Level level, Goal.Priority priority, VisibilityProvider.Modifier visibility, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), project: $project, name: $name, description: $description, level: $level, priority: $priority, tags: $tags, achieved: $achieved})
+            CREATE (goal:Goal {id: randomuuid(), createdDate: datetime(), name: $name, description: $description, level: $level, priority: $priority, tags: $tags, achieved: $achieved})
             RETURN goal.id AS ID
-        """, Map.of("project", projectID, "name", name, "description", description, "level", level.toString(), "priority", priority.toString(), "tags", tags, "achieved", Boolean.FALSE));
+        """, Map.of("name", name, "description", description, "level", level.toString(), "priority", priority.toString(), "tags", tags, "achieved", Boolean.FALSE));
         var record = result.single();
         var goalID = record.get("ID").asString();
-        goalHasParent(tx, goalID, parentID, VisibilityProvider.Modifier.PUBLIC);
+        goalHasParent(tx, goalID, parentID, visibility.getVisibilityID());
         return goalID;
     }  
     
@@ -1349,211 +1240,25 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         return record.get("ID").asString();        
     }     
 
-    private static void goalHasParent(TransactionContext tx, String goalID, String parentID, VisibilityProvider.Modifier visibility) 
+    private static void goalHasParent(TransactionContext tx, String goalID, String parentID, String visibilityID) 
     {
         tx.run("""              
             MATCH (goal:Goal {id: $goalID})
             MATCH (parent:Goal {id: $parentID})                
-            MERGE (goal)-[:HAS_PARENT {visibility: $visibility}]->(parent)
-            """, Map.of("goalID", goalID, "parentID", parentID, "visibility", visibility.toString())
+            MERGE (goal)-[:HAS_PARENT {visibility: $visibilityID}]->(parent)
+            """, Map.of("goalID", goalID, "parentID", parentID, "visibilityID", visibilityID)
         );
     }   
     
-    private static void goalHasTopic(TransactionContext tx, String goalID, String topicID, VisibilityProvider.Modifier visibility) 
+    private static void goalHasTopic(TransactionContext tx, String goalID, String topicID) 
     {
         tx.run("""
             MATCH (goal:Goal {id: $goalID})               
             MATCH (topic:Topic {id: $topicID})
-            MERGE (goal)-[:HAS_TOPIC {visibility: $visibility}]->(topic)
-            """, Map.of("goalID", goalID, "topicID", topicID, "visibility", visibility.toString())
+            MERGE (goal)-[:HAS_TOPIC]->(topic)
+            """, Map.of("goalID", goalID, "topicID", topicID)
         );
     }      
-    
-    /*
-    @Override
-    public List<Goal> getRootGoals(String projectID) 
-    {
-        List<Goal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal {project: $project}) RETURN goal.id AS ID, goal.name AS name, goal.tag AS tag, goal.level AS level, goal.startDate AS startDate, goal.endDate AS endDate, goal.vision AS vision, goal.accountability AS accountability, goal.rewards AS rewards, goal.obstacles AS obstacles, goal.support AS support, goal.brainstorming AS brainstorming")
-                .withParameters(Map.of("project", projectID))
-                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
-                .execute();    
-        
-        var records = result.records();
-        records.forEach(r -> {
-            Goal goal = new GoalImpl(r.get("ID").asString());
-            goal.setName(r.get("name").asString());
-            goal.setTag(r.get("tag").asString());
-            Optional<Goal.Level> level = Goal.Level.get(r.get("level").asString());
-            Value startDate = r.get("startDate");
-            Value endDate = r.get("endDate");
-            if(level.isPresent())
-            {
-                goal.setLevel(level.get());
-            }            
-            if(!startDate.isNull())
-            {
-                goal.setStartDate(LocalDate.parse(startDate.asString(), DateTimeFormatter.ISO_DATE));
-            }
-            if(!endDate.isNull())
-            {
-                goal.setEndDate(LocalDate.parse(endDate.asString(), DateTimeFormatter.ISO_DATE));
-            }   
-            goal.setVision(r.get("vision").asString());
-            goal.setAccountability(r.get("accountability").asString());
-            goal.setRewards(r.get("rewards").asString());
-            goal.setObstacles(r.get("obstacles").asString());
-            goal.setSupport(r.get("support").asString());
-            goal.setBrainstorming(r.get("brainstorming").asString());            
-            goals.add(goal);
-        });
-        return goals;
-    }
-    
-    @Override
-    public List<ChildrenGoal> getChildrenGoals(String parentID) 
-    {
-        List<ChildrenGoal> goals = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (goal:Goal)-[:SUBCLASS]->(:Goal {id: $id}) RETURN goal.id AS ID, goal.name AS name, goal.tag AS tag, goal.level AS level, goal.startDate AS startDate, goal.endDate AS endDate, goal.vision AS vision, goal.accountability AS accountability, goal.rewards AS rewards, goal.obstacles AS obstacles, goal.support AS support, goal.brainstorming AS brainstorming")
-                .withParameters(Map.of("id", parentID))
-                .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
-                .execute();    
-        
-        var records = result.records();
-        records.forEach(r -> {
-            ChildrenGoalImpl goal = new ChildrenGoalImpl(r.get("ID").asString());
-            goal.setParentID(parentID);
-            goal.setName(r.get("name").asString());
-            goal.setTag(r.get("tag").asString());
-            Optional<VisibilityProvider.Modifier> visibility = VisibilityProvider.Modifier.get(r.get("visibility").asString());
-            if(visibility.isPresent())
-            {
-                goal.setModifier(visibility.get());                
-            }
-            Optional<Goal.Level> level = Goal.Level.get(r.get("level").asString());
-            Value startDate = r.get("startDate");
-            Value endDate = r.get("endDate");            
-            if(level.isPresent())
-            {
-                goal.setLevel(level.get());
-            }            
-            if(!startDate.isNull())
-            {
-                goal.setStartDate(LocalDate.parse(startDate.asString(), DateTimeFormatter.ISO_DATE));
-            }
-            if(!endDate.isNull())
-            {
-                goal.setEndDate(LocalDate.parse(endDate.asString(), DateTimeFormatter.ISO_DATE));
-            }   
-            goal.setVision(r.get("vision").asString());
-            goal.setAccountability(r.get("accountability").asString());
-            goal.setRewards(r.get("rewards").asString());
-            goal.setObstacles(r.get("obstacles").asString());
-            goal.setSupport(r.get("support").asString());
-            goal.setBrainstorming(r.get("brainstorming").asString());
-            goals.add(goal);
-        });
-        return goals;
-    }    
-
-    @Override
-    public Goal addRootGoal(String projectID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming) 
-    {
-        Session session = null;
-        try
-        {
-            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String goalID = session.executeWrite(tx -> createRootGoal(tx, projectID, name, tag, level, startDate, endDate, vision, accountability, rewards, obstacles, support, brainstorming));
-            Goal goal = new GoalImpl(goalID);
-            goal.setName(name);
-            goal.setTag(tag);
-            goal.setLevel(level);
-            if(startDate != null)
-            {
-                goal.setStartDate(startDate);
-            }
-            if(endDate != null)
-            {
-                goal.setEndDate(endDate);
-            }
-            goal.setVision(vision);
-            goal.setAccountability(accountability);
-            goal.setRewards(rewards);
-            goal.setObstacles(obstacles);
-            goal.setSupport(support);
-            goal.setBrainstorming(brainstorming);
-            return goal;
-        }
-        catch(Exception e)
-        {
-            LOG.warning(e.getMessage());
-        }
-        finally
-        {
-            if(session != null)
-            {
-                session.close();
-            }
-        }
-        return null;
-    }
-
-    @Override
-    public void removeRootGoal(String goalID) 
-    {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
-    @Override
-    public ChildrenGoal addChildrenGoal(String parentID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming, VisibilityProvider.Modifier modifier) 
-    {
-        Session session = null;
-        try
-        {
-            session = driver.session(SessionConfig.builder().withDatabase(getNeo4jDatabase()).build());    
-            String goalID = session.executeWrite(tx -> createChildrenGoal(tx, parentID, name, tag, level, startDate, endDate, vision, accountability, rewards, obstacles, support, brainstorming, modifier));
-            ChildrenGoalImpl goal = new ChildrenGoalImpl(goalID);
-            goal.setParentID(parentID);
-            goal.setName(name);
-            goal.setTag(tag);
-            goal.setLevel(level);
-            if(startDate != null)
-            {
-                goal.setStartDate(startDate);
-            }
-            if(endDate != null)
-            {
-                goal.setEndDate(endDate);
-            }
-            goal.setVision(vision);
-            goal.setAccountability(accountability);
-            goal.setRewards(rewards);
-            goal.setObstacles(obstacles);
-            goal.setSupport(support);
-            goal.setBrainstorming(brainstorming);
-            goal.setModifier(modifier);
-            return goal;
-        }
-        catch(Exception e)
-        {
-            LOG.warning(e.getMessage());
-        }
-        finally
-        {
-            if(session != null)
-            {
-                session.close();
-            }
-        }        
-        return null;
-    }
-
-    @Override
-    public void removeChildrenGoal(ChildrenGoal goal) 
-    {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    } 
-    */
     
     @Override
     public Thought getThought(String thoughtID) throws NoSuchElementException
@@ -1588,11 +1293,11 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }    
     
     @Override
-    public List<Thought> getRootThoughts(String projectID)
+    public List<Thought> getRootThoughts(String userID)
     {        
         List<Thought> thoughts = new ArrayList<>();
-        EagerResult result = getDriver().executableQuery("MATCH (t:Thought {project: $project}) WHERE NOT (t)-[:HAS_PARENT]->() RETURN t.id AS ID, t.text AS text, t.type AS type, t.tags AS tags")
-                .withParameters(Map.of("project", projectID))
+        EagerResult result = getDriver().executableQuery("MATCH (t:Thought {user: $userID}) WHERE NOT (t)-[:HAS_PARENT]->() RETURN t.id AS ID, t.text AS text, t.type AS type, t.tags AS tags")
+                .withParameters(Map.of("userID", userID))
                 .withConfig(QueryConfig.builder().withDatabase(getNeo4jDatabase()).build())
                 .execute();    
         
@@ -1636,9 +1341,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }
     
     @Override
-    public Thought addRootThought(Session session, String projectID, String text, Thought.Type type, Set<String> tags) throws Exception
+    public Thought addRootThought(Session session, String userID, String text, Thought.Type type, Set<String> tags) throws Exception
     {
-        String thoughtID = session.executeWrite(tx -> createRootThought(tx, projectID, text, type, tags));
+        String thoughtID = session.executeWrite(tx -> createRootThought(tx, userID, text, type, tags));
         Thought thought = new ThoughtImpl(thoughtID, tags);
         thought.setText(text);
         thought.setType(type);
@@ -1646,9 +1351,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     }  
     
     @Override
-    public ChildrenThought addChildrenThought(Session session, String projectID, Thought parent, String text, Thought.Type type, Set<String> tags) throws Exception
+    public ChildrenThought addChildrenThought(Session session, Thought parent, String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags) throws Exception
     {
-        String thoughtID = session.executeWrite(tx -> createChildrenThought(tx, parent.getThoughtID(), projectID, text, type, tags));
+        String thoughtID = session.executeWrite(tx -> createChildrenThought(tx, parent.getThoughtID(), text, type, visibility, tags));
         ChildrenThought thought = new ChildrenThoughtImpl(parent.getThoughtID(), thoughtID, tags);
         thought.setText(text);
         thought.setType(type);
@@ -1672,7 +1377,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     @Override
     public void thoughtHasParent(Session session, Thought thought, Thought parent, VisibilityProvider.Modifier visibility) throws Exception
     {
-        session.executeWriteWithoutResult(tx -> thoughtHasParent(tx, thought.getThoughtID(), parent.getThoughtID(), visibility)); 
+        session.executeWriteWithoutResult(tx -> thoughtHasParent(tx, thought.getThoughtID(), parent.getThoughtID(), visibility.getVisibilityID())); 
     }
     
     @Override
@@ -1738,7 +1443,6 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     private static final class ChildrenDomainImpl extends DomainImpl implements ChildrenDomain
     {
         private String parentID;
-        private VisibilityProvider.Modifier modifier;
 
         public ChildrenDomainImpl(String domainID) 
         {
@@ -1755,19 +1459,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public void setParentID(String parentID)
         {
             this.parentID = parentID;
-        }  
-
-        @Override
-        public VisibilityProvider.Modifier getModifier() 
-        {
-            return modifier;
-        }
-
-        @Override
-        public void setModifier(VisibilityProvider.Modifier modifier) 
-        {
-            this.modifier = modifier;
-        }                
+        }                 
     }         
     
     private static class TopicImpl implements Topic
@@ -1818,10 +1510,9 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         }
     }  
     
-    private static final class ChildrenTopicImpl extends TopicImpl implements ChildrenTopic, VisibilityProvider
+    private static final class ChildrenTopicImpl extends TopicImpl implements ChildrenTopic
     {
         private String parentID;
-        private VisibilityProvider.Modifier modifier;
 
         public ChildrenTopicImpl(String topicID) 
         {
@@ -1838,19 +1529,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         public void setParentID(String parentID)
         {
             this.parentID = parentID;
-        }
-        
-        @Override
-        public VisibilityProvider.Modifier getModifier() 
-        {
-            return modifier;
-        }
-
-        @Override
-        public void setModifier(VisibilityProvider.Modifier modifier) 
-        {
-            this.modifier = modifier;
-        }        
+        }       
     }  
     
     private static class ThoughtImpl implements Thought, TagsProvider
@@ -1915,6 +1594,8 @@ public class Neo4jInstanceImpl implements Neo4jInstance
     {
         private final String parentID;
         
+        private VisibilityProvider.Modifier visibility;        
+        
         public ChildrenThoughtImpl(String parentID, String thoughtID, Set<String> tags) 
         {
             super(thoughtID, tags);
@@ -1926,6 +1607,18 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         {
             return parentID;
         }
+        
+        @Override
+        public VisibilityProvider.Modifier getVisibility()
+        {
+            return visibility;
+        }
+        
+        @Override
+        public void setVisibility(VisibilityProvider.Modifier visibility)
+        {
+            this.visibility = visibility;
+        }         
     }
 
     private static String createRootDomain(TransactionContext tx, String projectID, String name, String tag)
@@ -1946,7 +1639,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         """, Map.of("project", projectID, "domainID", domainID, "name", name, "tag", tag));
     }  
     
-    private static String createChildrenDomain(TransactionContext tx, String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    private static String createChildrenDomain(TransactionContext tx, String parentID, String name, String tag, String userID) 
     {
         var result = tx.run("""
             CREATE (d:Domain {id: randomuuid(), createdDate: datetime(), name: $name, tag: $tag})
@@ -1954,59 +1647,27 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         """, Map.of("name", name, "tag", tag));
         var d = result.single();
         var domainID = d.get("ID").asString();
-        addDomainToParent(tx, parentID, domainID, modifier);
+        addDomainToParent(tx, parentID, domainID, userID);
         return domainID;
     }  
     
-    private static void createChildrenDomain(TransactionContext tx, String parentID, String domainID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    private static void createChildrenDomain(TransactionContext tx, String parentID, String domainID, String name, String tag, String userID) 
     {
         var result = tx.run("""
             CREATE (d:Domain {id: $domainID, createdDate: datetime(), name: $name, tag: $tag})
         """, Map.of("domainID", domainID, "name", name, "tag", tag));
-        addDomainToParent(tx, parentID, domainID, modifier);
+        addDomainToParent(tx, parentID, domainID, userID);
     }      
     
-    private static void addDomainToParent(TransactionContext tx, String parentID, String domainID, VisibilityProvider.Modifier modifier) 
+    private static void addDomainToParent(TransactionContext tx, String parentID, String domainID, String userID) 
     {
         tx.run("""
             MATCH (d:Domain {id: $domainID})
             MATCH (p:Domain {id: $parentID})
-            MERGE (d)-[:SUBCLASS {accessibility: $accessibility}]->(p)
-            """, Map.of("domainID", domainID, "parentID", parentID, "accessibility", modifier.toString())
+            MERGE (d)-[:SUBCLASS {user: $userID}]->(p)
+            """, Map.of("domainID", domainID, "parentID", parentID, "userID", userID)
         );
     }  
-    
-    /*    
-    private static String createDomainChannel(TransactionContext tx, String domainID, String name, String props, DomainChannel.Type type) 
-    {
-        var result = tx.run("""
-            CREATE (dc:DomainChannel {id: randomuuid(), createdDate: datetime(), name: $name, props: $props})
-            RETURN d.id AS ID
-        """, Map.of("name", name, "props", props));
-        var d = result.single();
-        var channelID = d.get("ID").asString();
-        addChannelToDomain(tx, domainID, channelID, type);
-        return domainID;
-    }      
-    
-    private static void createDomainChannel(TransactionContext tx, String domainID, String channelID, String name, String props, DomainChannel.Type type) 
-    {
-        var result = tx.run("""
-            CREATE (dc:DomainChannel {id: $channelID, createdDate: datetime(), name: $name, props: $props})
-        """, Map.of("channelID", channelID, "name", name, "props", props));
-        addChannelToDomain(tx, domainID, channelID, type);
-    }  
-    
-    private static void addChannelToDomain(TransactionContext tx, String domainID, String channelID, DomainChannel.Type type) 
-    {
-        tx.run("""
-            MATCH (dc:DomainChannel {id: channelID})
-            MATCH (p:Domain {id: $domainID})
-            MERGE (t)-[:DOMAIN {type: $type}]->(p)
-            """, Map.of("domainID", domainID, "channelID", channelID, "type", type.toString())
-        );
-    } 
-    */
     
     private static String createRootTopic(TransactionContext tx, String projectID, String name, String tag) 
     {
@@ -2026,7 +1687,7 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         """, Map.of("project", projectID, "topicID", topicID, "name", name, "tag", tag));
     }     
     
-    private static String createChildrenTopic(TransactionContext tx, String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    private static String createChildrenTopic(TransactionContext tx, String parentID, String name, String tag, String userID) 
     {
         var result = tx.run("""
             CREATE (t:Topic {id: randomuuid(), createdDate: datetime(), name: $name, tag: $tag})
@@ -2034,48 +1695,48 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         """, Map.of("name", name, "tag", tag));
         var t = result.single();
         var topicID = t.get("ID").asString();
-        addTopicToParent(tx, parentID, topicID, modifier);
+        addTopicToParent(tx, parentID, topicID, userID);
         return topicID;
     }  
     
-    private static void createChildrenTopic(TransactionContext tx, String parentID, String topicID, String name, String tag, VisibilityProvider.Modifier modifier) 
+    private static void createChildrenTopic(TransactionContext tx, String parentID, String topicID, String name, String tag, String userID) 
     {
         var result = tx.run("""
             CREATE (t:Topic {id: $topicID, createdDate: datetime(), name: $name, tag: $tag})
         """, Map.of("topicID", topicID, "name", name, "tag", tag));
-        addTopicToParent(tx, parentID, topicID, modifier);
+        addTopicToParent(tx, parentID, topicID, userID);
     }      
     
-    private static void addTopicToParent(TransactionContext tx, String parentID, String topicID, VisibilityProvider.Modifier modifier) 
+    private static void addTopicToParent(TransactionContext tx, String parentID, String topicID, String userID) 
     {
         tx.run("""
             MATCH (t:Topic {id: $topicID})
             MATCH (p:Topic {id: $parentID})
-            MERGE (t)-[:SUBCLASS {accessibility: $accessibility}]->(p)
-            """, Map.of("topicID", topicID, "parentID", parentID, "accessibility", modifier.toString())
+            MERGE (t)-[:SUBCLASS {user: $userID}]->(p)
+            """, Map.of("topicID", topicID, "parentID", parentID, "userID", userID)
         );
     }   
     
-    private static String createRootThought(TransactionContext tx, String projectID, String text, Thought.Type type, Set<String> tags) 
+    private static String createRootThought(TransactionContext tx, String userID, String text, Thought.Type type, Set<String> tags) 
     {
         var result = tx.run("""
-            CREATE (t:Thought {id: randomuuid(), createdDate: datetime(), project: $project, text: $text, type: $type, tags: $tags})
+            CREATE (t:Thought {id: randomuuid(), createdDate: datetime(), user: $userID, text: $text, type: $type, tags: $tags})
             RETURN t.id AS ID
-        """, Map.of("project", projectID, "text", text, "type", type.toString(), "tags", tags));
+        """, Map.of("userID", userID, "text", text, "type", type.toString(), "tags", tags));
         var t = result.single();
         var thoughtID = t.get("ID").asString();
         return thoughtID;
     }  
     
-    private static String createChildrenThought(TransactionContext tx, String parentID, String projectID, String text, Thought.Type type, Set<String> tags) 
+    private static String createChildrenThought(TransactionContext tx, String parentID, String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags) 
     {
         var result = tx.run("""
             CREATE (t:Thought {id: randomuuid(), createdDate: datetime(), project: $project, text: $text, type: $type, tags: $tags})
             RETURN t.id AS ID
-        """, Map.of("project", projectID, "text", text, "type", type.toString(), "tags", tags));
+        """, Map.of("text", text, "type", type.toString(), "tags", tags));
         var t = result.single();
         var thoughtID = t.get("ID").asString();
-        thoughtHasParent(tx, thoughtID, parentID, VisibilityProvider.Modifier.PUBLIC);
+        thoughtHasParent(tx, thoughtID, parentID, visibility.getVisibilityID());
         return thoughtID;
     }      
 
@@ -2099,13 +1760,13 @@ public class Neo4jInstanceImpl implements Neo4jInstance
         );
     }     
     
-    private static void thoughtHasParent(TransactionContext tx, String thoughtID, String parentID, VisibilityProvider.Modifier visibility) 
+    private static void thoughtHasParent(TransactionContext tx, String thoughtID, String parentID, String visibilityID) 
     {
         tx.run("""              
             MATCH (thought:Thought {id: $thoughtID})
             MATCH (parent:Thought {id: $parentID})                
-            MERGE (thought)-[:HAS_PARENT {visibility: $visibility}]->(parent)
-            """, Map.of("thoughtID", thoughtID, "parentID", parentID, "visibility", visibility.toString())
+            MERGE (thought)-[:HAS_PARENT {visibility: $visibilityID}]->(parent)
+            """, Map.of("thoughtID", thoughtID, "parentID", parentID, "visibilityID", visibilityID)
         );
     }          
 }

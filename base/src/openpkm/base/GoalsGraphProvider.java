@@ -7,22 +7,18 @@ package openpkm.base;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
-import java.util.SortedSet;
 
 /**
  *
  * @author Rok Koren
  */
 public interface GoalsGraphProvider  
-{
-    String PROP_NEO4J_INSTANCE_ID = "neo4j.instance.id";
-    
-    Goal getGoal(String goalID); 
-    SortedSet<Goal> getRootGoalsSorted();    
-    List<Goal> getRootGoals(String visibilityID);  
+{        
+    Goal getGoal(String goalID);      
+    List<Goal> getRootGoals();  
     List<ChildrenGoal> getChildrenGoals(String parentID);
-    Goal addRootGoal(String visibilityID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags);
-    ChildrenGoal addChildrenGoal(String visibilityID, Goal goal, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags);
+    Goal addRootGoal(String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags);
+    ChildrenGoal addChildrenGoal(Goal goal, String name, String description, Goal.Level level, Goal.Priority priority, VisibilityProvider.Modifier visibility, Set<String> tags);
     boolean setGoal(Goal goal, Boolean achieved);
     void selectGoal(Goal goal);
     void clearSelectedGoal(Goal goal);

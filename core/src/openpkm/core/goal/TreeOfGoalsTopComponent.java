@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.logging.Logger;
@@ -23,7 +22,6 @@ import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalProvider;
 import openpkm.base.GoalsGraphProvider;
-import openpkm.base.VisibilityProvider;
 import org.netbeans.api.settings.ConvertAsProperties;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
@@ -38,7 +36,6 @@ import org.openide.util.LookupEvent;
 import org.openide.util.LookupListener;
 import org.openide.windows.TopComponent;
 import org.openide.util.NbBundle.Messages;
-import org.openide.util.NbPreferences;
 import org.openide.util.Utilities;
 import org.openide.util.lookup.Lookups;
 import org.openide.util.lookup.ProxyLookup;
@@ -223,36 +220,8 @@ public final class TreeOfGoalsTopComponent extends TopComponent implements Explo
         private void updateKeys() 
         { 
             SortedSet<Goal> sorted = new TreeSet<Goal>(Goal.nameComparator());
-            
-            String visibilityID = NbPreferences.forModule(VisibilityProvider.class).get(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.DEFAULT.getVisibilityID());        
-            Optional<VisibilityProvider.Modifier> preference = VisibilityProvider.Modifier.get(visibilityID);
-            VisibilityProvider.Modifier visibility = null;
-            if(preference.isPresent())
-            {
-                visibility = preference.get();                       
-            }
-            else
-            {
-                visibility = VisibilityProvider.Modifier.DEFAULT;                                
-            }                                    
-            
-            sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.PUBLIC.getVisibilityID()));
-            if(visibility == VisibilityProvider.Modifier.DEFAULT)
-            {
-                sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.DEFAULT.getVisibilityID()));
-            }
-            else if(visibility == VisibilityProvider.Modifier.PROTECTED)
-            {
-                sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.DEFAULT.getVisibilityID()));
-                sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.PROTECTED.getVisibilityID()));
-            }
-            else if(visibility == VisibilityProvider.Modifier.PRIVATE)
-            {
-                sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.DEFAULT.getVisibilityID()));
-                sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.PROTECTED.getVisibilityID()));
-                sorted.addAll(provider.getRootGoals(VisibilityProvider.Modifier.PRIVATE.getVisibilityID()));
-            }            
-            
+            sorted.addAll(provider.getRootGoals());
+                                   
             SwingUtilities.invokeLater(() -> 
             {
                 setKeys(sorted);  

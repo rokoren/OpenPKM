@@ -26,8 +26,6 @@ import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
 import openpkm.base.IconsProvider;
-import openpkm.base.ModelProvider;
-import openpkm.base.VisibilityProvider;
 import openpkm.core.raindrop.DomainRaindropWizardPanel1;
 import openpkm.raindrop.RaindropChildrenCollection;
 import openpkm.raindrop.RaindropCollection;
@@ -243,12 +241,10 @@ public class DomainNode extends AbstractNode
             wiz.setTitleFormat(new MessageFormat("{0}"));
             wiz.setTitle("Add Domain");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
-            {
-                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                   
+            {                
                 String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
                 String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);              
-                provider.addChildrenDomain(domain.getDomainID(), name, tag, visibilty);
+                provider.addChildrenDomain(domain.getDomainID(), name, tag);
             }
         }
     } 
@@ -312,12 +308,10 @@ public class DomainNode extends AbstractNode
             wiz.setTitleFormat(new MessageFormat("{0}"));
             wiz.setTitle("Add Domain from Raindrop");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
-            {
-                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                    
+            {                  
                 RaindropCollection collection = (RaindropCollection) wiz.getProperty("collection");
                 String tag = (String) wiz.getProperty("tag");                  
-                provider.addChildrenDomain(domain.getDomainID(), collection.getCollectionID() + "", collection.getTitle(), tag, visibilty);
+                provider.addChildrenDomain(domain.getDomainID(), collection.getCollectionID() + "", collection.getTitle(), tag);
             }
         }
     }     

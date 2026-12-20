@@ -45,7 +45,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
@@ -78,7 +77,6 @@ import openpkm.base.ChangeSupportProvider;
 import openpkm.base.ChannelEventListener;
 import openpkm.base.ChildrenDomain;
 import openpkm.base.ChildrenGtdCollection;
-import openpkm.base.ChildrenThought;
 import openpkm.base.ChildrenTopic;
 import openpkm.base.CloseSupport;
 import openpkm.base.CollectionsGraphProvider;
@@ -95,7 +93,6 @@ import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
 import openpkm.base.TopicsProvider;
 import openpkm.base.UpdateCookie;
-import openpkm.base.VisibilityProvider;
 import openpkm.utils.FileUtils;
 import openpkm.utils.Utils;
 import openpkm.neo4j.Neo4jInstance;
@@ -173,9 +170,6 @@ import openpkm.base.NoteEventListener;
 import openpkm.base.OpenSupport;
 import openpkm.base.PictureEventListener;
 import openpkm.base.SourceFactory;
-import openpkm.base.Thought;
-import openpkm.base.ThoughtsGraphProvider;
-import openpkm.base.ThoughtsProvider;
 import openpkm.base.TitleProviderExt;
 import openpkm.base.TopicsGraphProvider;
 import openpkm.base.WebPage;
@@ -187,7 +181,6 @@ import openpkm.utils.DrawboardPdfProvider;
 import openpkm.youtube.YouTubeChannel;
 import openpkm.youtube.YouTubeChannelFactory;
 import openpkm.youtube.YouTubeChannelProvider;
-import org.neo4j.driver.Session;
 import openpkm.rss.RssChannelFactory;
 import openpkm.utils.NotificationUtils;
 import openpkm.utils.WebPageProvider;
@@ -262,7 +255,6 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private final List<Domain> selectedDomains = new ArrayList(); 
     private final List<Topic> selectedTopics = new ArrayList();    
     private final List<GtdCollection> selectedCollections = new ArrayList(); 
-    private final List<Thought> selectedThoughts = new ArrayList();   
     private final List<Action> actions = new ArrayList<>();
     
     private final FileObject projectDir;        
@@ -570,8 +562,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
                 list.add(new HtmlFilesProviderImpl());  
                 list.add(new DomainsGraphProviderImpl());
                 list.add(new TopicsGraphProviderImpl()); 
-                list.add(new CollectionsGraphProviderImpl()); 
-                list.add(new ThoughtsGraphProviderImpl());  
+                list.add(new CollectionsGraphProviderImpl());  
                                 
                 list.addAll(sources.values());
                 
@@ -5398,7 +5389,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             List<ChildrenDomain> list = childrenDomains.get(parentID);
             if(list == null)
             {
-                list = getNeo4jInstance().getChildrenDomains(parentID);
+                list = getNeo4jInstance().getChildrenDomains(parentID, Utils.getUserID());
                 childrenDomains.put(parentID, list);
                 for(ChildrenDomain domain : list)
                 {
@@ -5441,9 +5432,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }  
         
         @Override
-        public void addChildrenDomain(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        public void addChildrenDomain(String parentID, String name, String tag) 
         {
-            ChildrenDomain domain = getNeo4jInstance().addChildrenDomain(parentID, name, tag, modifier);
+            ChildrenDomain domain = getNeo4jInstance().addChildrenDomain(parentID, name, tag, Utils.getUserID());
             if(domain != null)
             {
                 getChildrenDomains(domain.getParentID()).add(domain);
@@ -5453,9 +5444,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void addChildrenDomain(String parentID, String domainID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        public void addChildrenDomain(String parentID, String domainID, String name, String tag) 
         {
-            ChildrenDomain domain = getNeo4jInstance().addChildrenDomain(parentID, domainID, name, tag, modifier);
+            ChildrenDomain domain = getNeo4jInstance().addChildrenDomain(parentID, domainID, name, tag, Utils.getUserID());
             if(domain != null)
             {
                 getChildrenDomains(domain.getParentID()).add(domain);
@@ -5688,7 +5679,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             List<ChildrenTopic> list = childrenTopics.get(parentID);
             if(list == null)
             {
-                list = getNeo4jInstance().getChildrenTopics(parentID);
+                list = getNeo4jInstance().getChildrenTopics(parentID, Utils.getUserID());
                 childrenTopics.put(parentID, list);
                 for(Topic topic : list)
                 {
@@ -5731,9 +5722,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }  
         
         @Override
-        public void addChildrenTopic(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        public void addChildrenTopic(String parentID, String name, String tag) 
         {
-            ChildrenTopic topic = getNeo4jInstance().addChildrenTopic(parentID, name, tag, modifier);
+            ChildrenTopic topic = getNeo4jInstance().addChildrenTopic(parentID, name, tag, Utils.getUserID());
             if(topic != null)
             {
                 getChildrenTopics(topic.getParentID()).add(topic);
@@ -5743,9 +5734,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void addChildrenTopic(String parentID, String topicID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        public void addChildrenTopic(String parentID, String topicID, String name, String tag) 
         {
-            ChildrenTopic topic = getNeo4jInstance().addChildrenTopic(parentID, topicID, name, tag, modifier);
+            ChildrenTopic topic = getNeo4jInstance().addChildrenTopic(parentID, topicID, name, tag, Utils.getUserID());
             if(topic != null)
             {
                 getChildrenTopics(topic.getParentID()).add(topic);
@@ -5978,7 +5969,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             List<ChildrenGtdCollection> list = childrenCollections.get(parentID);
             if(list == null)
             {
-                list = getNeo4jInstance().getChildrenCollections(parentID);
+                list = getNeo4jInstance().getChildrenCollections(parentID, Utils.getUserID());
                 childrenCollections.put(parentID, list);
                 for(GtdCollection collection : list)
                 {
@@ -6021,9 +6012,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }  
         
         @Override
-        public void addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        public void addChildrenCollection(String parentID, String name, String tag) 
         {
-            ChildrenGtdCollection collection = getNeo4jInstance().addChildrenCollection(parentID, name, tag, modifier);
+            ChildrenGtdCollection collection = getNeo4jInstance().addChildrenCollection(parentID, name, tag, Utils.getUserID());
             if(collection != null)
             {
                 getChildrenCollections(collection.getParentID()).add(collection);
@@ -6033,9 +6024,9 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }
         
         @Override
-        public void addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier) 
+        public void addChildrenCollection(String parentID, String collectionID, String name, String tag) 
         {
-            ChildrenGtdCollection collection = getNeo4jInstance().addChildrenCollection(parentID, collectionID, name, tag, modifier);
+            ChildrenGtdCollection collection = getNeo4jInstance().addChildrenCollection(parentID, collectionID, name, tag, Utils.getUserID());
             if(collection != null)
             {
                 getChildrenCollections(collection.getParentID()).add(collection);
@@ -6218,231 +6209,7 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             selectedCollections.add(collection);          
             changeSupport.fireChange();  
         }
-    }      
-    
-// TODO ThoughtsGraphProvider    
-    
-    private final class ThoughtsGraphProviderImpl implements ThoughtsGraphProvider, ChangeSupportProvider
-    {
-        private List<Thought> rootThoughts; 
-        
-        private final Map<String, Thought> thoughts = new HashMap<>();        
-        private final Map<String, List<ChildrenThought>> childrenThoughts = new HashMap<>();        
-        private final ChangeSupport changeSupport = new ChangeSupport(this);     
-        
-        @Override
-        public Thought getThought(String toughtID)
-        {
-            Thought thought = thoughts.get(toughtID);
-            if(thought == null)
-            {
-                try
-                {
-                    thought = getNeo4jInstance().getThought(toughtID);
-                    thoughts.put(toughtID, thought);                   
-                }
-                catch(NoSuchElementException e)
-                {
-                    LOG.info(e.getMessage());
-                }
-            }
-            return thought;
-        }
-        
-        @Override
-        public List<Thought> getRootThoughts()
-        {
-            if(rootThoughts == null)
-            {
-                rootThoughts = getNeo4jInstance().getRootThoughts(getProjectDirectory().getName());
-                for(Thought thought : rootThoughts)
-                {
-                    thoughts.put(thought.getThoughtID(), thought);
-                }
-            }
-            return rootThoughts;
-        }
-        
-        @Override
-        public List<ChildrenThought> getChildrenThoughts(String parentID)
-        {
-            List<ChildrenThought> list = childrenThoughts.get(parentID);
-            if(list == null)
-            {
-                list = getNeo4jInstance().getChildrenThoughts(parentID);
-                childrenThoughts.put(parentID, list);
-                for(Thought thought : list)
-                {
-                    thoughts.put(thought.getThoughtID(), thought);
-                }
-            }  
-            return list;
-        }          
-
-        @Override
-        public Thought addRootThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics)
-        {
-            Session session = null;
-            try
-            {
-                session = getNeo4jInstance().getSession();
-                Thought thought = getNeo4jInstance().addRootThought(session, getProjectDirectory().getName(), text, type, tags);
-                
-                getRootThoughts().add(thought);
-                
-                for(Topic topic : topics)
-                {
-                    getNeo4jInstance().thoughtHasTopic(session, thought, topic, VisibilityProvider.Modifier.PUBLIC);
-                }                             
-
-                thoughts.put(thought.getThoughtID(), thought);
-                changeSupport.fireChange();  
-                return thought;
-            }
-            catch(Exception e)
-            {
-                LOG.warning(e.getMessage());
-            }
-            finally
-            {
-                if(session != null)
-                {
-                    session.close();
-                }
-            }  
-            return null;
-        }        
-        
-        @Override
-        public ChildrenThought addChildrenThought(Thought parent, String text, Thought.Type type, Set<String> tags, Set<Topic> topics)
-        {
-            Session session = null;
-            try
-            {
-                session = getNeo4jInstance().getSession();
-                ChildrenThought thought = getNeo4jInstance().addChildrenThought(session, getProjectDirectory().getName(), parent, text, type, tags);                
-                getChildrenThoughts(parent.getThoughtID()).add(thought);
-                
-                for(Topic topic : topics)
-                {
-                    getNeo4jInstance().thoughtHasTopic(session, thought, topic, VisibilityProvider.Modifier.PUBLIC);
-                }                               
-
-                thoughts.put(thought.getThoughtID(), thought);
-                return thought;
-            }
-            catch(Exception e)
-            {
-                LOG.warning(e.getMessage());
-            }
-            finally
-            {
-                if(session != null)
-                {
-                    session.close();
-                }
-            }  
-            return null;
-        }        
-        
-        @Override
-        public Lookup.Provider getProvider() 
-        {
-            return RaindropProject.this;
-        }
-
-        @Override
-        public void addChangeListener(ChangeListener listener) 
-        {
-            changeSupport.addChangeListener(listener);
-        }
-
-        @Override
-        public void removeChangeListener(ChangeListener listener) 
-        {
-            changeSupport.removeChangeListener(listener);
-        }
-        
-        @Override
-        public void selectThought(Thought thought)
-        {
-            if(selectedThoughts.add(thought))
-            {
-                changeSupport.fireChange();                              
-            }
-        }
-        
-        @Override
-        public void clearSelectedThought(Thought thought)
-        {
-            if(selectedThoughts.remove(thought))
-            {
-                changeSupport.fireChange();
-            }
-        }
-        
-        @Override
-        public Collection<Thought> getSelectedThoughts() 
-        {
-            if(selectedThoughts == null)
-            {
-                return Collections.EMPTY_LIST;
-            }
-            return Collections.unmodifiableCollection(selectedThoughts);
-        }
-        
-        @Override
-        public void clearSelectedThoughts()
-        {
-            selectedThoughts.clear();
-            changeSupport.fireChange();
-        }   
-        
-        private boolean isParent(Thought selectedThought, ChildrenThought childrenThought)
-        {
-            if(selectedThought.getThoughtID().equals(childrenThought.getParentID()))
-            {
-                return true;
-            }
-            Thought parentThought = getThought(childrenThought.getParentID());
-            if(parentThought instanceof ChildrenThought thought)
-            {
-                return isParent(selectedThought, thought);
-            }
-            return false;
-        }
-        
-        @Override
-        public boolean isThought(ThoughtsProvider provider)
-        {
-            if(!selectedThoughts.isEmpty())
-            {
-                Set<Thought> thoughts = provider.getThoughts();
-                if(!thoughts.isEmpty())
-                {
-                    for(Thought selectedThought : selectedThoughts)
-                    {
-                        for(Thought thought : thoughts)
-                        {
-                            if(selectedThought.getThoughtID().equals(thought.getThoughtID()))
-                            {
-                                return true;
-                            }
-                            else if(thought instanceof ChildrenThought childrenThought)
-                            {
-                                if(isParent(selectedThought, childrenThought))
-                                {
-                                    return true;
-                                }
-                            }
-                        }
-                    }
-                }
-                return false;
-            }
-            return true;
-        }      
-    }      
+    }           
 
 // TODO HtmlFilesProvider        
     

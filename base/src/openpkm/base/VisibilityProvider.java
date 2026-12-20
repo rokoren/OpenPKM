@@ -13,10 +13,10 @@ import java.util.Optional;
  */
 public interface VisibilityProvider
 {
-    String PROP_VISIBILITY_MODIFIER = "visibility.modifier";  
+    String PROP_VISIBILITY_ID = "visibility.id";  
 
-    Modifier getModifier();
-    void setModifier(Modifier modifier);     
+    Modifier getVisibility();
+    void setVisibility(Modifier modifier);     
     
     public enum Modifier 
     {

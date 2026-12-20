@@ -26,6 +26,7 @@ import javax.swing.UIManager;
 import openpkm.base.SourceProvider;
 import openpkm.base.SourceProviderWrapper;
 import openpkm.base.SourceProviders;
+import openpkm.base.VisibilityProvider;
 import org.netbeans.api.project.FileOwnerQuery;
 import org.netbeans.api.project.Project;
 import org.netbeans.api.project.ProjectInformation;
@@ -564,5 +565,17 @@ public class Utils
             prefs.put("app.id", appId);
         }  
         return appId;
-    }    
+    }  
+    
+    public static final String getUserID()
+    {
+        Preferences prefs = Preferences.userRoot().node("openpkm");
+        return prefs.get("user.id", "admin");
+    }   
+    
+    public static final String getVisibilityID()
+    {
+        Preferences prefs = Preferences.userRoot().node("openpkm");
+        return prefs.get(VisibilityProvider.PROP_VISIBILITY_ID, VisibilityProvider.Modifier.DEFAULT.getVisibilityID());
+    }      
 }

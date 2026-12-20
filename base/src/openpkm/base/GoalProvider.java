@@ -16,5 +16,5 @@ public interface GoalProvider extends ChangeSupportProvider
     GoalsGraphProvider getProvider();    
     boolean isGoalSelected();    
     void setGoalSelected(boolean selected);    
-    Goal addChildrenGoal(String visibilityID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags);    
+    Goal addChildrenGoal(String name, String description, Goal.Level level, Goal.Priority priority, VisibilityProvider.Modifier visibility, Set<String> tags);    
 }

@@ -56,12 +56,12 @@ public interface Neo4jInstance
     Session getSession();
     
     List<Domain> getRootDomains(String projectID);
-    List<ChildrenDomain> getChildrenDomains(String parentID);
+    List<ChildrenDomain> getChildrenDomains(String parentID, String userID);
     Domain addRootDomain(String projectID, String name, String tag);
     Domain addRootDomain(String projectID, String domainID, String name, String tag);
     void removeRootDomain(String domainID);
-    ChildrenDomain addChildrenDomain(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
-    ChildrenDomain addChildrenDomain(String parentID, String domainID, String name, String tag, VisibilityProvider.Modifier modifier);
+    ChildrenDomain addChildrenDomain(String parentID, String name, String tag, String userID);
+    ChildrenDomain addChildrenDomain(String parentID, String domainID, String name, String tag, String userID);
     void removeChildrenDomain(ChildrenDomain domain);  
     /*
     List<DomainChannel> getDomainChannels(String domainID);    
@@ -70,47 +70,38 @@ public interface Neo4jInstance
     */
     
     List<Topic> getRootTopics(String projectID);
-    List<ChildrenTopic> getChildrenTopics(String parentID);
+    List<ChildrenTopic> getChildrenTopics(String parentID, String userID);
     Topic addRootTopic(String projectID, String name, String tag);
     Topic addRootTopic(String projectID, String topicID, String name, String tag);
     void removeRootTopic(String topicID);
-    ChildrenTopic addChildrenTopic(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
-    ChildrenTopic addChildrenTopic(String parentID, String topicID, String name, String tag, VisibilityProvider.Modifier modifier);
+    ChildrenTopic addChildrenTopic(String parentID, String name, String tag, String userID);
+    ChildrenTopic addChildrenTopic(String parentID, String topicID, String name, String tag, String userID);
     void removeChildrenTopic(ChildrenTopic topic);
     
     List<GtdCollection> getRootCollections(String collectionID);
-    List<ChildrenGtdCollection> getChildrenCollections(String parentID);
+    List<ChildrenGtdCollection> getChildrenCollections(String parentID, String userID);
     GtdCollection addRootCollection(String projectID, String name, String tag, boolean calendar, String style);
     GtdCollection addRootCollection(String projectID, String topicID, String name, String tag, boolean calendar, String style);
     void removeRootCollection(String collectionID);
-    ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, VisibilityProvider.Modifier modifier);
-    ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, VisibilityProvider.Modifier modifier);
+    ChildrenGtdCollection addChildrenCollection(String parentID, String name, String tag, String userID);
+    ChildrenGtdCollection addChildrenCollection(String parentID, String collectionID, String name, String tag, String userID);
     void removeChildrenCollection(ChildrenGtdCollection collection);    
-   
-    /*
-    List<Goal> getRootGoals(String projectID);    
-    List<ChildrenGoal> getChildrenGoals(String parentID);    
-    Goal addRootGoal(String topic, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming);    
-    void removeRootGoal(String goalID);    
-    ChildrenGoal addChildrenGoal(String parentID, String name, String tag, Goal.Level level, LocalDate startDate, LocalDate endDate, String vision, String accountability, String rewards, String obstacles, String support, String brainstorming, VisibilityProvider.Modifier modifier);    
-    void removeChildrenGoal(ChildrenGoal goal);   
-    */
     
     Goal getGoal(String goalID) throws NoSuchElementException;
-    List<Goal> getRootGoals(String visibilityID);    
+    List<Goal> getRootGoals(String userID);    
     List<ChildrenGoal> getChildrenGoals(String parentID);    
-    Goal addRootGoal(Session session, String visibilityID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception;  
-    ChildrenGoal addChildrenGoal(Session session, String visibilityID, Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception; 
-    void goalHasTopic(Session session, Goal goal, Topic topic, VisibilityProvider.Modifier visibility) throws Exception;
+    Goal addRootGoal(Session session, String userID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags) throws Exception;  
+    ChildrenGoal addChildrenGoal(Session session, Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, VisibilityProvider.Modifier visibility, Set<String> tags) throws Exception; 
+    void goalHasTopic(Session session, Goal goal, Topic topic) throws Exception;
     void goalHasParent(Session session, Goal goal, Goal parent, VisibilityProvider.Modifier visibility) throws Exception;  
     void removeGoal(Session session, String goalID) throws Exception;  
     String updateGoal(Session session, String goalID, boolean achived) throws Exception;
     
     Thought getThought(String thoughtID) throws NoSuchElementException;
-    List<Thought> getRootThoughts(String projectID);    
+    List<Thought> getRootThoughts(String userID);    
     List<ChildrenThought> getChildrenThoughts(String parentID);    
-    Thought addRootThought(Session session, String projectID, String text, Thought.Type type, Set<String> tags) throws Exception;  
-    ChildrenThought addChildrenThought(Session session, String projectID, Thought parent, String text, Thought.Type type, Set<String> tags) throws Exception; 
+    Thought addRootThought(Session session, String userID, String text, Thought.Type type, Set<String> tags) throws Exception;  
+    ChildrenThought addChildrenThought(Session session, Thought parent, String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags) throws Exception; 
     void thoughtHasTopic(Session session, Thought thought, Topic topic, VisibilityProvider.Modifier visibility) throws Exception;
     void thoughtHasParent(Session session, Thought thought, Thought parent, VisibilityProvider.Modifier visibility) throws Exception;  
     void removeThought(Session session, String thoughtID) throws Exception;       

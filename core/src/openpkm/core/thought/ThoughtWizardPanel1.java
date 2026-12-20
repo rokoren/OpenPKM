@@ -2,12 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.neo4j;
+package openpkm.core.thought;
 
 import java.util.HashSet;
+import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
+import openpkm.base.ModelProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
+import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
@@ -19,6 +22,8 @@ import org.openide.util.Lookup;
  */
 public class ThoughtWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>, WizardDescriptor.FinishablePanel<WizardDescriptor>
 {
+    private JComboBox<VisibilityProvider.Modifier> comboBox;        
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
@@ -30,8 +35,13 @@ public class ThoughtWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiz
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public ThoughtVisualPanel1 getComponent() {
-        if (component == null) {
+    public ThoughtVisualPanel1 getComponent() 
+    {
+        if (component == null) 
+        {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
+            comboBox = new javax.swing.JComboBox<>();
+            comboBox.setModel(provider.getVisibiltyModifiers());                                                     
             component = new ThoughtVisualPanel1();
         }
         return component;
@@ -93,7 +103,10 @@ public class ThoughtWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wiz
         if(provider != null)
         { 
             getComponent().setTags(provider);
-        }          
+        }   
+        
+        Object[] options = {comboBox};
+        wiz.setAdditionalOptions(options);          
     }
 
     @Override

@@ -7,7 +7,6 @@ package openpkm.base;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
-import org.openide.util.Lookup;
 
 /**
  *
@@ -15,12 +14,11 @@ import org.openide.util.Lookup;
  */
 public interface ThoughtsGraphProvider
 {
-    Lookup.Provider getProvider();  
     Thought getThought(String thoughtID);
     List<Thought> getRootThoughts();  
     List<ChildrenThought> getChildrenThoughts(String parentID);
-    Thought addRootThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics);
-    ChildrenThought addChildrenThought(Thought thought, String text, Thought.Type type, Set<String> tags, Set<Topic> topics);
+    Thought addRootThought(String text, Thought.Type type, Set<String> tags);
+    ChildrenThought addChildrenThought(Thought thought, String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags);
     void selectThought(Thought thought);
     void clearSelectedThought(Thought thought);
     Collection<Thought> getSelectedThoughts();

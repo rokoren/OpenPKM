@@ -15,7 +15,6 @@ import javax.swing.JComponent;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.TagsProvider;
-import openpkm.base.VisibilityProvider;
 import openpkm.utils.DescriptionWizardPanel;
 import openpkm.utils.TagsWizardPanel;
 import org.openide.DialogDisplayer;
@@ -70,13 +69,12 @@ public final class RootGoalAction implements ActionListener {
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
             GoalsGraphProvider provider = Lookup.getDefault().lookup(GoalsGraphProvider.class);
-            VisibilityProvider.Modifier visibility = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);  
             String name = (String) wiz.getProperty(GoalWizardPanel1.PROP_NAME);  
             String description = (String) wiz.getProperty("description");  
             Goal.Level level = (Goal.Level) wiz.getProperty(GoalWizardPanel1.PROP_LEVEL);             
             Goal.Priority priority = (Goal.Priority) wiz.getProperty(GoalWizardPanel1.PROP_PRIORITY);    
             Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-            Goal goal = provider.addRootGoal(visibility.getVisibilityID(), name, description, level, priority, tags);
+            Goal goal = provider.addRootGoal(name, description, level, priority, tags);
             if(goal != null)
             {
                 StatusDisplayer.getDefault().setStatusText("Goal saved with title: " + name);                

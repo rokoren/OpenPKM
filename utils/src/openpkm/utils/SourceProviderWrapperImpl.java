@@ -28,6 +28,7 @@ import openpkm.base.GoalsProvider;
 import openpkm.base.LinkProvider;
 import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteFactory;
+import openpkm.base.ModelProvider;
 import openpkm.base.Note;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.ReadLaterProviderExt;
@@ -375,7 +376,10 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
             }          
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
             {  
-                FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+                FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
+                
                 String title = (String) wiz.getProperty(TitleWizardPanel.PROP_TITLE);     
                 String subtitle = (String) wiz.getProperty(LiteratureNote.PROP_SUBTITLE);
                 String authorName = (String) wiz.getProperty(LiteratureNote.PROP_AUTHOR_NAME);
@@ -391,11 +395,7 @@ public class SourceProviderWrapperImpl implements SourceProviderWrapper
                 props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
                 props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.LITERATURE_NOTE.getName());
                 props.setProperty(Content.PROP_APP_ID, Utils.getAppID());           
-                VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                if(visibiltyModifier != null)
-                {
-                    props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                  
-                }
+                props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibilty.getVisibilityID());  
                 
                 props.setProperty(LiteratureNote.PROP_PRIMARY_FILE_NAME, primaryFile.getNameExt());
                 if(titleProvider == null)

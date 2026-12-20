@@ -27,7 +27,9 @@ public class Neo4jProviderImpl implements Neo4jProvider
     private static final Logger LOG = Logger.getLogger(Neo4jProviderImpl.class.getName());
     
     private final ChangeSupport cs = new ChangeSupport(this); 
-    private final Instances instances = new Instances();   
+    private final Instances instances = new Instances(); 
+    
+    private Neo4jInstance global;
     
     @Override
     public void addInstance(Neo4jInstance instance)
@@ -56,10 +58,20 @@ public class Neo4jProviderImpl implements Neo4jProvider
     }
     
     @Override
+    public synchronized Neo4jInstance getGlobal()
+    {
+        if(global == null)
+        {
+            return getInstances().iterator().next();
+        }
+        return global;
+    }
+    
+    @Override
     public void store(Neo4jInstance instance) 
     {
         // Store the instance
-        Preferences preferences =  instance.getPreferences();   
+        Preferences preferences = instance.getPreferences();   
         preferences.put(Neo4jInstance.PROP_INSTANCE_ID, instance.getInstanceID());
         preferences.put(Neo4jInstance.PROP_NEO4J_URI, instance.getNeo4jUri());
         preferences.put(Neo4jInstance.PROP_INSTANCE_NAME, instance.getInstanceName());

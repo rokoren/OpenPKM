@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package openpkm.core.neo4j;
+package openpkm.core.thought;
 
 import java.awt.Component;
 import java.awt.Image;
@@ -24,13 +24,13 @@ import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.ChildrenThought;
 import openpkm.base.IconsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Thought;
 import openpkm.base.ThoughtProvider;
 import openpkm.base.ThoughtsGraphProvider;
 import openpkm.base.ThoughtsProvider;
-import openpkm.base.Topic;
-import openpkm.base.TopicsProvider;
+import openpkm.base.VisibilityProvider;
 import org.openide.DialogDisplayer;
 import org.openide.WizardDescriptor;
 import org.openide.awt.StatusDisplayer;
@@ -164,9 +164,9 @@ public class TreeOfThoughtsNode extends AbstractNode implements ChangeListener
         }        
         
         @Override
-        public Thought addChildrenThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics) 
+        public Thought addChildrenThought(String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags) 
         {
-            Thought child = provider.addChildrenThought(thought, text, type, tags, topics);
+            Thought child = provider.addChildrenThought(thought, text, type, visibility, tags);
             if(child != null)
             {
                 changeSupport.fireChange();
@@ -334,7 +334,6 @@ public class TreeOfThoughtsNode extends AbstractNode implements ChangeListener
             // TODO use context
             List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
             panels.add(new ThoughtWizardPanel1());
-            panels.add(new TopicWizardPanel());
             String[] steps = new String[panels.size()];
             for (int i = 0; i < panels.size(); i++) 
             {
@@ -355,14 +354,15 @@ public class TreeOfThoughtsNode extends AbstractNode implements ChangeListener
             wiz.setTitleFormat(new MessageFormat("{0}"));
             wiz.setTitle("Add Thought");  
             //wiz.putProperty("WizardPanel_image", ImageUtilities.loadImage(BANNER, true));                    
-            wiz.putProperty("provider", provider.getProvider().getProvider());
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
-            { 
+            {
+                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                  
+                
                 String text = (String) wiz.getProperty("text");  
                 Thought.Type type = (Thought.Type) wiz.getProperty("type");  
                 Set<String> tags = (Set<String>) wiz.getProperty(TagsProvider.PROP_TAGS);
-                Set<Topic> topics = (Set<Topic>) wiz.getProperty(TopicsProvider.PROP_TOPICS); 
-                Thought thought = provider.addChildrenThought(text, type, tags, topics);
+                Thought thought = provider.addChildrenThought(text, type, visibilty, tags);
                 if(thought != null)
                 {
                     StatusDisplayer.getDefault().setStatusText("Thought saved with text: " + text);                

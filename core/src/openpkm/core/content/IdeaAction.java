@@ -119,8 +119,9 @@ public class IdeaAction implements ActionListener
         if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
         { 
             ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            VisibilityProvider.Modifier visibility = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
             FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
+            
             String title = (String) wiz.getProperty(Note.PROP_TITLE);
             String creator = (String) wiz.getProperty(Content.PROP_CONTENT_CREATOR); 
             LocalDate tickleDate = (LocalDate) wiz.getProperty(SomedayMaybeProvider.PROP_TICKLE_DATE);        
@@ -135,7 +136,7 @@ public class IdeaAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.IDEA.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID()); 
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());  
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibility.getVisibilityID());  
                     
             props.setProperty(Note.PROP_TITLE, title);
             

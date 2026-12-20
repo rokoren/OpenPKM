@@ -20,7 +20,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Topic;
-import openpkm.base.VisibilityProvider;
 import openpkm.raindrop.RaindropCollection;
 import openpkm.raindrop.RaindropCollectionProvider;
 import org.openide.DialogDisplayer;
@@ -222,8 +221,7 @@ public class TopicNode extends AbstractNode
             {
                 String name = (String) wiz.getProperty("name");
                 String tag = (String) wiz.getProperty("tag");
-                VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                provider.addChildrenTopic(topic.getTopicID(), name, tag, visibilityModifier);
+                provider.addChildrenTopic(topic.getTopicID(), name, tag);
             }
         }
     }     

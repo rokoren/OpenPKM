@@ -111,8 +111,9 @@ public final class YouTubeVideoAction implements ActionListener
             LocalDateTime now = LocalDateTime.now();
             
             ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
-            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();       
+            VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem(); 
+            
             String videoID = (String) wiz.getProperty(YouTubeVideo.PROP_VIDEO_ID);
             String title = (String) wiz.getProperty(YouTubeVideo.PROP_VIDEO_TITLE);
             DateTime publishedAt = (DateTime) wiz.getProperty(YouTubeVideo.PROP_PUBLISHED_AT);
@@ -138,7 +139,7 @@ public final class YouTubeVideoAction implements ActionListener
             Properties props = new Properties();
             props.setProperty(Reference.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));             
             props.setProperty(YouTubeVideo.PROP_APP_ID, Utils.getAppID());
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());                 
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibilty.getVisibilityID());                 
             props.setProperty(YouTubeVideo.PROP_VIDEO_ID, videoID);
             props.setProperty(YouTubeVideo.PROP_VIDEO_TITLE, title);
             props.setProperty(YouTubeVideo.PROP_CHANNEL_ID, channelID); 

@@ -15,8 +15,6 @@ public interface GtdCollection
     String getCollectionID();
     String getName();
     void setName(String name); 
-    VisibilityProvider.Modifier getVisibility();
-    void setVisibility(VisibilityProvider.Modifier visibility);
     String getTag();
     void setTag(String tag);
     

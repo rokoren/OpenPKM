@@ -21,7 +21,6 @@ import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
 import openpkm.base.Domain;
 import openpkm.base.DomainsGraphProvider;
-import openpkm.base.VisibilityProvider;
 import openpkm.raindrop.RaindropCollection;
 import openpkm.raindrop.RaindropCollectionProvider;
 import org.openide.DialogDisplayer;
@@ -223,8 +222,7 @@ public class DomainNode extends AbstractNode
             {
                 String name = (String) wiz.getProperty("name");
                 String tag = (String) wiz.getProperty("tag");
-                VisibilityProvider.Modifier visibilityModifier = (VisibilityProvider.Modifier) wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-                provider.addChildrenDomain(domain.getDomainID(), name, tag, visibilityModifier);
+                provider.addChildrenDomain(domain.getDomainID(), name, tag);
             }
         }
     }     

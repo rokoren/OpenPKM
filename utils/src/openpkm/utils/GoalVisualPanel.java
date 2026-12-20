@@ -4,7 +4,9 @@ import java.awt.EventQueue;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.StringJoiner;
+import java.util.TreeSet;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import org.openide.explorer.ExplorerManager;
@@ -101,8 +103,10 @@ public class GoalVisualPanel extends javax.swing.JPanel implements ExplorerManag
             EventQueue.invokeLater(new Runnable() 
             {
                 public void run()
-                {                                                       
-                    setKeys(provider.getRootGoalsSorted());                   
+                { 
+                    SortedSet<Goal> sorted = new TreeSet<Goal>(Goal.nameComparator());
+                    sorted.addAll(provider.getRootGoals());
+                    setKeys(sorted);                   
                 }
             });
         }        

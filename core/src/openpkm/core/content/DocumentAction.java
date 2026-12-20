@@ -119,7 +119,7 @@ public class DocumentAction implements ActionListener
             LocalDateTime now = LocalDateTime.now();
             
             ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
             FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
             String number = (String) wiz.getProperty(Document.PROP_DOCUMENT_NUMBER); 
             String title = (String) wiz.getProperty(Document.PROP_TITLE);  
@@ -136,7 +136,7 @@ public class DocumentAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.DOCUMENT.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID());           
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibilty.toString()); 
             
             if(number != null)
             {

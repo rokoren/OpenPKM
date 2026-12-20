@@ -17,6 +17,7 @@ public interface Neo4jProvider
     void removeInstance(Neo4jInstance instance);
     Neo4jInstance getInstance(String instanceID);
     Collection<Neo4jInstance> getInstances();
+    Neo4jInstance getGlobal();
     ChangeSupport getChangeSupport();
     void store(Neo4jInstance instance);    
 }

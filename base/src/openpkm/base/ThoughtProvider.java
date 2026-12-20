@@ -14,7 +14,7 @@ public interface ThoughtProvider extends ChangeSupportProvider
 {
     Thought getThought();
     ThoughtsGraphProvider getProvider();
-    Thought addChildrenThought(String text, Thought.Type type, Set<String> tags, Set<Topic> topics);
+    Thought addChildrenThought(String text, Thought.Type type, VisibilityProvider.Modifier visibility, Set<String> tags);
     boolean isSelected();    
     void setSelected(boolean selected);
 }

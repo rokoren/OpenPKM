@@ -30,6 +30,7 @@ import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
@@ -59,6 +60,7 @@ import openpkm.utils.DomainWizardPanel;
 import openpkm.utils.FileUtils;
 import openpkm.utils.GoalWizardPanel;
 import openpkm.utils.TagsWizardPanel;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -119,8 +121,9 @@ public class ArticleAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);   
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
             
             String fileName = (String)wiz.getProperty(Reference.PROP_FILE_NAME);
             String fileExt = (String)wiz.getProperty(Reference.PROP_FILE_EXT);
@@ -142,7 +145,7 @@ public class ArticleAction implements ActionListener
             props.setProperty(Reference.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ReferenceFactory.PROP_TYPE, ReferenceFactory.Type.ARTICLE.getName());
             props.setProperty(Reference.PROP_APP_ID, Utils.getAppID());          
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibilty.getVisibilityID()); 
             
             props.setProperty(Reference.PROP_FILE_NAME, fileName); 
             props.setProperty(Reference.PROP_FILE_EXT, fileExt);

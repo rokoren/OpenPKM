@@ -4,12 +4,15 @@
  */
 package openpkm.core.goal;
 
+import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
 import openpkm.base.Goal;
+import openpkm.base.ModelProvider;
 import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -20,6 +23,8 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     public static final String PROP_NAME     = "goal.name";
     public static final String PROP_LEVEL    = "goal.level";
     public static final String PROP_PRIORITY = "goal.priority";
+    
+    private JComboBox<VisibilityProvider.Modifier> comboBox;  
     
     /**
      * The visual component that displays this panel. If you need to access the
@@ -32,8 +37,13 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public GoalVisualPanel1 getComponent() {
-        if (component == null) {
+    public GoalVisualPanel1 getComponent() 
+    {
+        if (component == null) 
+        {
+            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
+            comboBox = new javax.swing.JComboBox<>();
+            comboBox.setModel(provider.getVisibiltyModifiers());                                         
             component = new GoalVisualPanel1();
         }
         return component;
@@ -59,12 +69,7 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     
     @Override
     public void validate() throws WizardValidationException 
-    {
-        if(component.getVisibility() == null) 
-        {
-            throw new WizardValidationException(null, "Visibility can not be empty", null);
-        }         
-        
+    {               
         if(getComponent().getTitle().isEmpty()) 
         {
             throw new WizardValidationException(null, "Title can not be empty", null);
@@ -82,14 +87,15 @@ public class GoalWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizard
     @Override
     public void readSettings(WizardDescriptor wiz) 
     {
-        // use wiz.getProperty to retrieve previous panel state            
+        // use wiz.getProperty to retrieve previous panel state   
+        Object[] options = {comboBox};
+        wiz.setAdditionalOptions(options);          
     }
 
     @Override
     public void storeSettings(WizardDescriptor wiz) 
     {
         // use wiz.putProperty to remember current panel state
-        wiz.putProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, getComponent().getVisibility()); 
         wiz.putProperty(PROP_NAME, getComponent().getTitle());   
         
         Goal.Level level = getComponent().getLevel();

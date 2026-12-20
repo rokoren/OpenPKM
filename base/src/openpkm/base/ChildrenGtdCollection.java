@@ -11,5 +11,5 @@ package openpkm.base;
 public interface ChildrenGtdCollection extends GtdCollection
 {
     String getParentID();
-    void setParentID(String parentID);      
+    void setParentID(String parentID);     
 }

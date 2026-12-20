@@ -8,7 +8,7 @@ package openpkm.base;
  *
  * @author Rok Koren
  */
-public interface ChildrenGoal extends Goal
+public interface ChildrenGoal extends Goal, VisibilityProvider
 {
     String getParentID(); 
 }

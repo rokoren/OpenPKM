@@ -18,7 +18,6 @@ public interface Goal
     String PROP_ACHIEVED = "achieved";
     
     String getGoalID();
-    String getProjectID();
     String getName();
     void setName(String name);  
     String getDescription();
@@ -30,7 +29,7 @@ public interface Goal
     LocalDate getAchievedDate();
     void setAchievedDate(LocalDate date);               
     Priority getPriority();
-    void setPriority(Priority priority);
+    void setPriority(Priority priority);   
     
     public enum Priority 
     {

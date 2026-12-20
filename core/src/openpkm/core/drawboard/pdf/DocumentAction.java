@@ -32,6 +32,7 @@ import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
@@ -56,6 +57,7 @@ import org.openide.cookies.OpenCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
+import org.openide.util.Lookup;
 import org.openide.util.NbBundle.Messages;
 
 /**
@@ -117,8 +119,10 @@ public class DocumentAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER);
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
+            
             String number = (String) wiz.getProperty(Document.PROP_DOCUMENT_NUMBER); 
             String title = (String) wiz.getProperty(Document.PROP_TITLE);  
             String link = (String) wiz.getProperty(DrawboardPdf.PROP_LINK);  
@@ -135,7 +139,7 @@ public class DocumentAction implements ActionListener
             props.setProperty(DrawboardPdf.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(DrawboardPdfFactory.PROP_TYPE, DrawboardPdfFactory.Type.DOCUMENT.getName());
             props.setProperty(DrawboardPdf.PROP_APP_ID, Utils.getAppID());    
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString());               
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibilty.getVisibilityID());               
             
             if(number != null)
             {

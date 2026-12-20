@@ -25,8 +25,6 @@ import openpkm.base.ChangeSupportProvider;
 import openpkm.base.CollectionsGraphProvider;
 import openpkm.base.GtdCollection;
 import openpkm.base.IconsProvider;
-import openpkm.base.ModelProvider;
-import openpkm.base.VisibilityProvider;
 import openpkm.core.trello.CollectionTrelloWizardPanel1;
 import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloBoardProvider;
@@ -227,12 +225,10 @@ public class CollectionNode extends AbstractNode
             wiz.setTitleFormat(new MessageFormat("{0}"));
             wiz.setTitle("Add Collection");        
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
-            {
-                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                    
+            {                
                 String name = (String) wiz.getProperty(GraphWizardPanel1.PROP_NAME);
                 String tag = (String) wiz.getProperty(GraphWizardPanel1.PROP_TAG);
-                provider.addChildrenCollection(collection.getCollectionID(), name, tag, visibilty);
+                provider.addChildrenCollection(collection.getCollectionID(), name, tag);
             }
         }
     } 
@@ -286,12 +282,10 @@ public class CollectionNode extends AbstractNode
             wiz.setTitle("Add Collection from Trello");  
             wiz.putProperty("provider", provider.getProvider());
             if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
-            {
-                ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
-                VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();                   
+            {                   
                 TrelloList trelloList = (TrelloList) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TRELLO_LIST);
                 String tag = (String) wiz.getProperty(CollectionTrelloWizardPanel1.PROP_TAG);
-                provider.addChildrenCollection(collection.getCollectionID(), trelloList.getListID() + "", trelloList.getListName(), tag, visibilty);
+                provider.addChildrenCollection(collection.getCollectionID(), trelloList.getListID() + "", trelloList.getListName(), tag);
             }
         }
     }     

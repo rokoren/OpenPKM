@@ -4,14 +4,10 @@
  */
 package openpkm.core.neo4j;
 
-import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
-import openpkm.base.ModelProvider;
-import openpkm.base.VisibilityProvider;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
@@ -20,9 +16,7 @@ import org.openide.util.Lookup;
 public class GraphWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
     public static final String PROP_NAME = "name";
-    public static final String PROP_TAG  = "tag";
-    
-    private JComboBox<VisibilityProvider.Modifier> comboBox;     
+    public static final String PROP_TAG  = "tag";       
     
     /**
      * The visual component that displays this panel. If you need to access the
@@ -38,10 +32,7 @@ public class GraphWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizar
     public GraphVisualPanel1 getComponent() 
     {
         if (component == null) 
-        {
-            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
-            comboBox = new javax.swing.JComboBox<>();
-            comboBox.setModel(provider.getVisibiltyModifiers());               
+        {              
             component = new GraphVisualPanel1();
         }
         return component;
@@ -85,9 +76,7 @@ public class GraphWizardPanel1 implements WizardDescriptor.ValidatingPanel<Wizar
     @Override
     public void readSettings(WizardDescriptor wiz) 
     {
-        // use wiz.getProperty to retrieve previous panel state
-        Object[] options = {comboBox};
-        wiz.setAdditionalOptions(options);           
+        // use wiz.getProperty to retrieve previous panel state        
     }
 
     @Override

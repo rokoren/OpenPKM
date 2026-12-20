@@ -11,10 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
 import java.util.logging.Logger;
 import javax.swing.event.ChangeListener;
 import openpkm.base.ChangeSupportProvider;
@@ -25,10 +22,10 @@ import openpkm.base.GoalsProvider;
 import openpkm.base.VisibilityProvider;
 import openpkm.neo4j.Neo4jInstance;
 import openpkm.neo4j.Neo4jProvider;
+import openpkm.utils.Utils;
 import org.neo4j.driver.Session;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
-import org.openide.util.NbPreferences;
 import org.openide.util.lookup.ServiceProvider;
 
 /**
@@ -39,40 +36,23 @@ import org.openide.util.lookup.ServiceProvider;
 public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupportProvider
 {
     private static final Logger LOG = Logger.getLogger(GoalsGraphProviderImpl.class.getName());      
-    
-    private Neo4jInstance neo4jInstance;     
-    private Map<String, List<Goal>> rootGoals; 
+       
+    private List<Goal> rootGoals; 
     
     private final Map<String, Goal> goals = new HashMap<>(); ;       
     private final Map<String, List<ChildrenGoal>> childrenGoals = new HashMap<>();        
     private final ChangeSupport changeSupport = new ChangeSupport(this);     
     private final List<Goal> selectedGoals = new ArrayList(); 
     
-    private synchronized Neo4jInstance getNeo4jInstance()
+    private Neo4jInstance getNeo4jInstance()
     {
-        if(neo4jInstance == null)
+        Neo4jProvider provider = Lookup.getDefault().lookup(Neo4jProvider.class);
+        if(provider != null)
         {
-            String instanceID = NbPreferences.forModule(GoalsGraphProvider.class).get(PROP_NEO4J_INSTANCE_ID, null); 
-            if(instanceID != null)
-            {
-                Neo4jProvider provider = Lookup.getDefault().lookup(Neo4jProvider.class);
-                if(provider != null)
-                {
-                    neo4jInstance = provider.getInstance(instanceID);
-                }
-            }            
-        }
-        return neo4jInstance;
+            return provider.getGlobal();
+        }  
+        return null;
     } 
-    
-    private synchronized Map<String, List<Goal>> getRootGoals()
-    {
-        if(rootGoals == null)
-        {
-            rootGoals = new HashMap<>();
-        }
-        return rootGoals;
-    }
     
     private Goal putIfAbsent(Goal goal)
     {
@@ -133,58 +113,17 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }  
     
     @Override
-    public SortedSet<Goal> getRootGoalsSorted()
+    public synchronized List<Goal> getRootGoals()
     {
-        SortedSet<Goal> sorted = new TreeSet<Goal>(Goal.nameComparator());
-
-        String visibilityID = NbPreferences.forModule(VisibilityProvider.class).get(VisibilityProvider.PROP_VISIBILITY_MODIFIER, VisibilityProvider.Modifier.DEFAULT.getVisibilityID());        
-        Optional<VisibilityProvider.Modifier> preference = VisibilityProvider.Modifier.get(visibilityID);
-        VisibilityProvider.Modifier visibility = null;
-        if(preference.isPresent())
+        if(rootGoals == null)
         {
-            visibility = preference.get();                       
-        }
-        else
-        {
-            visibility = VisibilityProvider.Modifier.DEFAULT;                                
-        }                                    
-
-        sorted.addAll(getRootGoals(VisibilityProvider.Modifier.PUBLIC.getVisibilityID()));
-        if(visibility == VisibilityProvider.Modifier.DEFAULT)
-        {
-            sorted.addAll(getRootGoals(VisibilityProvider.Modifier.DEFAULT.getVisibilityID()));
-        }
-        else if(visibility == VisibilityProvider.Modifier.PROTECTED)
-        {
-            sorted.addAll(getRootGoals(VisibilityProvider.Modifier.DEFAULT.getVisibilityID()));
-            sorted.addAll(getRootGoals(VisibilityProvider.Modifier.PROTECTED.getVisibilityID()));
-        }
-        else if(visibility == VisibilityProvider.Modifier.PRIVATE)
-        {
-            sorted.addAll(getRootGoals(VisibilityProvider.Modifier.DEFAULT.getVisibilityID()));
-            sorted.addAll(getRootGoals(VisibilityProvider.Modifier.PROTECTED.getVisibilityID()));
-            sorted.addAll(getRootGoals(VisibilityProvider.Modifier.PRIVATE.getVisibilityID()));
-        } 
-
-        return sorted;        
-    }
-    
-    @Override
-    public synchronized List<Goal> getRootGoals(String visibilityID)
-    {
-        List<Goal> list1 = getRootGoals().get(visibilityID);
-        if(list1 == null)
-        {
-            List<Goal> list2 = new ArrayList<>();
-            list1 = getNeo4jInstance().getRootGoals(visibilityID);
-            for(Goal goal : list1)
+            rootGoals = new ArrayList<>();
+            for(Goal goal : getNeo4jInstance().getRootGoals(Utils.getUserID()))
             { 
-                list2.add(putIfAbsent(goal));
+                rootGoals.add(putIfAbsent(goal));
             }    
-            rootGoals.put(visibilityID, list2);
-            return list2;
         }
-        return list1;
+        return rootGoals;
     }
 
     @Override
@@ -195,9 +134,21 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
         {
             List<ChildrenGoal> list2 = new ArrayList<>();
             list1 = getNeo4jInstance().getChildrenGoals(parentID);
-            for(Goal goal : list1)
-            {                
-                list2.add((ChildrenGoal)putIfAbsent(goal));
+            VisibilityProvider.Modifier visibility = VisibilityProvider.Modifier.get(Utils.getVisibilityID()).get();              
+            for(ChildrenGoal goal : list1)
+            {  
+                if(goal.getVisibility() == VisibilityProvider.Modifier.PUBLIC || visibility == VisibilityProvider.Modifier.PRIVATE)
+                {
+                    list2.add((ChildrenGoal)putIfAbsent(goal));
+                }
+                else if(goal.getVisibility() == VisibilityProvider.Modifier.DEFAULT)
+                {
+                    if (visibility != VisibilityProvider.Modifier.PUBLIC) list2.add((ChildrenGoal)putIfAbsent(goal));
+                }
+                else if(goal.getVisibility() == VisibilityProvider.Modifier.PROTECTED && visibility == VisibilityProvider.Modifier.PROTECTED)
+                {
+                    list2.add((ChildrenGoal)putIfAbsent(goal));
+                }                                                                                                               
             }
             childrenGoals.put(parentID, list2);
             return list2;
@@ -206,14 +157,14 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }          
 
     @Override
-    public Goal addRootGoal(String projectID, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags)
+    public Goal addRootGoal(String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            Goal goal = getNeo4jInstance().addRootGoal(session, projectID, name, description, level, priority, tags);
-            getRootGoals(projectID).add(goal);                           
+            Goal goal = getNeo4jInstance().addRootGoal(session, Utils.getUserID(), name, description, level, priority, tags);
+            getRootGoals().add(goal);                           
             goals.put(goal.getGoalID(), goal);
             changeSupport.fireChange();  
             return goal;
@@ -233,13 +184,13 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }        
 
     @Override
-    public ChildrenGoal addChildrenGoal(String visibilityID, Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, Set<String> tags)
+    public ChildrenGoal addChildrenGoal(Goal parent, String name, String description, Goal.Level level, Goal.Priority priority, VisibilityProvider.Modifier visibility, Set<String> tags)
     {
         Session session = null;
         try
         {
             session = getNeo4jInstance().getSession();
-            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, visibilityID, parent, name, description, level, priority, tags);                
+            ChildrenGoal goal = getNeo4jInstance().addChildrenGoal(session, parent, name, description, level, priority, visibility, tags);                
             getChildrenGoals(parent.getGoalID()).add(goal);                             
             goals.put(goal.getGoalID(), goal);
             return goal;

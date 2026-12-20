@@ -32,6 +32,7 @@ import openpkm.base.FileTypeProvider;
 import openpkm.base.Goal;
 import openpkm.base.GoalsGraphProvider;
 import openpkm.base.GoalsProvider;
+import openpkm.base.ModelProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.TagsProvider;
 import openpkm.base.Topic;
@@ -56,6 +57,7 @@ import org.openide.cookies.OpenCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectNotFoundException;
+import org.openide.util.Lookup;
 import org.openide.util.NbBundle.Messages;
 
 /**
@@ -118,8 +120,10 @@ public class BookAction implements ActionListener
         { 
             LocalDateTime now = LocalDateTime.now();
             
-            VisibilityProvider.Modifier visibiltyModifier = (VisibilityProvider.Modifier)wiz.getProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER); 
-            FileTypeProvider fileType = (FileTypeProvider) wiz.getProperty(FileTypeProvider.PROP_FILE_TYPE);
+            ModelProvider modelProvider = Lookup.getDefault().lookup(ModelProvider.class);
+            VisibilityProvider.Modifier visibilty = (VisibilityProvider.Modifier) modelProvider.getVisibiltyModifiers().getSelectedItem();            
+            FileTypeProvider fileType = (FileTypeProvider) modelProvider.getFileTypes().getSelectedItem();
+            
             String isbn = (String)wiz.getProperty(Book.PROP_ISBN);  
             String title = (String) wiz.getProperty(Book.PROP_TITLE);  
             String subtitle = (String)wiz.getProperty(Book.PROP_SUBTITLE);
@@ -142,7 +146,7 @@ public class BookAction implements ActionListener
             props.setProperty(Content.PROP_TIME_CREATED, now.format(DateTimeFormatter.ISO_DATE_TIME));
             props.setProperty(ContentFactory.PROP_TYPE, ContentFactory.Type.BOOK.getName());
             props.setProperty(Content.PROP_APP_ID, Utils.getAppID());                       
-            props.setProperty(VisibilityProvider.PROP_VISIBILITY_MODIFIER, visibiltyModifier.toString()); 
+            props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, visibilty.getVisibilityID()); 
             
             props.setProperty(Book.PROP_ISBN, isbn); 
             props.setProperty(Book.PROP_TITLE, title);

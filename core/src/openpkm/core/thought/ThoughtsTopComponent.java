@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/NetBeansModuleDevelopment-files/templateTopComponent637.java to edit this template
  */
-package openpkm.core.neo4j;
+package openpkm.core.thought;
 
 import java.awt.Image;
 import java.util.ArrayList;
@@ -38,7 +38,7 @@ import org.openide.util.lookup.ProxyLookup;
  * Top component which displays something.
  */
 @ConvertAsProperties(
-        dtd = "-//openpkm.core.neo4j//Thoughts//EN",
+        dtd = "-//openpkm.core.thought//Thoughts//EN",
         autostore = false
 )
 @TopComponent.Description(
@@ -47,7 +47,7 @@ import org.openide.util.lookup.ProxyLookup;
         persistenceType = TopComponent.PERSISTENCE_ALWAYS
 )
 @TopComponent.Registration(mode = "output", openAtStartup = true)
-@ActionID(category = "Window", id = "openpkm.core.neo4j.ThoughtsTopComponent")
+@ActionID(category = "Window", id = "openpkm.core.thought.ThoughtsTopComponent")
 @ActionReference(path = "Menu/Window" /*, position = 333 */)
 @TopComponent.OpenActionRegistration(
         displayName = "#CTL_ThoughtsAction",

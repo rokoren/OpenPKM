@@ -11,5 +11,5 @@ package openpkm.base;
 public interface ChildrenTopic extends Topic
 {
     String getParentID();
-    void setParentID(String parentID);      
+    void setParentID(String parentID);
 }

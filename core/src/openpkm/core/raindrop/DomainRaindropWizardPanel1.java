@@ -5,15 +5,11 @@
 package openpkm.core.raindrop;
 
 import java.util.List;
-import javax.swing.JComboBox;
 import javax.swing.event.ChangeListener;
-import openpkm.base.ModelProvider;
-import openpkm.base.VisibilityProvider;
 import openpkm.raindrop.RaindropChildrenCollection;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
@@ -22,8 +18,7 @@ import org.openide.util.Lookup;
 public class DomainRaindropWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
     private final List<RaindropChildrenCollection> collections;
-    private JComboBox<VisibilityProvider.Modifier> comboBox; 
-
+    
     public DomainRaindropWizardPanel1(List<RaindropChildrenCollection> collections) 
     {
         this.collections = collections;
@@ -43,10 +38,7 @@ public class DomainRaindropWizardPanel1 implements WizardDescriptor.ValidatingPa
     public DomainRaindropVisualPanel1 getComponent() 
     {
         if (component == null) 
-        {
-            ModelProvider provider = Lookup.getDefault().lookup(ModelProvider.class);
-            comboBox = new javax.swing.JComboBox<>();
-            comboBox.setModel(provider.getVisibiltyModifiers());              
+        {            
             component = new DomainRaindropVisualPanel1();
         }
         return component;
@@ -91,9 +83,7 @@ public class DomainRaindropWizardPanel1 implements WizardDescriptor.ValidatingPa
     public void readSettings(WizardDescriptor wiz) 
     {
         // use wiz.getProperty to retrieve previous panel state
-        getComponent().setRaindropCollections(collections);
-        Object[] options = {comboBox};
-        wiz.setAdditionalOptions(options);         
+        getComponent().setRaindropCollections(collections);       
     }
 
     @Override
