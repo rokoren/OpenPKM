@@ -411,7 +411,7 @@ public class RaindropUtils
                 raindropCollection.setTitle(title);
                 raindropCollection.setDescription(description);
                 raindropCollection.setCount(count);
-                collections.add(raindropCollection);
+                collections.add(raindropCollection);                
 
                 if(!collection.getJSONArray("cover").isEmpty())
                 {

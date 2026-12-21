@@ -4,9 +4,13 @@
  */
 package openpkm.raindrop;
 
+import dev.matrixlab.webp4j.WebPCodec;
+import dev.matrixlab.webp4j.internal.NativeWebP;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
@@ -93,8 +97,30 @@ public class RaindropRootCollection implements RaindropCollection
     {
         if(image == null)
         {
-            URL url = new URL(cover);
-            image = ImageIO.read(url);          
+            if(cover != null)
+            {
+                if(cover.endsWith(".webp"))
+                {
+                    boolean available = WebPCodec.isAvailable();
+                    if(available)
+                    {
+                        URL url = URI.create(cover).toURL();
+                        try(InputStream inputStream = url.openStream())
+                        {
+                            image = WebPCodec.decodeImage(inputStream.readAllBytes());                                 
+                        }                              
+                    }  
+                    else
+                    {
+                        throw new IOException(NativeWebP.unavailabilityCause());
+                    }
+                }
+                else
+                {
+                    URL url = new URL(cover);
+                    image = ImageIO.read(url);                      
+                }
+            }        
         }
         return image;
     } 
