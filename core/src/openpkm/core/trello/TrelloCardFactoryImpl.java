@@ -1162,6 +1162,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             comboBox.setRenderer(new ListCellRendererImpl());   
             IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
             button = new JButton(provider.getIcon(IconsProvider.ICON.ATTACHMENT));
+            button.setToolTipText("Add Attachment");
         }                
         
         @Override
@@ -1367,13 +1368,15 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
                         card.setAttachments(jsons.toString());
                                          
                         TrelloAttachment attachment = new TrelloAttachmentImpl(json);
-                        model.addElement(attachment);
+                        model.insertElementAt(attachment, 0);
 
                         Component comp = getVisualRepresentation(attachment);
                         if(comp != null)
                         {
                             add(comp, attachment.getAttachmentID());                    
-                        }                                              
+                        }   
+                        
+                        model.setSelectedItem(attachment);
                     }
                 }                    
             }
