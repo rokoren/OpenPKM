@@ -5,7 +5,6 @@
 package openpkm.raindrop;
 
 import dev.matrixlab.webp4j.WebPCodec;
-import dev.matrixlab.webp4j.internal.NativeWebP;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -92,6 +91,44 @@ public class RaindropRootCollection implements RaindropCollection
         this.count = count;
     }    
     
+    private BufferedImage getImage(String cover)
+    {
+        boolean available = WebPCodec.isAvailable();
+        if(available)
+        {
+            InputStream inputStream = null;
+            try
+            {
+                URL url = URI.create(cover).toURL();                
+                inputStream = url.openStream();
+                return WebPCodec.decodeImage(inputStream.readAllBytes());
+            }
+            catch(MalformedURLException e)
+            {
+                LOG.warning(e.getMessage());
+            }            
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }
+            finally
+            {
+                if(inputStream != null)
+                {
+                    try
+                    {
+                        inputStream.close();                        
+                    }
+                    catch(IOException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }
+            }
+        }        
+        return null;
+    }
+    
     @Override
     public synchronized BufferedImage getImage() throws MalformedURLException, IOException
     {
@@ -99,26 +136,11 @@ public class RaindropRootCollection implements RaindropCollection
         {
             if(cover != null)
             {
-                if(cover.endsWith(".webp"))
+                URL url = new URL(cover);
+                image = ImageIO.read(url); 
+                if(image == null)
                 {
-                    boolean available = WebPCodec.isAvailable();
-                    if(available)
-                    {
-                        URL url = URI.create(cover).toURL();
-                        try(InputStream inputStream = url.openStream())
-                        {
-                            image = WebPCodec.decodeImage(inputStream.readAllBytes());                                 
-                        }                              
-                    }  
-                    else
-                    {
-                        throw new IOException(NativeWebP.unavailabilityCause());
-                    }
-                }
-                else
-                {
-                    URL url = new URL(cover);
-                    image = ImageIO.read(url);                      
+                    image = getImage(cover);
                 }
             }        
         }
