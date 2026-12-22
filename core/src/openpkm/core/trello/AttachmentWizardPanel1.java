@@ -8,28 +8,30 @@ import javax.swing.event.ChangeListener;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import openpkm.trello.TrelloAttachmentFactory;
 
 /**
  *
  * @author Rok Koren
  */
-public class AttachmentLinkWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
+public class AttachmentWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
+    public static final String PROP_URL  = "url";
+    public static final String PROP_NAME = "name";
+    
     /**
      * The visual component that displays this panel. If you need to access the
      * component from this class, just use getComponent().
      */
-    private AttachmentLinkVisualPanel1 component;
+    private AttachmentVisualPanel1 component;
 
     // Get the visual component for the panel. In this template, the component
     // is kept separate. This can be more efficient: if the wizard is created
     // but never displayed, or not all panels are displayed, it is better to
     // create only those which really need to be visible.
     @Override
-    public AttachmentLinkVisualPanel1 getComponent() {
+    public AttachmentVisualPanel1 getComponent() {
         if (component == null) {
-            component = new AttachmentLinkVisualPanel1();
+            component = new AttachmentVisualPanel1();
         }
         return component;
     }
@@ -82,7 +84,7 @@ public class AttachmentLinkWizardPanel1 implements WizardDescriptor.ValidatingPa
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
-        descriptor.putProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_URL, getComponent().getAttachmentUrl());    
-        descriptor.putProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_NAME, getComponent().getAttachmentName());    
+        descriptor.putProperty(PROP_URL, getComponent().getAttachmentUrl());    
+        descriptor.putProperty(PROP_NAME, getComponent().getAttachmentName());    
     }    
 }

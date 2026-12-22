@@ -8,19 +8,19 @@ package openpkm.core.trello;
  *
  * @author Rok Koren
  */
-public class AttachmentLinkVisualPanel1 extends javax.swing.JPanel {
+public class AttachmentVisualPanel1 extends javax.swing.JPanel {
 
     /**
      * Creates new form AttachmentLinkVisualPanel1
      */
-    public AttachmentLinkVisualPanel1() {
+    public AttachmentVisualPanel1() {
         initComponents();
     }
     
     @Override
     public String getName() 
     {
-        return "Link";
+        return "General";
     }
     
     public String getAttachmentUrl()
@@ -51,7 +51,7 @@ public class AttachmentLinkVisualPanel1 extends javax.swing.JPanel {
 
         setLayout(new java.awt.GridBagLayout());
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(AttachmentLinkVisualPanel1.class, "AttachmentLinkVisualPanel1.jLabel1.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel1, org.openide.util.NbBundle.getMessage(AttachmentVisualPanel1.class, "AttachmentVisualPanel1.jLabel1.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -73,7 +73,7 @@ public class AttachmentLinkVisualPanel1 extends javax.swing.JPanel {
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler1, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(AttachmentLinkVisualPanel1.class, "AttachmentLinkVisualPanel1.jLabel2.text") + ":"); // NOI18N
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(AttachmentVisualPanel1.class, "AttachmentVisualPanel1.jLabel2.text") + ":"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;

@@ -34,7 +34,6 @@ import kong.unirest.json.JSONArray;
 import kong.unirest.json.JSONObject;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAction;
-import openpkm.trello.TrelloAttachment;
 import openpkm.trello.TrelloBoard;
 import openpkm.trello.TrelloCard;
 import openpkm.trello.TrelloCheckList;
@@ -386,7 +385,7 @@ public class TrelloServiceImpl implements TrelloService
     }    
     
     @Override
-    public TrelloAttachment createAttachmentLink(String cardID, String name, String url, TrelloAttachmentFactory factory, TrelloAccount account)
+    public Properties createAttachment(String cardID, String name, String url, TrelloAccount account)
     {
         HttpResponse<JsonNode> response = Unirest.post("https://api.trello.com/1/cards/" + cardID + "/attachments")
           .header("Accept", "application/json")
@@ -403,8 +402,7 @@ public class TrelloServiceImpl implements TrelloService
         props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_ID, json.getString("id"));
         props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_URL, url);        
         props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_NAME, name);     
-
-        return factory.getAttachment(props);        
+        return props;        
     }      
     
     @Override

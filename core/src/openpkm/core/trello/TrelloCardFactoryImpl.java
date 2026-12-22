@@ -20,6 +20,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -45,6 +46,7 @@ import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.Icon;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -101,6 +103,7 @@ import openpkm.javafx.CalendarEntryProvider2;
 import openpkm.trello.TrelloService;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
+import org.openide.WizardDescriptor;
 
 /**
  *
@@ -616,14 +619,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         {
             if (lkp == null) 
             { 
-                if(getCardAttachments(getAttachments()).isEmpty())
-                {
-                    lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl());              
-                }
-                else
-                {
-                    lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl(), new AttachmentsMultiViewDescription(this));                    
-                }
+                lkp = Lookups.fixed(this, new DisplayNameProviderImpl(this), new ShortDescriptionProviderImpl(this), new IconProviderImpl(), new AttachmentsMultiViewDescription(this)); 
             }
             return lkp;
         }  
@@ -1049,7 +1045,12 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         public TrelloAttachmentImpl(JSONObject json)
         {
             this.json = json;              
-        }          
+        }  
+
+        public JSONObject getJson()
+        {
+            return json;
+        }
         
         @Override
         public String getAttachmentID() 
@@ -1118,7 +1119,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         @Override
         public MultiViewElement createElement() 
         {
-            return new AttachmentsMultiViewElement(getCardAttachments(card.getAttachments()));
+            return new AttachmentsMultiViewElement(card);
         } 
 
         @Override
@@ -1158,20 +1159,20 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         
         private transient MultiViewElementCallback callback;  
         
-        private final List<TrelloAttachment> attachments;
+        private final TrelloCard card;
         private final JComboBox comboBox;
+        private final JButton button;
         
         private CefClient client;
 
-        public AttachmentsMultiViewElement(List<TrelloAttachment> attachments) 
+        public AttachmentsMultiViewElement(TrelloCard card) 
         {
-            this.attachments = attachments;
+            this.card = card;
             setLayout(new CardLayout());
-            SortedSet<TrelloAttachment> sorted = new TreeSet<TrelloAttachment>(TrelloAttachment.positionComparator());
-            sorted.addAll(attachments);
-            model.addAll(sorted.reversed());
             comboBox = new JComboBox(model);
-            comboBox.setRenderer(new ListCellRendererImpl());                          
+            comboBox.setRenderer(new ListCellRendererImpl());   
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            button = new JButton(provider.getIcon(IconsProvider.ICON.ATTACHMENT));
         }                
         
         @Override
@@ -1205,6 +1206,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             {
                 toolbar = new JToolBar();
                 toolbar.add(comboBox);
+                toolbar.add(button);
             }
             return toolbar;
         }
@@ -1223,7 +1225,7 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
 
         @Override
         public void componentOpened() 
-        {
+        {                     
             CefAppProvider browserProvider = Lookup.getDefault().lookup(CefAppProvider.class);
             if(browserProvider != null)
             {
@@ -1238,30 +1240,45 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
                 }
             }  
 
-            for(TrelloAttachment attachment : attachments)
+            if(card.getAttachments() != null)
             {
-                Component comp = getVisualRepresentation(attachment);
-                if(comp != null)
+                JSONArray jsons = new JSONArray(card.getAttachments());
+                List<TrelloAttachment> attachments = getAttachments(jsons);
+                SortedSet<TrelloAttachment> sorted = new TreeSet<TrelloAttachment>(TrelloAttachment.positionComparator());
+                sorted.addAll(attachments);
+                model.addAll(sorted.reversed());  
+
+                for(TrelloAttachment attachment : attachments)
                 {
-                    add(comp, attachment.getAttachmentID());                    
-                }
-            }              
+                    Component comp = getVisualRepresentation(attachment);
+                    if(comp != null)
+                    {
+                        add(comp, attachment.getAttachmentID());                    
+                    }
+                }                 
+            }                                      
             
             comboBox.addActionListener(this); 
             if(comboBox.getItemCount() > 0)
             {
                 comboBox.setSelectedIndex(0);
             }
+            
+            button.addActionListener(this);
         }
 
         @Override
         public void componentClosed() 
         {
+            button.removeActionListener(this);
+            
             comboBox.removeActionListener(this);
             if(client != null)
             {
                 client.dispose();
             }
+            
+            model.removeAllElements();
         }
 
         @Override
@@ -1291,24 +1308,77 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
         @Override
         public void actionPerformed(ActionEvent evt) 
         {
-            CardLayout layout = (CardLayout)getLayout();
-            TrelloAttachment attachment = (TrelloAttachment)model.getSelectedItem();
-            if(attachment != null)
+            if(evt.getSource() == comboBox)
             {
-                RunnableFX init = inits.remove(attachment.getAttachmentID());
-                if(init != null)
+                CardLayout layout = (CardLayout)getLayout();
+                TrelloAttachment attachment = (TrelloAttachment)model.getSelectedItem();
+                if(attachment != null)
                 {
-                    if(init.isFX())
+                    RunnableFX init = inits.remove(attachment.getAttachmentID());
+                    if(init != null)
                     {
-                        Platform.runLater(init);                       
+                        if(init.isFX())
+                        {
+                            Platform.runLater(init);                       
+                        }
+                        else
+                        {
+                            RP.post(init);
+                        }
                     }
-                    else
-                    {
-                        RP.post(init);
+                    layout.show(this, attachment.getAttachmentID());  
+                }                 
+            }
+            else if(evt.getSource() == button)
+            {
+                List<WizardDescriptor.Panel<WizardDescriptor>> panels = new ArrayList<WizardDescriptor.Panel<WizardDescriptor>>();
+                panels.add(new AttachmentWizardPanel1());
+                String[] steps = new String[panels.size()];
+                for (int i = 0; i < panels.size(); i++) 
+                {
+                    Component c = panels.get(i).getComponent();
+                    // Default step name to component name of panel.
+                    steps[i] = c.getName();
+                    if (c instanceof JComponent) { // assume Swing components
+                        JComponent jc = (JComponent) c;
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_SELECTED_INDEX, i);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_DATA, steps);
+                        jc.putClientProperty(WizardDescriptor.PROP_AUTO_WIZARD_STYLE, true);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_DISPLAYED, true);
+                        jc.putClientProperty(WizardDescriptor.PROP_CONTENT_NUMBERED, true);
                     }
                 }
-                layout.show(this, attachment.getAttachmentID());  
-            }          
+                WizardDescriptor wiz = new WizardDescriptor(new WizardDescriptor.ArrayIterator<WizardDescriptor>(panels));
+                // {0} will be replaced by WizardDesriptor.Panel.getComponent().getName()  
+                wiz.setTitleFormat(new MessageFormat("{0}"));
+                wiz.setTitle("Add Attachment");  
+                //wiz.putProperty("WizardPanel_image", ImageUtilities.loadImage(BANNER, true));                    
+                //wiz.putProperty("provider", context.getProvider());
+                if (DialogDisplayer.getDefault().notify(wiz) == WizardDescriptor.FINISH_OPTION) 
+                { 
+                    String url = (String) wiz.getProperty(AttachmentWizardPanel1.PROP_URL); 
+                    String name = (String) wiz.getProperty(AttachmentWizardPanel1.PROP_NAME);  
+                    TrelloService service = Lookup.getDefault().lookup(TrelloService.class);
+                    TrelloAccountsProvider provider = Lookup.getDefault().lookup(TrelloAccountsProvider.class);
+                    TrelloAccount account = provider.getAccount(card);
+                    if(account != null)
+                    {
+                        Properties props = service.createAttachment(card.getCardID(), name, url, account);
+                        JSONArray jsons = new JSONArray();
+                        List<TrelloAttachment> attachments = getCardAttachments(card.getAttachments());
+                        attachments.add(factory.getAttachment(props));
+                        for(TrelloAttachment attachment : attachments)
+                        {
+                            joiner.add(attachment.getAttachmentID());
+                        }
+                        card.setAttachments(name);
+                        if(goal != null)
+                        {
+                            StatusDisplayer.getDefault().setStatusText("Goal saved with title: " + name);                
+                        }                        
+                    }
+                }                    
+            }
         }  
         
         private Component getVisualRepresentation(TrelloAttachment attachment) 
@@ -1576,14 +1646,13 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
             
             return this;
         }
-    }  
+    }     
     
-    private static List<TrelloAttachment> getCardAttachments(String string)
+    private static List<TrelloAttachment> getAttachments(JSONArray jsons)
     {
-        if(string != null)
+        if(!jsons.isEmpty())
         {
             List<TrelloAttachment> attachments = new ArrayList<>();
-            JSONArray jsons = new JSONArray(string);  
             for(int i=0; i<jsons.length(); i++)
             {
                 JSONObject json = jsons.getJSONObject(i);
