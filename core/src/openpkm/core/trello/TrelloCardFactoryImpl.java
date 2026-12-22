@@ -104,6 +104,7 @@ import openpkm.trello.TrelloService;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
 import org.openide.WizardDescriptor;
+import org.openide.awt.StatusDisplayer;
 
 /**
  *
@@ -471,18 +472,6 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
                 firePropertyChange(PROP_CARD_DUE_COMPLETE, oldValue, complete);                
             }
         }
-
-        /*
-        public void addCardDueCompleteListener(PropertyChangeListener listener)
-        {
-            addPropertyChangeListener(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, listener);
-        }
-
-        public void removeCardDueCompleteListener(PropertyChangeListener listener)
-        {
-            removePropertyChangeListener(TrelloCardFactory.PROP_CARD_DUE_COMPLETE, listener);
-        } 
-        */
 
         @Override
         public Boolean isCardTemplate()
@@ -1363,19 +1352,28 @@ public class TrelloCardFactoryImpl implements TrelloCardFactory
                     TrelloAccount account = provider.getAccount(card);
                     if(account != null)
                     {
-                        Properties props = service.createAttachment(card.getCardID(), name, url, account);
-                        JSONArray jsons = new JSONArray();
-                        List<TrelloAttachment> attachments = getCardAttachments(card.getAttachments());
-                        attachments.add(factory.getAttachment(props));
-                        for(TrelloAttachment attachment : attachments)
+                        JSONObject json = service.createAttachment(card.getCardID(), name, url, account);
+                        StatusDisplayer.getDefault().setStatusText("Attachment saved with name: " + name);                
+                        JSONArray jsons = null;
+                        if(card.getAttachments() == null)
                         {
-                            joiner.add(attachment.getAttachmentID());
+                            jsons = new JSONArray();
                         }
-                        card.setAttachments(name);
-                        if(goal != null)
+                        else
                         {
-                            StatusDisplayer.getDefault().setStatusText("Goal saved with title: " + name);                
-                        }                        
+                            jsons = new JSONArray(card.getAttachments());
+                        }
+                        jsons.put(json);                        
+                        card.setAttachments(jsons.toString());
+                                         
+                        TrelloAttachment attachment = new TrelloAttachmentImpl(json);
+                        model.addElement(attachment);
+
+                        Component comp = getVisualRepresentation(attachment);
+                        if(comp != null)
+                        {
+                            add(comp, attachment.getAttachmentID());                    
+                        }                                              
                     }
                 }                    
             }

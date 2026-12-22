@@ -48,7 +48,6 @@ import org.openide.util.lookup.ServiceProvider;
 import openpkm.trello.TrelloActionFactory;
 import openpkm.trello.TrelloCommentFactory;
 import openpkm.trello.TrelloCardFactory;
-import openpkm.trello.TrelloAttachmentFactory;
 import openpkm.trello.TrelloCardLink;
 import openpkm.trello.TrelloCheckListFactory;
 import openpkm.trello.TrelloInbox;
@@ -385,7 +384,7 @@ public class TrelloServiceImpl implements TrelloService
     }    
     
     @Override
-    public Properties createAttachment(String cardID, String name, String url, TrelloAccount account)
+    public JSONObject createAttachment(String cardID, String name, String url, TrelloAccount account)
     {
         HttpResponse<JsonNode> response = Unirest.post("https://api.trello.com/1/cards/" + cardID + "/attachments")
           .header("Accept", "application/json")
@@ -395,14 +394,8 @@ public class TrelloServiceImpl implements TrelloService
           .queryString("token", account.getAccessToken())
           .asJson();  
 
-        JSONArray json1 = response.getBody().getArray();
-        JSONObject json = json1.getJSONObject(0);
-        
-        Properties props = new Properties();
-        props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_ID, json.getString("id"));
-        props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_URL, url);        
-        props.setProperty(TrelloAttachmentFactory.PROP_ATTACHMENT_NAME, name);     
-        return props;        
+        JSONArray jsons = response.getBody().getArray();
+        return jsons.getJSONObject(0);      
     }      
     
     @Override

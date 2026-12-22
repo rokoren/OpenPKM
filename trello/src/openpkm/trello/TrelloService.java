@@ -40,7 +40,7 @@ public interface TrelloService
     Properties getCard(String cardID, TrelloAccount account) throws UnirestException; 
     HttpResponse<JsonNode> createCheckList(String cardID, String name, TrelloCheckListFactory factory, TrelloAccount account);    
     JSONObject createCheckListIem(String checkListID, String name, TrelloAccount account);
-    Properties createAttachment(String cardID, String name, String url, TrelloAccount account);
+    JSONObject createAttachment(String cardID, String name, String url, TrelloAccount account);
     TrelloComment createComment(String cardID, String text, TrelloActionFactory actionFactory, TrelloCommentFactory commentFactory, TrelloAccount account, Trello trello);
     int deleteComment(String cardID, String actionID, TrelloAccount account);
     int deleteCheckListItem(TrelloCheckList checkList, TrelloCheckListItem item, TrelloAccount account);  
