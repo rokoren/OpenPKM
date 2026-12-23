@@ -127,7 +127,7 @@ public class MarkdownStructureItem implements StructureItem, ElementHandle
         {
             nestedItems = new ArrayList<>();
             Node node = heading.getNextAny(Heading.class);
-            while(node instanceof Heading next && next.getLevel() > heading.getLevel())
+            while(node instanceof Heading next && next.getLevel() == heading.getLevel() + 1)
             {
                 MarkdownStructureItem item = new MarkdownStructureItemChild(next, source, this);
                 nestedItems.add(item);

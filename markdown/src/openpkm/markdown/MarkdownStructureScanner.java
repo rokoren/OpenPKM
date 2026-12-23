@@ -11,7 +11,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
-import javax.swing.text.Document;
 import org.netbeans.modules.csl.api.OffsetRange;
 import org.netbeans.modules.csl.api.StructureItem;
 import org.netbeans.modules.csl.api.StructureScanner;
@@ -81,7 +80,7 @@ public class MarkdownStructureScanner implements StructureScanner
                             break; 
                             case 6:
                             MarkdownStructureItem heading6 = new MarkdownStructureItem(heading, pr.getSnapshot().getSource()); 
-                            if(heading1 == null && heading2 == null && heading3 == null && heading5 == null)
+                            if(heading1 == null && heading2 == null && heading3 == null && heading4 == null && heading5 == null)
                             {
                                 items.add(heading6);                
                             } 
