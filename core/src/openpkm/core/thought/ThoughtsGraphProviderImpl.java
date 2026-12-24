@@ -26,6 +26,7 @@ import openpkm.utils.Utils;
 import org.neo4j.driver.Session;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
+import org.openide.util.RequestProcessor;
 import org.openide.util.lookup.ServiceProvider;
 
 /**
@@ -33,9 +34,11 @@ import org.openide.util.lookup.ServiceProvider;
  * @author Rok Koren
  */
 @ServiceProvider(service = ThoughtsGraphProvider.class)
-public class ThoughtsGraphProviderImpl implements ThoughtsGraphProvider, ChangeSupportProvider
+public class ThoughtsGraphProviderImpl implements ThoughtsGraphProvider, ChangeSupportProvider, Runnable
 {
-    private static final Logger LOG = Logger.getLogger(ThoughtsGraphProviderImpl.class.getName());              
+    private static final Logger LOG = Logger.getLogger(ThoughtsGraphProvider.class.getName()); 
+    
+    private static final RequestProcessor RP = new RequestProcessor(ThoughtsGraphProvider.class); 
     
     private List<Thought> rootThoughts; 
 
@@ -53,6 +56,16 @@ public class ThoughtsGraphProviderImpl implements ThoughtsGraphProvider, ChangeS
         }  
         return null;
     }  
+    
+    @Override
+    public void run()
+    {
+        for(Thought thought : getNeo4jInstance().getRootThoughts(Utils.getUserID()))
+        {
+            rootThoughts.add(putIfAbsent(thought));
+        }  
+        changeSupport.fireChange();
+    }
     
     private Thought putIfAbsent(Thought thought)
     {
@@ -85,15 +98,12 @@ public class ThoughtsGraphProviderImpl implements ThoughtsGraphProvider, ChangeS
     }
 
     @Override
-    public List<Thought> getRootThoughts()
+    public synchronized List<Thought> getRootThoughts()
     {
         if(rootThoughts == null)
         {
             rootThoughts = new ArrayList<>();
-            for(Thought thought : getNeo4jInstance().getRootThoughts(Utils.getUserID()))
-            {
-                rootThoughts.add(putIfAbsent(thought));
-            }
+            RP.post(this);
         }
         return rootThoughts;
     }

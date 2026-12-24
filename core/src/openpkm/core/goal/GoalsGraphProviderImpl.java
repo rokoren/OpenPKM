@@ -26,6 +26,7 @@ import openpkm.utils.Utils;
 import org.neo4j.driver.Session;
 import org.openide.util.ChangeSupport;
 import org.openide.util.Lookup;
+import org.openide.util.RequestProcessor;
 import org.openide.util.lookup.ServiceProvider;
 
 /**
@@ -33,9 +34,11 @@ import org.openide.util.lookup.ServiceProvider;
  * @author Rok Koren
  */
 @ServiceProvider(service = GoalsGraphProvider.class)
-public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupportProvider
+public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupportProvider, Runnable
 {
-    private static final Logger LOG = Logger.getLogger(GoalsGraphProviderImpl.class.getName());      
+    private static final Logger LOG = Logger.getLogger(GoalsGraphProvider.class.getName()); 
+    
+    private static final RequestProcessor RP = new RequestProcessor(GoalsGraphProvider.class);      
        
     private List<Goal> rootGoals; 
     
@@ -54,6 +57,16 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
         return null;
     } 
     
+    @Override
+    public void run()
+    {
+        for(Goal goal : getNeo4jInstance().getRootGoals(Utils.getUserID()))
+        { 
+            rootGoals.add(putIfAbsent(goal));
+        }
+        changeSupport.fireChange();
+    }
+    
     private Goal putIfAbsent(Goal goal)
     {
         Goal existing = goals.get(goal.getGoalID());
@@ -66,7 +79,7 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
     }
     
     @Override
-    public synchronized Goal getGoal(String goalID)
+    public Goal getGoal(String goalID)
     {
         Goal goal = goals.get(goalID);
         if(goal == null)
@@ -118,16 +131,13 @@ public class GoalsGraphProviderImpl implements GoalsGraphProvider, ChangeSupport
         if(rootGoals == null)
         {
             rootGoals = new ArrayList<>();
-            for(Goal goal : getNeo4jInstance().getRootGoals(Utils.getUserID()))
-            { 
-                rootGoals.add(putIfAbsent(goal));
-            }    
+            RP.post(this);
         }
         return rootGoals;
     }
 
     @Override
-    public synchronized List<ChildrenGoal> getChildrenGoals(String parentID)
+    public List<ChildrenGoal> getChildrenGoals(String parentID)
     {
         List<ChildrenGoal> list1 = childrenGoals.get(parentID);
         if(list1 == null)
