@@ -33,6 +33,7 @@ public interface Raindrop extends Source, TitleProviderExt, StateSupport, Proper
     String PROP_LINK          = "raindrop.link";
     String PROP_EXCERPT       = "raindrop.excerpt";
     String PROP_NOTE          = "raindrop.note";
+    String PROP_RAINDROP_TAGS = "raindrop.tags";
     String PROP_COVER         = "raindrop.cover";
     String PROP_IMPORTANT     = "raindrop.important";
     String PROP_REMOVED       = "raindrop.removed";
@@ -53,6 +54,8 @@ public interface Raindrop extends Source, TitleProviderExt, StateSupport, Proper
     void setExcerpt(String excerpt);
     String getNote();
     void setNote(String note);
+    String getRaindropTags();
+    void setRaindropTags(String tags);
     RaindropUser getUser();
     String getCover();
     void setCover(String cover);

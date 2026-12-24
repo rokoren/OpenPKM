@@ -224,7 +224,7 @@ public class RaindropFactoryImpl implements RaindropFactory
         props.setProperty(Raindrop.PROP_NOTE, note); 
         if(!tags.isEmpty())
         {
-            props.setProperty(TagsProvider.PROP_TAGS, String.join(",", tags));                        
+            props.setProperty(Raindrop.PROP_RAINDROP_TAGS, String.join(",", tags));                        
         }
         if(important != null)
         {
@@ -574,12 +574,33 @@ public class RaindropFactoryImpl implements RaindropFactory
                 props.setProperty(Raindrop.PROP_COVER, cover);
             }
         }
+        
+        @Override
+        public String getRaindropTags()
+        {
+            return props.getProperty(Raindrop.PROP_RAINDROP_TAGS);
+        }
+
+        @Override
+        public void setRaindropTags(String tags)
+        {
+            if(tags == null)
+            {
+                Object oldValue = props.remove(Raindrop.PROP_RAINDROP_TAGS);
+                firePropertyChange(Raindrop.PROP_RAINDROP_TAGS, oldValue, tags);
+            }
+            else
+            {
+                Object oldValue = props.setProperty(Raindrop.PROP_RAINDROP_TAGS, tags);
+                firePropertyChange(Raindrop.PROP_RAINDROP_TAGS, oldValue, tags);
+            }
+        }         
 
         @Override
         public Set<String> getTags() 
         {
-            String tags = props.getProperty(PROP_TAGS);
-            if(tags != null&& !tags.isBlank())
+            String tags = getRaindropTags();
+            if(tags != null && !tags.isBlank())
             {
                 return Set.of(tags.split(","));                   
             }                
