@@ -11,7 +11,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.util.logging.Logger;
-import openpkm.raindrop.InstapaperService;
+import openpkm.instapaper.InstapaperService;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openide.util.lookup.ServiceProvider;

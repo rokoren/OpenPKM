@@ -2,9 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
  */
-package openpkm.base;
+package openpkm.instapaper;
 
 import java.time.LocalDateTime;
+import openpkm.base.DescriptionProviderExt;
+import openpkm.base.PropertiesProvider;
+import openpkm.base.RecycleBinProvider;
+import openpkm.base.Source;
+import openpkm.base.StateSupport;
+import openpkm.base.TitleProviderExt;
 
 /**
  *

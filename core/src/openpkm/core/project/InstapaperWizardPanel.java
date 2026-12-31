@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import openpkm.raindrop.InstapaperService;
+import openpkm.instapaper.InstapaperService;
 import org.json.JSONObject;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;

@@ -6,8 +6,8 @@ package openpkm.core.instapaper;
 
 import java.awt.Image;
 import java.util.logging.Logger;
-import openpkm.base.InstapaperFolder;
-import openpkm.raindrop.InstapaperAccount;
+import openpkm.instapaper.InstapaperAccount;
+import openpkm.instapaper.InstapaperFolder;
 import openpkm.utils.Utils;
 import org.openide.nodes.AbstractNode;
 import org.openide.nodes.Children;

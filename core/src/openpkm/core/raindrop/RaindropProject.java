@@ -163,7 +163,6 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.DrawboardPdf;
 import openpkm.base.DrawboardPdfFactory;
 import openpkm.base.GtdCollection;
-import openpkm.base.InstapaperFolder;
 import openpkm.base.LinkEventListener;
 import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteProvider;
@@ -197,6 +196,8 @@ import openpkm.base.SourceEventsListener;
 import openpkm.base.TaskEventListener;
 import openpkm.base.VideoEventListener;
 import openpkm.base.WatchLaterEventListener;
+import openpkm.instapaper.InstapaperFolder;
+import openpkm.instapaper.InstapaperFolderProvider;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloBoard;
@@ -212,7 +213,6 @@ import openpkm.utils.SourceAddedEventImpl;
 import openpkm.utils.SourceDeletedEventImpl;
 import openpkm.utils.SourceModifiedEventImpl;
 import openpkm.youtube.YouTubeUtils;
-import openpkm.base.InstapaperFolderProvider;
 
 /**
  *

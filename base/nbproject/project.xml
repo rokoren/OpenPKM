@@ -161,6 +161,7 @@
                 <package>org.joda.time.field</package>
                 <package>org.joda.time.format</package>
                 <package>org.joda.time.tz</package>
+                <package>org.json</package>
                 <package>org.jsoup</package>
                 <package>org.jsoup.helper</package>
                 <package>org.jsoup.internal</package>
@@ -212,6 +213,10 @@
             <class-path-extension>
                 <runtime-relative-path>ext/joda-time-2.12.5.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/joda-time-2.12.5.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/json-20231013.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/json-20231013.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>

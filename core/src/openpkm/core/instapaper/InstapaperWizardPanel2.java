@@ -5,7 +5,7 @@
 package openpkm.core.instapaper;
 
 import javax.swing.event.ChangeListener;
-import openpkm.raindrop.InstapaperAccount;
+import openpkm.instapaper.InstapaperAccount;
 import org.openide.WizardDescriptor;
 import org.openide.util.HelpCtx;
 

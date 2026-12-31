@@ -12,8 +12,8 @@ import java.util.logging.Logger;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 import javax.swing.event.ChangeListener;
-import openpkm.raindrop.InstapaperAccount;
-import openpkm.raindrop.InstapaperAccountProvider;
+import openpkm.instapaper.InstapaperAccount;
+import openpkm.instapaper.InstapaperAccountProvider;
 import org.openide.util.ChangeSupport;
 import org.openide.util.lookup.ServiceProvider;
 

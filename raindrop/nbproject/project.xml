@@ -107,15 +107,10 @@
                 <package>dev.matrixlab.webp4j.internal</package>
                 <package>dev.matrixlab.webp4j.model</package>
                 <package>openpkm.raindrop</package>
-                <package>org.json</package>
             </public-packages>
             <class-path-extension>
                 <runtime-relative-path>ext/webp4j-core-2.5.0.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/webp4j-core-2.5.0.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/json-20231013.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/json-20231013.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>

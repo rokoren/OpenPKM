@@ -5,8 +5,8 @@
 package openpkm.core.instapaper;
 
 import javax.swing.event.ChangeListener;
-import openpkm.raindrop.InstapaperAccount;
-import openpkm.raindrop.InstapaperService;
+import openpkm.instapaper.InstapaperAccount;
+import openpkm.instapaper.InstapaperService;
 import org.json.JSONObject;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
