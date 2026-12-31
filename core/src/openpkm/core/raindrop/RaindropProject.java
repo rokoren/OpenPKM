@@ -163,6 +163,7 @@ import openpkm.base.DomainsProvider;
 import openpkm.base.DrawboardPdf;
 import openpkm.base.DrawboardPdfFactory;
 import openpkm.base.GtdCollection;
+import openpkm.base.InstapaperFolder;
 import openpkm.base.LinkEventListener;
 import openpkm.base.LiteratureNote;
 import openpkm.base.LiteratureNoteProvider;
@@ -211,12 +212,13 @@ import openpkm.utils.SourceAddedEventImpl;
 import openpkm.utils.SourceDeletedEventImpl;
 import openpkm.utils.SourceModifiedEventImpl;
 import openpkm.youtube.YouTubeUtils;
+import openpkm.base.InstapaperFolderProvider;
 
 /**
  *
  * @author Rok Koren
  */
-public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TrelloBoardProvider, TitleProviderExt, DescriptionProviderExt, ActionsProvider, TagsProvider, SourceProviders, BatchUpdateSupport
+public class RaindropProject implements Project, PropertiesProvider, RaindropCollectionProvider, TrelloBoardProvider, InstapaperFolderProvider, TitleProviderExt, DescriptionProviderExt, ActionsProvider, TagsProvider, SourceProviders, BatchUpdateSupport
 {
     public static final String PROP_TITLE       = "title";
     public static final String PROP_DESCRIPTION = "description";
@@ -230,6 +232,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     
     public static final String PROP_TRELLO_ACCOUNT_USERNAME = "trello.account.username"; 
     public static final String PROP_TRELLO_BOARD_ID         = "trello.board.id";
+    
+    public static final String PROP_INSTAPAPER_FOLDER_ID = "instapaper.folder.id";  
     
     private static final String DATA_FOLDER = "data";      
     
@@ -345,6 +349,15 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
         }        
     } 
 
+// TODO InstapaperProvider
+
+    @Override
+    public InstapaperFolder getInstapaperFolder()
+    {
+        String folderID = props.getProperty(PROP_INSTAPAPER_FOLDER_ID);
+        return null;
+    }
+    
 // TODO ActionsProvider    
     
     @Override

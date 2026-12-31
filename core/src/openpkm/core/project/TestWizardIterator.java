@@ -62,12 +62,13 @@ public class TestWizardIterator implements WizardDescriptor./*Progress*/Instanti
 
     private WizardDescriptor.Panel[] createPanels() {
         return new WizardDescriptor.Panel[]{
-            new TestWizardPanel(), new RaindropWizardPanel(), new Neo4jWizardPanel(), new TrelloWizardPanel()};
+            new TestWizardPanel(), new RaindropWizardPanel(), new Neo4jWizardPanel(), new TrelloWizardPanel(), new InstapaperWizardPanel()};
     }
 
     private String[] createSteps() {
         return new String[]{
             NbBundle.getMessage(TestWizardIterator.class, "LBL_CreateProjectStep"),
+            null,
             null,
             null,
             null
