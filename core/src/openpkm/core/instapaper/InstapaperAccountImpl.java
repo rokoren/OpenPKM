@@ -4,8 +4,18 @@
  */
 package openpkm.core.instapaper;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.prefs.Preferences;
+import openpkm.base.InstapaperFolder;
 import openpkm.raindrop.InstapaperAccount;
+import openpkm.raindrop.InstapaperFactory;
+import openpkm.raindrop.InstapaperService;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.openide.util.Lookup;
 
 /**
  *
@@ -16,7 +26,9 @@ public class InstapaperAccountImpl implements InstapaperAccount
     private final int accountID;
 
     private String username, accessToken;  
-    private boolean premium;        
+    private boolean premium; 
+    
+    private Map<Integer, InstapaperFolder> folders;
 
     public InstapaperAccountImpl(int accountID) 
     {
@@ -64,6 +76,39 @@ public class InstapaperAccountImpl implements InstapaperAccount
     public void setPremium(boolean premium)
     {
         this.premium = premium;
+    }
+    
+    private synchronized Map<Integer, InstapaperFolder> getFoldersById()
+    {            
+        if(folders == null)
+        {
+            folders = new HashMap<>();   
+            InstapaperService service = Lookup.getDefault().lookup(InstapaperService.class);
+            if(service != null)
+            {                   
+                JSONArray jsons = service.getFolders(accessToken); 
+                InstapaperFactory factory = Lookup.getDefault().lookup(InstapaperFactory.class);
+                for (int i = 0; i < jsons.length(); i++) 
+                {
+                    JSONObject json = jsons.getJSONObject(i);
+                    InstapaperFolder folder = factory.getFolder(json);
+                    folders.put(folder.getFolderID(), folder);
+                }                                   
+            }           
+        }  
+        return folders;
+    } 
+    
+    @Override
+    public Collection<InstapaperFolder> getFolders()
+    {
+        return Collections.unmodifiableCollection(getFoldersById().values());
+    }
+    
+    @Override
+    public InstapaperFolder getFolder(int folderID)
+    {
+        return getFoldersById().get(folderID);
     }
 
     @Override

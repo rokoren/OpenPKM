@@ -4,8 +4,10 @@
  */
 package openpkm.raindrop;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.prefs.Preferences;
+import openpkm.base.InstapaperFolder;
 import org.openide.util.NbPreferences;
 
 /**
@@ -28,6 +30,8 @@ public interface InstapaperAccount
     void setPremium(boolean premium);
     String getAccessToken();
     void setAccessToken(String accessToken);
+    Collection<InstapaperFolder> getFolders();
+    InstapaperFolder getFolder(int folderID);      
     Preferences getPreferences();
     
     public static Comparator<InstapaperAccount> usernameComparator() 

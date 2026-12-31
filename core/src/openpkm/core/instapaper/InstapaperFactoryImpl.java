@@ -22,6 +22,7 @@ import openpkm.raindrop.InstapaperFactory;
 import org.json.JSONObject;
 import org.openide.util.lookup.ServiceProvider;
 import openpkm.base.InstapaperBookmark;
+import openpkm.base.InstapaperFolder;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
 import openpkm.base.Source;
@@ -56,6 +57,20 @@ public class InstapaperFactoryImpl implements InstapaperFactory
     private static final String PROP_BOOKMARK_FOLDER_ID      = "instapaper.bookmark.folder.id";
     private static final String PROP_BOOKMARK_TAGS           = "instapaper.bookmark.tags";
     private static final String PROP_BOOKMARK_PROGRESS       = "instapaper.bookmark.progress";    
+
+    @Override
+    public InstapaperFolder getFolder(JSONObject json) 
+    {
+        int folderID = json.getInt("id");
+        InstapaperFolder folder = new InstapaperFolderImpl(folderID);        
+        String title = json.getString("title");
+        int position = json.getInt("position");
+        boolean isPublic = json.getBoolean("public");
+        folder.setTitle(title);
+        folder.setPosition(position);
+        folder.setPublic(isPublic);        
+        return folder;
+    }
     
     @Override
     public InstapaperBookmark getBookmark(JSONObject json) 
@@ -133,6 +148,62 @@ public class InstapaperFactoryImpl implements InstapaperFactory
     {
         instapaper.getProperties().store(os, comments);
         LOG.info("Instapaper saved");    
+    }
+    
+    private static final class InstapaperFolderImpl implements InstapaperFolder
+    {
+        private final int folderID;
+        
+        private String title;
+        private Integer position;
+        private boolean isPublic;
+
+        public InstapaperFolderImpl(int folderID) 
+        {
+            this.folderID = folderID;
+        }
+        
+        @Override
+        public int getFolderID()
+        {
+            return folderID;
+        }
+        
+        @Override
+        public String getTitle()
+        {
+            return title;
+        }
+        
+        @Override
+        public void setTitle(String title)
+        {
+            this.title = title;
+        }
+        
+        @Override
+        public Integer getPosition()
+        {
+            return position;
+        }
+        
+        @Override
+        public void setPosition(Integer position)
+        {
+            this.position = position;
+        }
+        
+        @Override
+        public boolean isPublic()
+        {
+            return isPublic;
+        }
+        
+        @Override
+        public void setPublic(boolean isPublic)
+        {
+            this.isPublic = isPublic;
+        }
     }
     
     private static final class InstapaperBookmarkImpl extends PropertyChangeSupport implements InstapaperBookmark, PropertyChangeListener

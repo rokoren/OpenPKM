@@ -15,5 +15,6 @@ import org.json.JSONObject;
 public interface InstapaperService 
 {
     JSONObject getAccount(String accessToken);
+    JSONArray getFolders(String accessToken);
     JSONArray getBookmarks(String accessToken, LocalDateTime since);
 }

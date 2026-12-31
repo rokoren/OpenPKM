@@ -7,12 +7,14 @@ package openpkm.raindrop;
 import openpkm.base.SourceFactory;
 import org.json.JSONObject;
 import openpkm.base.InstapaperBookmark;
+import openpkm.base.InstapaperFolder;
 
 /**
  *
  * @author Rok Koren
  */
 public interface InstapaperFactory extends SourceFactory<InstapaperBookmark>
-{    
+{   
+    InstapaperFolder getFolder(JSONObject json);
     InstapaperBookmark getBookmark(JSONObject json);
 }

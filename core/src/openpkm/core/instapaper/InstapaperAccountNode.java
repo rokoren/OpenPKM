@@ -6,10 +6,13 @@ package openpkm.core.instapaper;
 
 import java.awt.event.ActionEvent;
 import java.util.Collections;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.logging.Logger;
 import java.util.prefs.BackingStoreException;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
+import javax.swing.SwingUtilities;
 import openpkm.base.InstapaperFolder;
 import openpkm.raindrop.InstapaperAccount;
 import openpkm.raindrop.InstapaperAccountProvider;
@@ -69,19 +72,13 @@ public class InstapaperAccountNode extends AbstractNode
 
         private void updateKeys() 
         {
-            /*
-            EventQueue.invokeLater(new Runnable() 
+            SortedSet<InstapaperFolder> folders = new TreeSet<InstapaperFolder>(InstapaperFolder.positionComparator());
+            folders.addAll(account.getFolders());   
+            
+            SwingUtilities.invokeLater(() -> 
             {
-                @Override
-                public void run() 
-                { 
-                    Collection<RaindropCollection> collections = account.getRootCollections();
-                    SortedSet<RaindropCollection> sorted = new TreeSet<RaindropCollection>(RaindropCollection.titleComparator());
-                    sorted.addAll(collections);                    
-                    setKeys(sorted);                      
-                }
-            });
-            */
+                setKeys(folders);  
+            });            
         }        
 
         protected @Override void removeNotify() 

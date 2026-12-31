@@ -80,6 +80,62 @@ public class InstapaperServiceImpl implements InstapaperService
         }                  
         return null;        
     }  
+
+    @Override
+    public JSONArray getFolders(String accessToken)
+    {
+        HttpURLConnection connection = null;
+        try
+        {
+            URL url = new URL(BASE_URL + "folders");
+            // Open a connection to the URL
+            connection = (HttpURLConnection) url.openConnection();
+            // Set the request method to GET
+            connection.setRequestMethod("GET");
+            // Set the API key in the request header
+            connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+
+            // Get the response code
+            int responseCode = connection.getResponseCode();
+
+            if (responseCode == HttpURLConnection.HTTP_OK) 
+            {
+                // Read the response from the API
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder response = new StringBuilder();
+                String line;
+
+                while ((line = reader.readLine()) != null) 
+                {
+                    response.append(line);
+                }
+
+                reader.close();
+                
+                JSONObject json = new JSONObject(response.toString());
+
+                // Parse the JSON response
+                return json.getJSONArray("folders");
+            } 
+            else 
+            {
+                LOG.info("Get User API request failed. Response code: " + responseCode);
+            }                
+        }
+        catch(IOException e)
+        {
+            LOG.warning(e.getMessage());
+        }
+        finally
+        {
+            if(connection != null)
+            {
+                // Close the connection
+                connection.disconnect();                  
+            }
+        }                  
+        return null;        
+    } 
     
     @Override
     public JSONArray getBookmarks(String accessToken, LocalDateTime since)
