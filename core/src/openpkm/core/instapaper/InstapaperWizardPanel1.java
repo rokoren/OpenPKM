@@ -17,7 +17,7 @@ import org.openide.util.Lookup;
  *
  * @author Rok Koren
  */
-public class InstapaperWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>, WizardDescriptor.FinishablePanel<WizardDescriptor> 
+public class InstapaperWizardPanel1 implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
 {
     /**
      * The visual component that displays this panel. If you need to access the
@@ -97,10 +97,4 @@ public class InstapaperWizardPanel1 implements WizardDescriptor.ValidatingPanel<
             throw new WizardValidationException(null, "Instapaper account not found", null);
         }       
     }    
-
-    @Override
-    public boolean isFinishPanel() 
-    {
-        return json != null;
-    }
 }
