@@ -5,22 +5,28 @@
 package openpkm.core;
 
 import java.awt.BorderLayout;
+import java.awt.Image;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
+import java.io.IOException;
 import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeListener;
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
+import openpkm.base.FaviconProvider;
 import openpkm.base.HomeProvider;
 import openpkm.base.LinkProvider;
 import openpkm.jcef.CefAppProvider;
 import org.cef.CefClient;
+import org.cef.CefSettings;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
+import org.cef.handler.CefDisplayHandler;
 import org.cef.handler.CefLoadHandler;
 import org.cef.network.CefRequest;
 import org.netbeans.api.settings.ConvertAsProperties;
@@ -46,15 +52,17 @@ import org.openide.windows.TopComponent;
         iconBase = "openpkm/core/resources/google.png",
         persistenceType = TopComponent.PERSISTENCE_ALWAYS
 )
-public final class GoogleTopComponent extends TopComponent implements HomeProvider, LinkProvider, CefLoadHandler
+public final class GoogleTopComponent extends TopComponent implements HomeProvider, LinkProvider, CefLoadHandler, CefDisplayHandler
 {
     public static final String GOOGLE_URL = "https://www.google.com";
     
-    private static final Logger LOG = Logger.getLogger(GoogleTopComponent.class.getName());     
+    private static final Logger LOG = Logger.getLogger(GoogleTopComponent.class.getName());      
     
     private CefClient client;
     private CefBrowser browser; 
     private BrowserUndoRedo undoRedo;
+    
+    private String link;
     
     private final ChangeSupport changeSupport = new ChangeSupport(this);
     
@@ -63,23 +71,6 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
         initComponents();
         setName("Google Window");
         setToolTipText("This is a Google window");
-
-        CefAppProvider provider = Lookup.getDefault().lookup(CefAppProvider.class);
-        if(provider != null)
-        {
-            try
-            {
-                client = provider.getApp().createClient();
-                browser = client.createBrowser(GOOGLE_URL, false, false);  
-                undoRedo = new BrowserUndoRedo();                
-                add(browser.getUIComponent(), BorderLayout.CENTER);                                
-            }
-            catch(Exception e)
-            {
-                LOG.warning(e.getMessage());
-            }
-        } 
-
         CopyAction copyAction = SystemAction.get(CopyAction.class);
         getActionMap().put(copyAction.getActionMapKey(), copyLinkAction);      
     }
@@ -112,31 +103,63 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
     @Override
     public void componentOpened() 
     {
-        client.addLoadHandler(this);
+        CefAppProvider provider = Lookup.getDefault().lookup(CefAppProvider.class);
+        if(provider != null)
+        {
+            try
+            {
+                client = provider.getApp().createClient();
+                client.addLoadHandler(this);
+                client.addDisplayHandler(this);
+                
+                if(link == null)
+                {
+                    browser = client.createBrowser(GOOGLE_URL, false, false); 
+                }
+                else
+                {
+                    browser = client.createBrowser(link, false, false);                      
+                }                          
+               
+                undoRedo = new BrowserUndoRedo();                
+                add(browser.getUIComponent(), BorderLayout.CENTER);                                
+            }
+            catch(Exception e)
+            {
+                LOG.warning(e.getMessage());
+            }
+        }                 
     }
 
     @Override
     public void componentClosed() 
     {
-        client.removeLoadHandler();
-        if(browser != null)
+        if(client != null)
         {
-            browser.close(false);
-        } 
-        client.dispose();
+            client.removeDisplayHandler();
+            client.removeLoadHandler();
+            if(browser != null)
+            {
+                browser.setCloseAllowed();
+                browser.close(true);
+            } 
+            client.dispose();            
+        }
     }
 
     void writeProperties(java.util.Properties p) {
         // better to version settings since initial version as advocated at
         // http://wiki.apidesign.org/wiki/PropertyFiles
         p.setProperty("version", "1.0");
+        p.setProperty(LinkProvider.PROP_LINK, getLink());
         // TODO store your settings
     }
 
     void readProperties(java.util.Properties p) {
         String version = p.getProperty("version");
+        link = p.getProperty(LinkProvider.PROP_LINK, GOOGLE_URL);                   
         // TODO read your settings according to their version
-    }
+    }   
     
     @Override
     public void reloadHome() 
@@ -151,6 +174,62 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
     }  
 
     @Override
+    public void onTitleChange(CefBrowser browser, String title) 
+    {
+        SwingUtilities.invokeLater(() ->
+        {
+            setName(title);   
+            setDisplayName(title);
+        });                         
+    } 
+    
+    @Override
+    public void onAddressChange(CefBrowser cb, CefFrame cf, String address) 
+    {
+        FaviconProvider provider = Lookup.getDefault().lookup(FaviconProvider.class);
+        try
+        {
+            Image image = provider.getFavicon(address, 16);  
+            if(image != null)
+            {
+                SwingUtilities.invokeLater(() ->
+                {                                  
+                    setIcon(image);          
+                });                                              
+            }
+        }
+        catch(IOException e)
+        {
+            LOG.warning(e.getMessage());
+        }  
+    }
+
+    @Override
+    public void onFullscreenModeChange(CefBrowser cb, boolean bln) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public boolean onTooltip(CefBrowser cb, String string) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void onStatusMessage(CefBrowser cb, String string) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public boolean onConsoleMessage(CefBrowser cb, CefSettings.LogSeverity ls, String string, String string1, int i) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public boolean onCursorChange(CefBrowser cb, int i) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }    
+    
+    @Override
     public void onLoadingStateChange(CefBrowser cb, boolean bln, boolean bln1, boolean bln2) 
     {
         changeSupport.fireChange();        
@@ -158,8 +237,7 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
 
     @Override
     public void onLoadStart(CefBrowser cb, CefFrame cf, CefRequest.TransitionType tt) 
-    {
-        
+    {      
     }
 
     @Override
