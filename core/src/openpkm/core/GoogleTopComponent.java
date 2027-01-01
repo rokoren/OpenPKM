@@ -210,23 +210,30 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
     }
 
     @Override
-    public boolean onTooltip(CefBrowser cb, String string) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean onTooltip(CefBrowser cb, String string) 
+    {
+        LOG.fine("On Tooltip: " + string);
+        return true;
     }
 
     @Override
-    public void onStatusMessage(CefBrowser cb, String string) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public void onStatusMessage(CefBrowser cb, String string) 
+    {
+        LOG.fine("On Status Message: " + string);
     }
 
     @Override
-    public boolean onConsoleMessage(CefBrowser cb, CefSettings.LogSeverity ls, String string, String string1, int i) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean onConsoleMessage(CefBrowser cb, CefSettings.LogSeverity ls, String string, String string1, int i) 
+    {
+        LOG.fine("On Console Message: " + string);
+        return true;
     }
 
     @Override
-    public boolean onCursorChange(CefBrowser cb, int i) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean onCursorChange(CefBrowser cb, int i) 
+    {
+        LOG.fine("On Cursor Change: " + i);
+        return true;
     }    
     
     @Override
