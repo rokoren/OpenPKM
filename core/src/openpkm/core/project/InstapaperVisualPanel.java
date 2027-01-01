@@ -4,17 +4,35 @@
  */
 package openpkm.core.project;
 
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.logging.Logger;
+import javax.swing.DefaultComboBoxModel;
+import openpkm.instapaper.InstapaperAccount;
+import openpkm.instapaper.InstapaperAccountProvider;
+import openpkm.instapaper.InstapaperFolder;
+import org.openide.util.Lookup;
+
 /**
  *
  * @author Rok Koren
  */
 public class InstapaperVisualPanel extends javax.swing.JPanel 
 {
+    private static final Logger LOG = Logger.getLogger(InstapaperVisualPanel.class.getName()); 
+    
+    private final DefaultComboBoxModel<InstapaperAccount> accounts = new DefaultComboBoxModel<>();  
+    private final DefaultComboBoxModel<InstapaperFolder> folders = new DefaultComboBoxModel<>();      
+    
     /**
      * Creates new form InstapaperVisualPanel
      */
     public InstapaperVisualPanel() 
     {
+        InstapaperAccountProvider provider = Lookup.getDefault().lookup(InstapaperAccountProvider.class);
+        SortedSet<InstapaperAccount> sorted = new TreeSet<InstapaperAccount>(InstapaperAccount.usernameComparator());
+        sorted.addAll(provider.getAccounts());  
+        accounts.addAll(sorted);
         initComponents();
     }
     
@@ -23,10 +41,14 @@ public class InstapaperVisualPanel extends javax.swing.JPanel
     {
         return "Instapaper";
     }     
-    
-    public String getAccessToken()
+    public InstapaperAccount getAccount()
     {
-        return jTextField1.getText().trim();
+        return (InstapaperAccount)accounts.getSelectedItem();
+    }
+    
+    public InstapaperFolder getFolder()
+    {
+        return (InstapaperFolder)folders.getSelectedItem();
     }
 
     /**
@@ -40,8 +62,10 @@ public class InstapaperVisualPanel extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 10), new java.awt.Dimension(0, 10), new java.awt.Dimension(32767, 10));
+        jComboBox1 = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        jComboBox2 = new javax.swing.JComboBox<>();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -53,25 +77,57 @@ public class InstapaperVisualPanel extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
         add(jLabel1, gridBagConstraints);
-
-        jTextField1.setColumns(20);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jTextField1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(filler1, gridBagConstraints);
+
+        jComboBox1.setModel(accounts);
+        jComboBox1.setPreferredSize(new java.awt.Dimension(250, 26));
+        jComboBox1.addActionListener(this::account);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jComboBox1, gridBagConstraints);
+
+        org.openide.awt.Mnemonics.setLocalizedText(jLabel2, org.openide.util.NbBundle.getMessage(InstapaperVisualPanel.class, "InstapaperVisualPanel.jLabel2.text") + ":"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
+        add(jLabel2, gridBagConstraints);
+
+        jComboBox2.setModel(folders);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jComboBox2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void account(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_account
+        // TODO add your handling code here:
+        folders.removeAllElements();
+        InstapaperAccount account = (InstapaperAccount) accounts.getSelectedItem();
+        if(account != null)
+        {
+            SortedSet<InstapaperFolder> sorted = new TreeSet<InstapaperFolder>(InstapaperFolder.positionComparator());
+            sorted.addAll(account.getFolders());                           
+            folders.addAll(sorted);
+        }        
+    }//GEN-LAST:event_account
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
+    private javax.swing.JComboBox<InstapaperAccount> jComboBox1;
+    private javax.swing.JComboBox<InstapaperFolder> jComboBox2;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel jLabel2;
     // End of variables declaration//GEN-END:variables
 }

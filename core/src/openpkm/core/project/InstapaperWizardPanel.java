@@ -8,21 +8,20 @@ import java.util.HashSet;
 import java.util.Set;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import openpkm.instapaper.InstapaperService;
-import org.json.JSONObject;
 import org.openide.WizardDescriptor;
 import org.openide.WizardValidationException;
 import org.openide.util.HelpCtx;
-import org.openide.util.Lookup;
 
 /**
  *
  * @author Rok Koren
  */
 public class InstapaperWizardPanel implements WizardDescriptor.ValidatingPanel<WizardDescriptor>
-{    
+{  
+    public static final String PROP_INSTAPAPER_ACCOUNT = "instapaper.account";
+    public static final String PROP_INSTAPAPER_FOLDER  = "instapaper.folder";    
+    
     private InstapaperVisualPanel component;
-    private JSONObject json;
 
     @Override
     public InstapaperVisualPanel getComponent() 
@@ -81,23 +80,16 @@ public class InstapaperWizardPanel implements WizardDescriptor.ValidatingPanel<W
     @Override
     public void storeSettings(WizardDescriptor descriptor) 
     {
+        descriptor.putProperty(PROP_INSTAPAPER_ACCOUNT, getComponent().getAccount());
+        descriptor.putProperty(PROP_INSTAPAPER_FOLDER, getComponent().getFolder());        
     }
 
     @Override
     public void validate() throws WizardValidationException 
     {
-        String accessToken = getComponent().getAccessToken();
-        if(accessToken.isEmpty())
+        if(getComponent().getFolder() == null)
         {
-            throw new WizardValidationException(null, "Access Token can not be empty", null);
-        }
-        
-        InstapaperService service = Lookup.getDefault().lookup(InstapaperService.class);
-        json = service.getAccount(accessToken);
-                
-        if(json == null)
-        {
-            throw new WizardValidationException(null, "Instapaper user not found", null);
+            throw new WizardValidationException(null, "Folder can not be empty", null);
         } 
     }      
 }

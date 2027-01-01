@@ -204,6 +204,12 @@ public class InstapaperFactoryImpl implements InstapaperFactory
         {
             this.isPublic = isPublic;
         }
+        
+        @Override
+        public String toString()
+        {
+            return getTitle();
+        }          
     }
     
     private static final class InstapaperBookmarkImpl extends PropertyChangeSupport implements InstapaperBookmark, PropertyChangeListener
