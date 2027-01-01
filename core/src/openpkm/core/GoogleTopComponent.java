@@ -213,7 +213,7 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
     public boolean onTooltip(CefBrowser cb, String string) 
     {
         LOG.fine("On Tooltip: " + string);
-        return true;
+        return false;
     }
 
     @Override
@@ -226,14 +226,14 @@ public final class GoogleTopComponent extends TopComponent implements HomeProvid
     public boolean onConsoleMessage(CefBrowser cb, CefSettings.LogSeverity ls, String string, String string1, int i) 
     {
         LOG.fine("On Console Message: " + string);
-        return true;
+        return false;
     }
 
     @Override
     public boolean onCursorChange(CefBrowser cb, int i) 
     {
         LOG.fine("On Cursor Change: " + i);
-        return true;
+        return false;
     }    
     
     @Override
