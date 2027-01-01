@@ -196,6 +196,8 @@ import openpkm.base.SourceEventsListener;
 import openpkm.base.TaskEventListener;
 import openpkm.base.VideoEventListener;
 import openpkm.base.WatchLaterEventListener;
+import openpkm.instapaper.InstapaperAccount;
+import openpkm.instapaper.InstapaperAccountProvider;
 import openpkm.instapaper.InstapaperFolder;
 import openpkm.instapaper.InstapaperFolderProvider;
 import openpkm.trello.TrelloAccount;
@@ -233,7 +235,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     public static final String PROP_TRELLO_ACCOUNT_USERNAME = "trello.account.username"; 
     public static final String PROP_TRELLO_BOARD_ID         = "trello.board.id";
     
-    public static final String PROP_INSTAPAPER_FOLDER_ID = "instapaper.folder.id";  
+    public static final String PROP_INSTAPAPER_ACCOUNT_ID = "instapaper.account.id"; 
+    public static final String PROP_INSTAPAPER_FOLDER_ID  = "instapaper.folder.id";  
     
     private static final String DATA_FOLDER = "data";      
     
@@ -276,6 +279,8 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
     private Neo4jInstance neo4jInstance;    
     private TrelloAccount trelloAccount;   
     private TrelloBoard trelloBoard;  
+    private InstapaperAccount instapaperAccount;
+    private InstapaperFolder instapaperFolder;
     
     public RaindropProject(FileObject projectDir, ProjectState state, Properties props) 
     {
@@ -352,10 +357,52 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
 // TODO InstapaperProvider
 
     @Override
+    public InstapaperAccount getInstapaperAccount()
+    {
+        if(instapaperAccount == null)
+        {
+            String accountID = props.getProperty(PROP_INSTAPAPER_ACCOUNT_ID);
+            if(accountID != null)
+            {
+                InstapaperAccountProvider provider = Lookup.getDefault().lookup(InstapaperAccountProvider.class);
+                if(provider != null)
+                {
+                    try
+                    {
+                        instapaperAccount = provider.getAccount(Integer.parseInt(accountID));
+                    }
+                    catch(NumberFormatException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }            
+            }            
+        }
+        return instapaperAccount;
+    }    
+    
+    @Override
     public InstapaperFolder getInstapaperFolder()
     {
-        String folderID = props.getProperty(PROP_INSTAPAPER_FOLDER_ID);
-        return null;
+        if(instapaperFolder == null)
+        {
+            if(getInstapaperAccount() != null)
+            {
+                String folderID = props.getProperty(PROP_INSTAPAPER_FOLDER_ID);
+                if(folderID != null)
+                {
+                    try
+                    {
+                        instapaperFolder = getInstapaperAccount().getFolder(Integer.parseInt(folderID));
+                    }
+                    catch(NumberFormatException e)
+                    {
+                        LOG.warning(e.getMessage());
+                    }
+                }                
+            }
+        }        
+        return instapaperFolder;
     }
     
 // TODO ActionsProvider    

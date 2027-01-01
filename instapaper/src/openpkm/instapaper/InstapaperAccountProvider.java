@@ -14,7 +14,7 @@ import javax.swing.event.ChangeListener;
 public interface InstapaperAccountProvider 
 {
     Collection<InstapaperAccount> getAccounts(); 
-    InstapaperAccount getAccount(String accountID);
+    InstapaperAccount getAccount(int accountID);
     void addAccount(InstapaperAccount account);
     void removeAccount(InstapaperAccount account);
     void store(InstapaperAccount account);

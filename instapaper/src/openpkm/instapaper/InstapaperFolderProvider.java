@@ -10,5 +10,6 @@ package openpkm.instapaper;
  */
 public interface InstapaperFolderProvider 
 {
+    InstapaperAccount getInstapaperAccount();
     InstapaperFolder getInstapaperFolder();
 }

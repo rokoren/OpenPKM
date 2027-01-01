@@ -43,7 +43,7 @@ public class InstapaperAccountProviderImpl implements InstapaperAccountProvider
     @Override
     public void addAccount(InstapaperAccount account) 
     {
-        accounts.getAccounts().put(account.getUsername(), account);
+        accounts.getAccounts().put(account.getAccountID(), account);
         accounts.getChangeSupport().fireChange();
     }
 
@@ -55,7 +55,7 @@ public class InstapaperAccountProviderImpl implements InstapaperAccountProvider
     }
 
     @Override
-    public InstapaperAccount getAccount(String accountID) 
+    public InstapaperAccount getAccount(int accountID) 
     {
         return accounts.getAccounts().get(accountID);
     } 
@@ -79,10 +79,10 @@ public class InstapaperAccountProviderImpl implements InstapaperAccountProvider
     
     private static final class Accounts
     {
-        private Map<String, InstapaperAccount> accounts; 
+        private Map<Integer, InstapaperAccount> accounts; 
         private ChangeSupport changeSupport;
         
-        public synchronized Map<String, InstapaperAccount> getAccounts()
+        public synchronized Map<Integer, InstapaperAccount> getAccounts()
         {
             if(accounts == null)
             {
@@ -118,7 +118,7 @@ public class InstapaperAccountProviderImpl implements InstapaperAccountProvider
                 InstapaperAccount account = getAccount(preferences);
                 if(account != null)
                 {
-                    accounts.put(account.getUsername(), account);                
+                    accounts.put(account.getAccountID(), account);                
                 }
             }
         } 
