@@ -15,24 +15,43 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Properties;
 import java.util.logging.Logger;
+import javax.swing.Action;
+import javax.swing.BoxLayout;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.JToolBar;
 import javax.swing.event.ChangeListener;
 import openpkm.base.BulletIconProvider;
+import openpkm.base.IconProvider;
 import openpkm.base.IconsProvider;
 import org.json.JSONObject;
 import org.openide.util.lookup.ServiceProvider;
 import openpkm.base.PropertiesProvider;
 import openpkm.base.RecycleBinProvider;
 import openpkm.base.Source;
+import openpkm.base.VisibilityProvider;
 import openpkm.instapaper.InstapaperBookmark;
 import openpkm.instapaper.InstapaperFactory;
 import openpkm.instapaper.InstapaperFolder;
+import openpkm.instapaper.InstapaperTag;
+import openpkm.jcef.CefAppProvider;
 import openpkm.utils.DateTimeUtils;
 import openpkm.utils.DisplayNameProviderImpl;
 import openpkm.utils.ShortDescriptionProviderImpl;
+import openpkm.utils.Utils;
+import org.cef.CefClient;
+import org.cef.browser.CefBrowser;
 import org.json.JSONArray;
+import org.netbeans.core.spi.multiview.CloseOperationState;
+import org.netbeans.core.spi.multiview.MultiViewDescription;
+import org.netbeans.core.spi.multiview.MultiViewElement;
+import org.netbeans.core.spi.multiview.MultiViewElementCallback;
+import org.openide.awt.UndoRedo;
 import org.openide.util.ChangeSupport;
+import org.openide.util.HelpCtx;
 import org.openide.util.Lookup;
 import org.openide.util.lookup.Lookups;
+import org.openide.windows.TopComponent;
 
 /**
  *
@@ -73,37 +92,68 @@ public class InstapaperFactoryImpl implements InstapaperFactory
     }
     
     @Override
+    public InstapaperTag getTag(JSONObject json) 
+    {
+        int tagID = json.getInt("id");
+        InstapaperTag tag = new InstapaperTagImpl(tagID);        
+        String name = json.getString("name");
+        String slug = json.getString("slug");
+        int count = json.getInt("count");
+        tag.setName(name);
+        tag.setCount(count);
+        tag.setSlug(slug);        
+        return tag;
+    }    
+    
+    @Override
     public InstapaperBookmark getBookmark(JSONObject json) 
     {
         int bookmarkID = json.getInt("id");
         int category = json.getInt("category");
         String url = json.getString("url");
         String title = json.getString("title");
-        String description = json.getString("description");
-        String image = json.getString("image");
         JSONObject progress = json.getJSONObject("progress");
         boolean liked = json.getBoolean("liked");
         boolean archived = json.getBoolean("archived");
         int time = json.getInt("time");
-        int pubtime = json.getInt("pubtime");
         JSONArray tags = json.getJSONArray("tags");
         
         LocalDateTime timeSaved = DateTimeUtils.asLocalDateTime(new Date(time));
-        LocalDateTime timePublished = DateTimeUtils.asLocalDateTime(new Date(pubtime));
         
         Properties props = new Properties();
+        
+        props.setProperty(InstapaperBookmark.PROP_TIME_CREATED, LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME));
+        props.setProperty(InstapaperBookmark.PROP_APP_ID, Utils.getAppID());          
+        props.setProperty(VisibilityProvider.PROP_VISIBILITY_ID, VisibilityProvider.Modifier.DEFAULT.getVisibilityID());         
+        
         props.setProperty(PROP_BOOKMARK_ID, bookmarkID + "");
         props.setProperty(PROP_BOOKMARK_CATEGORY, category + "");
         props.setProperty(PROP_BOOKMARK_URL, url);
         props.setProperty(PROP_BOOKMARK_TITLE, title);
-        props.setProperty(PROP_BOOKMARK_DESCRIPTION, description);
-        props.setProperty(PROP_BOOKMARK_IMAGE, image);
         props.setProperty(PROP_BOOKMARK_PROGRESS, progress.toString());
         props.setProperty(PROP_BOOKMARK_LIKED, Boolean.toString(liked));
         props.setProperty(PROP_BOOKMARK_ARCHIVED, Boolean.toString(archived));
         props.setProperty(PROP_BOOKMARK_TIME_SAVED, timeSaved.format(DateTimeFormatter.ISO_DATE_TIME));
-        props.setProperty(PROP_BOOKMARK_TIME_PUBLISHED, timePublished.format(DateTimeFormatter.ISO_DATE_TIME));
         props.setProperty(PROP_BOOKMARK_TAGS, tags.toString());
+
+        if(!json.isNull("description"))
+        {
+            String description = json.getString("description");
+            props.setProperty(PROP_BOOKMARK_DESCRIPTION, description);          
+        }
+        
+        if(!json.isNull("image"))
+        {
+            String image = json.getString("image");  
+            props.setProperty(PROP_BOOKMARK_IMAGE, image);            
+        }
+        
+        if(!json.isNull("pubtime"))
+        {
+            int pubtime = json.getInt("pubtime");
+            LocalDateTime timePublished = DateTimeUtils.asLocalDateTime(new Date(pubtime));            
+            props.setProperty(PROP_BOOKMARK_TIME_PUBLISHED, timePublished.format(DateTimeFormatter.ISO_DATE_TIME));            
+        }
 
         if(!json.isNull("author"))
         {
@@ -118,7 +168,13 @@ public class InstapaperFactoryImpl implements InstapaperFactory
         }
         
         return new InstapaperBookmarkImpl(props);
-    }    
+    }  
+    
+    @Override
+    public InstapaperBookmark getBookmark(Properties props)
+    {
+        return new InstapaperBookmarkImpl(props);
+    }
 
     @Override
     public DataGroup getDataGroup(InstapaperBookmark bookmark) 
@@ -142,6 +198,24 @@ public class InstapaperFactoryImpl implements InstapaperFactory
 
         return null;    
     }
+    
+    @Override
+    public String getCategory(InstapaperBookmark bookmark)
+    {
+        if(getDataGroup(bookmark) == DataGroup.LINKS)
+        {
+            return CATEGORY_LINK;
+        }
+        else if(getDataGroup(bookmark) == DataGroup.ARTICLES)
+        {
+            return CATEGORY_ARTICLE;
+        }         
+        else if(getDataGroup(bookmark) == DataGroup.VIDEOS)
+        {
+            return CATEGORY_VIDEO;
+        }        
+        return null;
+    }     
 
     @Override
     public void save(InstapaperBookmark instapaper, OutputStream os, String comments) throws IOException 
@@ -212,7 +286,68 @@ public class InstapaperFactoryImpl implements InstapaperFactory
         }          
     }
     
-    private static final class InstapaperBookmarkImpl extends PropertyChangeSupport implements InstapaperBookmark, PropertyChangeListener
+    private static final class InstapaperTagImpl implements InstapaperTag
+    {
+        private final int tagID;
+        
+        private String name, slug;
+        private Integer count;
+
+        public InstapaperTagImpl(int tagID) 
+        {
+            this.tagID = tagID;
+        }
+        
+        @Override
+        public int getTagID()
+        {
+            return tagID;
+        }
+        
+        @Override
+        public String getName()
+        {
+            return name;
+        }
+        
+        @Override
+        public void setName(String name)
+        {
+            this.name = name;
+        }
+
+        @Override
+        public String getSlug()
+        {
+            return slug;
+        }
+        
+        @Override
+        public void setSlug(String slug)
+        {
+            this.slug = slug;
+        }
+        
+        @Override
+        public Integer getCount()
+        {
+            return count;
+        }
+        
+        @Override
+        public void setCount(Integer count)
+        {
+            this.count = count;
+        }
+        
+        @Override
+        public String toString()
+        {
+            return getName();
+        }          
+    }    
+    
+    private static final class InstapaperBookmarkImpl extends PropertyChangeSupport implements InstapaperBookmark, IconProvider, MultiViewDescription, PropertyChangeListener
     {
         private final Properties props;    
 
@@ -605,6 +740,49 @@ public class InstapaperFactoryImpl implements InstapaperFactory
         }  
         
         @Override
+        public Image getIcon(int type) 
+        {    
+            return getIcon(); 
+        }
+
+        @Override
+        public String preferredID() 
+        {
+            return "instapaper";
+        }        
+
+        @Override
+        public MultiViewElement createElement() 
+        {
+            return new MultiViewElementImpl(this);
+        }  
+
+        @Override
+        public HelpCtx getHelpCtx() 
+        {
+            return HelpCtx.DEFAULT_HELP;
+        }
+
+        @Override
+        public String getDisplayName() 
+        {
+            return "Instapaper";
+        }   
+
+        @Override
+        public int getPersistenceType() 
+        {
+            return TopComponent.PERSISTENCE_NEVER;
+        } 
+        
+        @Override
+        public Image getIcon() 
+        {
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getImage(IconsProvider.ICON.INSTAPAPER);
+        }        
+        
+        @Override
         public Lookup getLookup() 
         {
             if (lkp == null) 
@@ -745,4 +923,131 @@ public class InstapaperFactoryImpl implements InstapaperFactory
             }        
         }           
     }
+    
+    private static final class MultiViewElementImpl extends JPanel implements MultiViewElement
+    {
+        private JToolBar toolbar;
+        
+        private CefClient client;
+        private CefBrowser browser;         
+        
+        private transient MultiViewElementCallback callback;  
+        
+        private final InstapaperBookmark bookmark;
+
+        public MultiViewElementImpl(InstapaperBookmark bookmark) 
+        {
+            this.bookmark = bookmark;
+            setLayout(new BoxLayout(this, BoxLayout.LINE_AXIS));
+        }                
+        
+        @Override
+        public UndoRedo getUndoRedo() 
+        {
+            return UndoRedo.NONE;
+        }
+
+        @Override
+        public void setMultiViewCallback(MultiViewElementCallback callback) 
+        {
+            this.callback = callback;
+        }
+
+        @Override
+        public CloseOperationState canCloseElement() 
+        {
+            return CloseOperationState.STATE_OK;
+        } 
+        
+        @Override
+        public JComponent getVisualRepresentation() 
+        {
+            return this;
+        }
+
+        @Override
+        public JComponent getToolbarRepresentation() 
+        {
+            if(toolbar == null)
+            {
+                toolbar = new JToolBar();
+                /*
+                JCheckBox watchLater = new JCheckBox("Watch Later");
+                watchLater.setFocusable(false);
+                watchLater.addItemListener(this);
+                toolbar.add(watchLater);
+                */
+            }
+            return toolbar;
+        }
+
+        @Override
+        public Action[] getActions() 
+        {
+            return new Action[0];
+        }
+
+        @Override
+        public Lookup getLookup() 
+        {
+            return bookmark.getLookup();
+        }        
+
+        @Override
+        public void componentOpened() 
+        {
+            CefAppProvider provider = Lookup.getDefault().lookup(CefAppProvider.class);
+            if(provider != null)
+            {
+                try
+                {
+                    client = provider.getApp().createClient();
+                    browser = client.createBrowser(bookmark.getUrl(), false, false);                
+                    add(browser.getUIComponent());                                
+                }
+                catch(Exception e)
+                {
+                    LOG.warning(e.getMessage());
+                }
+            }             
+        }
+
+        @Override
+        public void componentClosed() 
+        {
+            removeAll();
+            if(browser != null)
+            {                
+                browser.close(true);
+            }
+            if(client != null)
+            {
+                client.dispose();                
+            }
+        }
+
+        @Override
+        public void componentShowing() 
+        {
+            
+        }
+
+        @Override
+        public void componentHidden() 
+        {
+            
+        }
+
+        @Override
+        public void componentActivated() 
+        {
+            
+        }
+
+        @Override
+        public void componentDeactivated() 
+        {
+            
+        }
+    }     
 }

@@ -14,6 +14,8 @@ import openpkm.base.SourceProvider;
  */
 public interface InstapaperProvider extends SourceProvider<InstapaperBookmark>
 {
-    Map<String, InstapaperBookmark> getBookmarksById();
-    Collection<InstapaperBookmark> getBookmarks();    
+    Map<Integer, InstapaperBookmark> getBookmarksById();
+    Collection<InstapaperBookmark> getBookmarks();   
+    Map<Integer, InstapaperTag> getTagsById();
+    Collection<InstapaperTag> getTags();      
 }

@@ -13,6 +13,10 @@ import java.io.OutputStream;
  */
 public interface SourceFactory<T extends Source> 
 {
+    String CATEGORY_LINK    = "Link-Category-Name";
+    String CATEGORY_ARTICLE = "Article-Category-Name";
+    String CATEGORY_VIDEO   = "Video-Category-Name";    
+    
     public enum DataGroup 
     {
         BOOKS,
@@ -30,5 +34,5 @@ public interface SourceFactory<T extends Source>
     }   
 
     DataGroup getDataGroup(T source);    
-    void save(T source, OutputStream os, String comments) throws IOException;      
+    void save(T source, OutputStream os, String comments) throws IOException;    
 }

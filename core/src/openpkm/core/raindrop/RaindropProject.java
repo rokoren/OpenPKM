@@ -198,8 +198,13 @@ import openpkm.base.VideoEventListener;
 import openpkm.base.WatchLaterEventListener;
 import openpkm.instapaper.InstapaperAccount;
 import openpkm.instapaper.InstapaperAccountProvider;
+import openpkm.instapaper.InstapaperBookmark;
+import openpkm.instapaper.InstapaperFactory;
 import openpkm.instapaper.InstapaperFolder;
 import openpkm.instapaper.InstapaperFolderProvider;
+import openpkm.instapaper.InstapaperProvider;
+import openpkm.instapaper.InstapaperService;
+import openpkm.instapaper.InstapaperTag;
 import openpkm.trello.TrelloAccount;
 import openpkm.trello.TrelloAccountsProvider;
 import openpkm.trello.TrelloBoard;
@@ -215,6 +220,8 @@ import openpkm.utils.SourceAddedEventImpl;
 import openpkm.utils.SourceDeletedEventImpl;
 import openpkm.utils.SourceModifiedEventImpl;
 import openpkm.youtube.YouTubeUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  *
@@ -296,7 +303,14 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             SourceProvider provider = new RaindropProviderImpl(raindropFactory);  
             sources.put(provider.getName(), provider);             
         }
-
+        
+        InstapaperFactory instapaperFactory = Lookup.getDefault().lookup(InstapaperFactory.class);
+        if(instapaperFactory != null)
+        {
+            SourceProvider provider = new InstapaperProviderImpl(instapaperFactory);
+            sources.put(provider.getName(), provider);
+        }
+            
         TrelloCardFactory trelloFactory = Lookup.getDefault().lookup(TrelloCardFactory.class);
         if(trelloFactory != null)
         {          
@@ -4519,6 +4533,450 @@ public class RaindropProject implements Project, PropertiesProvider, RaindropCol
             RP.post(this);            
         }       
     }  
+    
+    private final class InstapaperProviderImpl extends AbstractAction implements InstapaperProvider, FileChangeListener, OpenSupport, CloseSupport, Runnable 
+    { 
+        private static final String PROP_INSTAPAPER_SYNC = "instapaper.sync";         
+        
+        private static final String ROOT_FOLDER = "instapaper";                            
+        
+        private Map<Integer, InstapaperBookmark> bookmarks; 
+        private Map<Integer, InstapaperTag> tags; 
+        private FileObject rootDir; 
+
+        private final InstapaperFactory factory;           
+        
+        public InstapaperProviderImpl(InstapaperFactory factory) 
+        {
+            super("Synchronize Instapaper");
+            this.factory = factory;    
+            actions.add(this);
+        }  
+        
+        @Override
+        public boolean isLiteratureNoteProvider()
+        {
+            return true;
+        }          
+        
+        public LocalDateTime getLastSync()
+        {
+            String string = props.getProperty(PROP_INSTAPAPER_SYNC);
+            if(string != null)
+            {
+                return LocalDateTime.parse(string, DateTimeFormatter.ISO_DATE_TIME);
+            }
+            return null;
+        } 
+
+        public void setLastSync(LocalDateTime time)
+        {
+            if(time == null)
+            {
+                Object oldValue = props.remove(PROP_INSTAPAPER_SYNC);
+                if(oldValue != null)
+                {
+                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
+                }                
+                propertyChangeSupport.firePropertyChange(PROP_INSTAPAPER_SYNC, oldValue, time); 
+            }
+            else        
+            {
+                Object oldValue = props.setProperty(PROP_INSTAPAPER_SYNC, time.format(DateTimeFormatter.ISO_DATE_TIME)); 
+                if(oldValue != null)
+                {
+                    oldValue = LocalDateTime.parse(oldValue.toString(), DateTimeFormatter.ISO_DATE_TIME);
+                }
+                propertyChangeSupport.firePropertyChange(PROP_INSTAPAPER_SYNC, oldValue, time); 
+            }
+        } 
+        
+        @Override
+        public Lookup.Provider getProvider()
+        {
+            return RaindropProject.this;
+        } 
+        
+        @Override
+        public Collection<InstapaperBookmark> getBookmarks()
+        {
+            return Collections.unmodifiableCollection(getBookmarksById().values());
+        }
+        
+        @Override
+        public Collection<InstapaperTag> getTags()
+        {
+            return Collections.unmodifiableCollection(getTagsById().values());
+        }        
+
+        @Override
+        public InstapaperFactory getFactory()
+        {
+            return factory;
+        }
+
+        @Override
+        public InstapaperBookmark getSource(String sourceID) 
+        {
+            try
+            {
+                int bookmarkID = Integer.parseInt(sourceID);
+                return getBookmarksById().get(bookmarkID);
+            }
+            catch(NumberFormatException e)
+            {
+                LOG.warning(e.getMessage());
+            }
+            return null;
+        }  
+
+        @Override
+        public String getName() 
+        {
+            return ROOT_FOLDER;
+        }
+
+        @Override
+        public String getDisplayName() 
+        {
+            return "Instapaper";
+        }
+
+        @Override
+        public Icon getIcon(boolean bln) 
+        {
+            IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+            return provider.getIcon(IconsProvider.ICON.INSTAPAPER);            
+        }
+
+        @Override
+        public boolean contains(FileObject file) 
+        { 
+            try
+            {
+                int bookmarkID = Integer.parseInt(file.getName());
+                return getBookmarksById().containsKey(bookmarkID);
+            }
+            catch(NumberFormatException e)
+            {
+                LOG.warning(e.getMessage());
+            }                        
+            return false;
+        }        
+        
+        @Override
+        public void open()
+        {
+            RP.post(this, 3000);            
+        }        
+        
+        @Override
+        public void close()
+        {
+            if(rootDir != null)
+            {
+                rootDir.removeFileChangeListener(this);
+                
+                for(InstapaperBookmark bookmark : getBookmarks())
+                {
+                    FileObject file = rootDir.getFileObject(bookmark.getBookmarkID() + "", PropertiesProvider.EXTENSION);
+                    if(file != null)
+                    {
+                        try
+                        {
+                            if(bookmark.isModified())
+                            {
+                                OutputStream os = file.getOutputStream();
+                                factory.save(bookmark, os, "Updated by Raindrop project: " + getTitle());
+                                os.close();
+                            }
+                            else if(bookmark.isDeleted())
+                            {
+                                file.delete();
+                            }                                  
+                        }  
+                        catch(IOException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                             
+                    } 
+                }                
+            }
+        }         
+        
+        @Override
+        public synchronized Map<Integer, InstapaperBookmark> getBookmarksById()
+        {
+            if(bookmarks == null)
+            {
+                bookmarks = new HashMap<>();
+                FileObject folder = getRootFolder();
+                if(folder !=  null)
+                {
+                    for (FileObject file : folder.getChildren()) 
+                    {
+                        try
+                        {
+                            InstapaperBookmark bookmark = getFactory().getBookmark(Utils.getProperties(file)); 
+                            bookmarks.put(bookmark.getBookmarkID(), bookmark);
+                        }
+                        catch(IOException e)
+                        {
+                            LOG.warning(e.getMessage());
+                        }                                                                                                                                             
+                    }                     
+                }                
+            }
+            return bookmarks;
+        } 
+        
+        @Override
+        public synchronized Map<Integer, InstapaperTag> getTagsById()
+        {
+            if(tags == null)
+            {
+                tags = new HashMap<>();                
+                InstapaperService service = Lookup.getDefault().lookup(InstapaperService.class);
+                InstapaperFactory factory = Lookup.getDefault().lookup(InstapaperFactory.class);
+                JSONArray jsons = service.getTags(getInstapaperAccount().getAccessToken());                
+                for (int i = 0; i < jsons.length(); i++) 
+                {
+                    JSONObject json = jsons.getJSONObject(i);
+                    InstapaperTag tag = factory.getTag(json);
+                    tags.put(tag.getTagID(), tag); 
+                }
+            }
+            return tags;
+        }          
+
+        @Override
+        public synchronized FileObject getRootFolder() 
+        {
+            if(rootDir == null)
+            {
+                try
+                {                
+                    rootDir = getProjectDirectory().getFileObject(ROOT_FOLDER);
+                    if(rootDir == null)
+                    {
+                        rootDir = getProjectDirectory().createFolder(ROOT_FOLDER);
+                        LOG.info("Instapaper root folder created: " + rootDir.getPath());                        
+                    } 
+                    rootDir.addFileChangeListener(this);                                        
+                }
+                catch(IOException e)
+                {
+                    LOG.warning(e.getMessage());
+                }                
+            }
+            return rootDir;
+        }
+
+        @Override
+        public void addPropertyChangeListener(PropertyChangeListener listener) 
+        {
+            propertyChangeSupport.addPropertyChangeListener(SourceGroup.PROP_CONTAINERSHIP, listener);
+        }
+
+        @Override
+        public void removePropertyChangeListener(PropertyChangeListener listener) 
+        {
+            propertyChangeSupport.removePropertyChangeListener(SourceGroup.PROP_CONTAINERSHIP, listener);
+        }                
+        
+        @Override
+        public void run() 
+        {
+            if(!getTags().isEmpty())
+            {
+                Set<String> tags = new HashSet<>();
+                tags.addAll(RaindropProject.this.getTags());
+                for(InstapaperTag tag : getTags())
+                {
+                    tags.add(tag.getName());
+                }  
+                setTags(tags);                 
+            } 
+            
+            FileObject root = getRootFolder();
+            MarkdownSupport markdown = Lookup.getDefault().lookup(MarkdownSupport.class);  
+            if(root != null && markdown != null)
+            {
+                ProgressHandle handle = ProgressHandleFactory.createHandle("Syncing Bookmarks");
+                handle.start();
+                handle.switchToIndeterminate();                
+                              
+                InstapaperService service = Lookup.getDefault().lookup(InstapaperService.class);
+                
+                JSONObject json = service.getBookmarks(getInstapaperAccount().getAccessToken(), getLastSync());
+                JSONArray jsons = json.getJSONArray("bookmarks");
+                List<InstapaperBookmark> bookmarks = new ArrayList<>(jsons.length());   
+                for (int i = 0; i < jsons.length(); i++) 
+                {
+                    InstapaperBookmark bookmark = factory.getBookmark(jsons.getJSONObject(i));
+                    bookmarks.add(bookmark);
+                }                                
+
+                for(InstapaperBookmark bookmark : bookmarks)
+                {
+                    if(bookmark.getFolderID() != null && bookmark.getFolderID().intValue() == getInstapaperFolder().getFolderID())
+                    {
+                        InstapaperBookmark oldBookmark = getBookmarksById().get(bookmark.getBookmarkID());                    
+                        if(oldBookmark != null)
+                        {
+                            Source oldSource = oldBookmark.clone(null);                                                                      
+                            oldBookmark.setProgress(bookmark.getProgress());
+                            oldBookmark.setLiked(bookmark.isLiked());   
+                            oldBookmark.setArchived(bookmark.isArchived());
+                            oldBookmark.setBookmarkTags(bookmark.getBookmarkTags());
+                            oldBookmark.setDescription(bookmark.getDescription()); 
+
+                            if(oldBookmark.isModified())
+                            {
+                                fireSourceChanged(new SourceModifiedEventImpl(this, oldSource, oldBookmark));
+                            }
+                        }
+                        else
+                        {                                
+                            try
+                            {                            
+                                OutputStream os = root.createAndOpen(bookmark.getBookmarkID() + "." + PropertiesProvider.EXTENSION);                            
+                                bookmark.getProperties().store(os, "Created by Raindrop project: " + getTitle()); 
+                                os.close();
+                                FileObject file = createData(bookmark, markdown); 
+
+                                URL url = new URL(bookmark.getImage());
+                                Image image = Utils.resizeImage(ImageIO.read(url), 320, 180); 
+                                if(image != null)
+                                {
+                                    Icon picture = ImageUtilities.image2Icon(image);  
+                                    IconsProvider provider = Lookup.getDefault().lookup(IconsProvider.class);
+                                    Icon icon = provider.getIcon(IconsProvider.ICON.INSTAPAPER);
+                                    JLabel baloonDetails = new JLabel(picture);
+                                    baloonDetails.addMouseListener(FileUtils.clicked2open(file));
+                                    baloonDetails.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                                    JComponent details = createDetails(bookmark.getDescription(), FileUtils.action2open(file), picture); 
+                                    String title = getTitle() + ": " + bookmark.getTitle();                                                                  
+                                    NotificationDisplayer.getDefault().notify(title, icon, baloonDetails, details, InstapaperFactory.getPriority(bookmark), getFactory().getCategory(bookmark));                                  
+                                }
+
+                                LOG.info("Bookmark saved with title: " + bookmark.getTitle());                             
+                            }
+                            catch(IOException e)
+                            {
+                                LOG.warning(e.getMessage());
+                            }  
+                            catch(PropertyVetoException e)
+                            {
+                                LOG.warning(e.getMessage());
+                            }                         
+                        }                        
+                    }
+                }
+                if(json.has("deleted_ids"))
+                {
+                    JSONArray deleted = json.getJSONArray("deleted_ids");
+                    if(!deleted.isEmpty())
+                    {
+                        for (int i = 0; i < deleted.length(); i++) 
+                        {
+                            InstapaperBookmark bookmark = getBookmarksById().get(deleted.get(i)); 
+                            if(bookmark != null)
+                            {
+                                bookmark.notifyDeleted(); 
+                                fireSourceChanged(new SourceDeletedEventImpl(this, bookmark));                            
+                            }
+                        }                       
+                    }                     
+                }                
+
+                setLastSync(LocalDateTime.now());   
+
+                LOG.info("Syncing Bookmarks succeeded");
+                handle.finish();  
+                
+            }                                                          
+        } 
+        
+        @Override
+        public FileObject createData(InstapaperBookmark bookmark, FileTypeProvider fileTypeProvider) throws IOException, PropertyVetoException    
+        {
+            String fileName = FileUtils.getFileName(getDataDirectory(), fileTypeProvider.getExtension());
+            FileObject primaryFile = getDataDirectory().createData(fileName, fileTypeProvider.getExtension());
+            FileObject file = getFileWithAttrs(primaryFile, true);
+            file.setAttribute(ATTR_SOURCE_PROVIDER, getName());
+            file.setAttribute(ATTR_SOURCE_ID, bookmark.getSourceID());                                                 
+            return primaryFile;             
+        }                   
+        
+        @Override
+        public void fileFolderCreated(FileEvent evt) 
+        {
+            /*
+            FileObject file = evt.getFile();
+            DataFolder data = DataFolder.findFolder(file);
+            setLastData(data);
+            */
+        }
+
+        @Override
+        public void fileDataCreated(FileEvent evt) 
+        {                        
+            FileObject file = evt.getFile();
+            try
+            {
+                InstapaperBookmark bookmark = getFactory().getBookmark(Utils.getProperties(file)); 
+                getBookmarksById().put(bookmark.getBookmarkID(), bookmark);                  
+                fireSourceChanged(new SourceAddedEventImpl(this, bookmark));                             
+            }           
+            catch(IOException e)
+            {
+                LOG.warning(e.getMessage());
+            }              
+        }
+
+        @Override
+        public void fileChanged(FileEvent evt) 
+        {
+            /*
+            FileObject file = evt.getFile();
+            Raindrop raindrop = getRaindropsById().get(file.getName());  
+            if(raindrop != null)
+            {
+                setLastSource(raindrop);      
+            }
+            */
+        }
+
+        @Override
+        public void fileDeleted(FileEvent evt) 
+        {
+            FileObject file = evt.getFile();
+            int bookmarkID = Integer.parseInt(file.getName());
+            InstapaperBookmark bookmark = getBookmarksById().remove(bookmarkID);  
+            if(bookmark != null)
+            {              
+                bookmark.notifyDeleted();
+                fireSourceChanged(new SourceDeletedEventImpl(this, bookmark));
+            }
+        }
+
+        @Override
+        public void fileRenamed(FileRenameEvent fre) {
+            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        }
+
+        @Override
+        public void fileAttributeChanged(FileAttributeEvent fae) {
+            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        }  
+
+        @Override
+        public void actionPerformed(ActionEvent evt) 
+        {
+            RP.post(this);            
+        }       
+    }      
     
     private final class YouTubeVideoProviderImpl extends YouTubeVideoProvider implements FileChangeListener, CloseSupport
     {

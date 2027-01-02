@@ -16,5 +16,7 @@ public interface InstapaperService
 {
     JSONObject getAccount(String accessToken);
     JSONArray getFolders(String accessToken);
-    JSONArray getBookmarks(String accessToken, LocalDateTime since);
+    JSONArray getTags(String accessToken);
+    JSONObject getBookmarks(String accessToken, LocalDateTime since);
+    JSONArray getBookmarks(String accessToken, int folderID);
 }

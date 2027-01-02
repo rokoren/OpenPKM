@@ -15,7 +15,7 @@ import org.openide.awt.NotificationDisplayer;
  */
 public interface RaindropFactory extends SourceFactory<Raindrop>
 {    
-    public Raindrop getRaindrop(Properties props);   
+    Raindrop getRaindrop(Properties props);   
     Properties getRaindrop(RaindropAccount account, RaindropCollection collection, JSONObject json);
     String getCategory(Raindrop raindrop);
     

@@ -69,11 +69,7 @@ import org.openide.windows.TopComponent;
 @ServiceProvider(service=RaindropFactory.class)
 public class RaindropFactoryImpl implements RaindropFactory
 {
-    private static final Logger LOG = Logger.getLogger(RaindropFactory.class.getName());                  
-    
-    private static final String CATEGORY_LINK    = "Link-Category-Name";
-    private static final String CATEGORY_ARTICLE = "Article-Category-Name";
-    private static final String CATEGORY_VIDEO   = "Video-Category-Name";
+    private static final Logger LOG = Logger.getLogger(RaindropFactory.class.getName());                      
     
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX"); 
         
